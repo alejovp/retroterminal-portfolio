@@ -23,7 +23,8 @@ There is no test runner or linter configured yet.
 
 ## Stack
 
-- React 19 + TypeScript, built with Vite 6
+- React 19 + TypeScript, built with Vite 6 running on the Bun runtime (`bun --bun vite`)
+- Versions are pinned: exact deps (`bunfig.toml` sets `install.exact`), Node in `.nvmrc`, Bun in `packageManager` and `engines`
 - Tailwind CSS v4 via `@tailwindcss/vite`, entry at `index.css`
 - `@react-three/fiber` + `three` for the 3D CRT scene
 - Firebase (Firestore + Auth) for content and admin login
