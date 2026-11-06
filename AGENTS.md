@@ -2,6 +2,11 @@
 
 Retro CRT-styled personal portfolio: a React single-page app with a Three.js background, a Firebase-backed CMS, and an AI terminal chatbot.
 
+Read these before making changes:
+
+- [docs/constitution.md](docs/constitution.md): non-negotiable project principles
+- [MEMORY.md](MEMORY.md): current project state, in-progress work and known follow-ups
+
 ## Commands
 
 Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`).
