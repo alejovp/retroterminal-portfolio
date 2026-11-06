@@ -23,7 +23,7 @@ const Navigation: React.FC<NavigationProps> = ({ activeSection, onNavigate }) =>
           onClick={() => onNavigate(item.id)}
           className={`
             px-3 py-1 md:px-6 md:py-2 
-            font-['VT323'] text-base md:text-xl tracking-widest uppercase transition-all duration-200
+            font-terminal text-base md:text-xl tracking-widest uppercase transition-all duration-200
             border border-[#ffb000]
             ${
               activeSection === item.id

@@ -11,7 +11,7 @@ _Last updated: 2026-11-06_
 - Package manager: Bun (`bun.lock`); npm lockfile removed
 - Styling: Tailwind v4 via `@tailwindcss/vite`; global styles in `index.css` (CDN script and inline styles removed)
 - The AI Studio import map was removed from `index.html`, so the app no longer runs in AI Studio's in-browser preview
-- Tests: none yet; `bun test` fails with "0 test files"
+- Tests: `bun test` in `tests/` (font loading checks)
 
 ## Branches
 

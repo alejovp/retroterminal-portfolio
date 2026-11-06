@@ -77,7 +77,7 @@ const Admin: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center h-[50vh] font-['VT323']">
+            <div className="flex flex-col items-center justify-center h-[50vh] font-terminal">
                 <div className="text-[#ffb000] animate-pulse">
                     {'>'} ESTABLISHING_SECURE_LINK...
                 </div>
@@ -90,7 +90,7 @@ const Admin: React.FC = () => {
 
     if (!user) {
         return (
-            <div className="flex flex-col items-center justify-center h-[50vh] font-['VT323']">
+            <div className="flex flex-col items-center justify-center h-[50vh] font-terminal">
                 <div className="border-2 border-red-500 p-8 bg-black/90 text-red-500 shadow-[0_0_20px_rgba(255,0,0,0.3)] min-w-[300px] max-w-md w-full">
                     <h2 className="text-3xl mb-4 animate-pulse text-center">RESTRICTED_AREA</h2>
                     <form onSubmit={handleLogin} className="flex flex-col gap-4">
@@ -175,7 +175,7 @@ const Dashboard: React.FC = () => {
     return (
         <div className="font-mono text-sm pt-4">
             <div className="flex justify-between items-center mb-6 border-b border-[#ffb000] pb-2">
-                <h2 className="text-2xl font-['VT323'] text-[#ffb000]">SYS.ADMIN_PANEL</h2>
+                <h2 className="text-2xl font-terminal text-[#ffb000]">SYS.ADMIN_PANEL</h2>
                 <div className={`text-xs border px-2 py-1 ${dbStatus === 'ONLINE' ? 'border-green-500 text-green-500' : 'border-red-500 text-red-500 animate-pulse'}`}>
                     SYS.NET: {dbStatus}
                 </div>
@@ -368,7 +368,7 @@ const AboutManager: React.FC<{ onStatus: (msg: string) => void }> = ({ onStatus 
             <div>
                 <label className="block text-[#ffb000] mb-2 font-bold">BIO_DATA (Separate paragraphs with double newlines)</label>
                 <textarea
-                    className="w-full h-64 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-['Courier_Prime'] text-sm"
+                    className="w-full h-64 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
                     value={rawBio}
                     onChange={e => setRawBio(e.target.value)}
                 />
@@ -376,12 +376,12 @@ const AboutManager: React.FC<{ onStatus: (msg: string) => void }> = ({ onStatus 
             <div>
                 <label className="block text-[#ffb000] mb-2 font-bold">SKILLS_MATRIX (One per line)</label>
                 <textarea
-                    className="w-full h-48 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-['Courier_Prime'] text-sm"
+                    className="w-full h-48 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
                     value={rawSkills}
                     onChange={e => setRawSkills(e.target.value)}
                 />
             </div>
-            <button onClick={handleSave} className="bg-[#ffb000] text-black px-8 py-3 font-['VT323'] text-xl font-bold hover:bg-[#ffcc00]">
+            <button onClick={handleSave} className="bg-[#ffb000] text-black px-8 py-3 font-terminal text-xl font-bold hover:bg-[#ffcc00]">
                 EXECUTE_UPDATE
             </button>
         </div>

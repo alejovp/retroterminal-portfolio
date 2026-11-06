@@ -23,7 +23,7 @@ const About: React.FC = () => {
     if (loading || !data) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="font-['VT323'] text-xl md:text-2xl animate-pulse text-[#ffb000]">
+                <div className="font-terminal text-xl md:text-2xl animate-pulse text-[#ffb000]">
                     {'>'} DECRYPTING_BIO_FILE...
                 </div>
             </div>
@@ -32,14 +32,14 @@ const About: React.FC = () => {
 
     return (
         <div className="max-w-3xl mx-auto border border-[#ffb000] bg-[#1a1815]/90 p-4 md:p-8 shadow-2xl backdrop-blur-sm relative z-10">
-            <h2 className="text-2xl md:text-4xl font-['VT323'] mb-4 md:mb-6 border-b border-dashed border-[#ffb000] pb-2">{'>'} ABOUT_ME</h2>
-            <div className="font-['Courier_Prime'] space-y-4 md:space-y-6 text-sm md:text-lg leading-relaxed">
+            <h2 className="text-2xl md:text-4xl font-terminal mb-4 md:mb-6 border-b border-dashed border-[#ffb000] pb-2">{'>'} ABOUT_ME</h2>
+            <div className="font-prime space-y-4 md:space-y-6 text-sm md:text-lg leading-relaxed">
                 {data.bio.map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
                 ))}
 
                 <div className="mt-6 md:mt-8 p-3 md:p-4 bg-[#ffb000]/10 border border-[#ffb000]">
-                    <h3 className="font-bold mb-2 text-lg md:text-xl font-['VT323']">SKILL_MATRIX:</h3>
+                    <h3 className="font-bold mb-2 text-lg md:text-xl font-terminal">SKILL_MATRIX:</h3>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs md:text-sm">
                         {data.skills.map((skill, idx) => (
                             <li key={idx} className="flex items-center">

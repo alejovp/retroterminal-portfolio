@@ -18,8 +18,9 @@ Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`).
 | Production build | `bun run build` |
 | Preview build | `bun run preview` |
 | Typecheck | `bunx tsc --noEmit` |
+| Tests | `bun test`: page-level checks in `tests/`, unit tests next to their source as `*.test.ts` |
 
-There is no test runner or linter configured yet.
+There is no linter configured yet.
 
 ## Stack
 
@@ -54,7 +55,7 @@ Flat structure, no `src/` folder. The `@/` alias points at the repo root.
 ## Styling conventions
 
 - Amber-on-dark CRT palette, mostly via Tailwind arbitrary values (`text-[#ffb000]`, `bg-[#1a1815]`)
-- Fonts: `VT323` for headings/UI chrome, `Courier Prime` for body text (Google Fonts in `index.html`)
+- Fonts: `font-terminal` (VT323) for headings/UI chrome, `font-prime` (Courier Prime) for body text; self-hosted in `public/fonts/`, declared in `index.css` and preloaded in `index.html`
 - Global styles and CRT effects (`body`, `.scanline`, `.crt-flicker`, scrollbar) live in `index.css`, unlayered after the Tailwind import
 
 ## Working rules

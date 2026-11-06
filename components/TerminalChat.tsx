@@ -54,7 +54,7 @@ const TerminalChat: React.FC = () => {
   return (
     <div className="flex flex-col h-full max-w-4xl mx-auto border-2 border-[#ffb000] bg-black/80 backdrop-blur-sm shadow-[0_0_20px_rgba(255,176,0,0.3)] min-h-[300px]">
       {/* Header */}
-      <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-['VT323'] text-lg md:text-xl shrink-0">
+      <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-terminal text-lg md:text-xl shrink-0">
         <span className="truncate mr-2">{'>'} UPLINK_ESTABLISHED</span>
         <span className="animate-pulse whitespace-nowrap">● REC</span>
       </div>
@@ -109,7 +109,7 @@ const TerminalChat: React.FC = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-3 py-1 md:px-4 md:py-2 border border-[#ffb000] text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-['VT323'] uppercase disabled:opacity-50 text-sm md:text-base"
+          className="px-3 py-1 md:px-4 md:py-2 border border-[#ffb000] text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal uppercase disabled:opacity-50 text-sm md:text-base"
         >
           Send
         </button>

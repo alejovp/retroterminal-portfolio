@@ -23,7 +23,7 @@ const Projects: React.FC = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="font-['VT323'] text-xl md:text-2xl animate-pulse text-[#ffb000]">
+                <div className="font-terminal text-xl md:text-2xl animate-pulse text-[#ffb000]">
                     {'>'} DOWNLOADING_DATABANKS...
                 </div>
             </div>
@@ -41,11 +41,11 @@ const Projects: React.FC = () => {
                         ID: {project.year}-{project.id}
                     </div>
 
-                    <h3 className="text-xl md:text-2xl font-['VT323'] mb-2 md:mb-4 group-hover:underline decoration-2 underline-offset-4">
+                    <h3 className="text-xl md:text-2xl font-terminal mb-2 md:mb-4 group-hover:underline decoration-2 underline-offset-4">
                         {project.title}
                     </h3>
 
-                    <p className="font-['Courier_Prime'] text-xs md:text-sm mb-4 md:mb-6 leading-relaxed opacity-90">
+                    <p className="font-prime text-xs md:text-sm mb-4 md:mb-6 leading-relaxed opacity-90">
                         {project.description}
                     </p>
 
@@ -59,7 +59,7 @@ const Projects: React.FC = () => {
 
                     <a
                         href={project.link || '#'}
-                        className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-['VT323'] text-base md:text-lg"
+                        className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal text-base md:text-lg"
                     >
                         {'>'} ACCESS_SOURCE
                     </a>
