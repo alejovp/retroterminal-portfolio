@@ -11,28 +11,21 @@ _Last updated: 2026-11-06_
 - Package manager: Bun (`bun.lock`); npm lockfile removed
 - Styling: Tailwind v4 via `@tailwindcss/vite`; global styles in `index.css` (CDN script and inline styles removed)
 - The AI Studio import map was removed from `index.html`, so the app no longer runs in AI Studio's in-browser preview
-- Tests: `bun test` in `tests/` (font loading checks)
+- Tests: `bun test`; page-level checks in `tests/`, unit tests next to source
+- Fonts self-hosted in `public/fonts/`; versions pinned (`.nvmrc`, exact deps, `bunfig.toml`)
 
 ## Branches
 
-All work is on feature branches stacked in this order; `main` does not exist until the user merges.
+- `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
+- `feat/portfolio-chatbot`: spec 001 (in progress)
 
-1. `chore/init-repo`: Bun migration, Tailwind v4, AGENTS.md
-2. `refactor/inline-styles-to-css`: inline styles moved to `index.css`
-3. `docs/constitution`: constitution, MEMORY.md, `/feature` and `bug-triage` skills
+## In progress: portfolio chatbot (spec 001)
 
-## In progress: portfolio chatbot (spec 001, design not yet approved)
-
-Agreed in conversation so far:
-
-- Replace the browser-side Gemini call with a Cloudflare Worker endpoint (`POST /chat`)
-- Model: Groq free tier through its OpenAI-compatible API; provider set by `BASE_URL`, `API_KEY`, `MODEL`
-- Knowledge: a private, gitignored `knowledge.md` bundled into the Worker, plus projects and about read from Firestore's public REST API (5-minute cache, skipped on failure)
-- Everything in `knowledge.md` may be quoted by the bot; only the raw file must stay private
-- All config in env files: `worker/.env` (uploaded with `wrangler deploy --secrets-file`) and root `.env.local` (`VITE_CHAT_URL`)
-- Stateless Worker: the browser sends the last 10 messages (1,000 chars each); no streaming
-- Abuse limits: CORS allowlist from `ALLOWED_ORIGINS`, per-IP rate limit, Groq limits as backstop
-- Next step: user approves the design, then the spec goes in `specs/001-portfolio-chatbot/`
+- Design approved; spec at `specs/001-portfolio-chatbot/spec.md`, awaiting user review
+- Cloudflare Worker `POST /chat` + Groq (OpenAI-compatible, default `openai/gpt-oss-120b`)
+- Private gitignored `worker/knowledge.md` bundled into the Worker, plus Firestore projects/about
+- All config in env files; stateless Worker; CORS allowlist and per-IP rate limit
+- Next: user reviews spec, then implementation plan (writing-plans)
 
 ## Known issues and follow-ups
 
