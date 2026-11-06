@@ -13,6 +13,12 @@ describe("page load", () => {
     expect(existsSync(join(root, "public", href!))).toBe(true);
   });
 
+  test("monitor chassis has no max width so the frame gap stays even", () => {
+    const chassis = app.match(/{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/)?.[1];
+    expect(chassis).toBeDefined();
+    expect(chassis).not.toMatch(/max-w-/);
+  });
+
   test("uses the local noise texture", () => {
     expect(app).not.toContain("grainy-gradients.vercel.app");
     const urls = [...app.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
