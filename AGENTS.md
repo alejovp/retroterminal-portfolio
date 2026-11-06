@@ -12,7 +12,7 @@ Read these before making changes:
 Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`).
 
 | Task | Command |
-|---|---|
+| --- | --- |
 | Install deps | `bun install` |
 | Dev server (port 3000) | `bun run dev` |
 | Production build | `bun run build` |

@@ -1,6 +1,7 @@
 # MEMORY.md
 
-Current project state. Update it when work lands, a decision is made, or a follow-up is found.
+Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
+longer adds value.
 
 _Last updated: 2026-11-06_
 
