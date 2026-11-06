@@ -21,10 +21,11 @@ _Last updated: 2026-11-06_
 
 ## In progress: portfolio chatbot (spec 001)
 
-- Design approved; spec at `specs/001-portfolio-chatbot/spec.md`, awaiting user review
-- Cloudflare Worker `POST /chat` + Groq (OpenAI-compatible, default `openai/gpt-oss-120b`)
-- Private gitignored `worker/knowledge.md` bundled into the Worker, plus Firestore projects/about
-- All config in env files; stateless Worker; CORS allowlist and per-IP rate limit
+- Spec at `specs/001-portfolio-chatbot/spec.md`, awaiting user review
+- Firebase AI Logic + server prompt template `portfolio-chat-v1` + App Check (reCAPTCHA Enterprise)
+- Knowledge lives in the template; local source `prompts/portfolio-chat.prompt` is gitignored
+- Rejected: Cloudflare Worker + Groq (too much for the need)
+- Later: resume tool via function calling, as its own spec
 - Next: user reviews spec, then implementation plan (writing-plans)
 
 ## Known issues and follow-ups
