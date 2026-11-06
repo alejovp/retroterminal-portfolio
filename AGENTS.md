@@ -49,7 +49,7 @@ Flat structure, no `src/` folder. The `@/` alias points at the repo root.
 
 - Amber-on-dark CRT palette, mostly via Tailwind arbitrary values (`text-[#ffb000]`, `bg-[#1a1815]`)
 - Fonts: `VT323` for headings/UI chrome, `Courier Prime` for body text (Google Fonts in `index.html`)
-- Global CRT effects (`.scanline`, `.crt-flicker`, scrollbar) are in the inline `<style>` in `index.html`
+- Global styles and CRT effects (`body`, `.scanline`, `.crt-flicker`, scrollbar) live in `index.css`, unlayered after the Tailwind import
 
 ## Working rules
 
