@@ -35,7 +35,7 @@ const App: React.FC = () => {
       <div className="relative w-full h-full max-w-[1600px] bg-[#222] rounded-[30px] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden">
 
         {/* Chassis Texture & Lighting */}
-        <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay"></div>
+        <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('/noise.svg')] mix-blend-overlay"></div>
         <div className="absolute inset-0 pointer-events-none shadow-[inset_2px_2px_5px_rgba(255,255,255,0.1),inset_-2px_-2px_10px_rgba(0,0,0,0.5)] rounded-[inherit]"></div>
 
         {/* SCREEN APERTURE */}
@@ -50,7 +50,7 @@ const App: React.FC = () => {
             <div className="scanline"></div>
             <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_4px,6px_100%] pointer-events-none"></div>
             <div className="absolute top-0 right-0 w-[80%] h-[60%] bg-gradient-to-b from-white/[0.03] to-transparent rounded-bl-[100%] blur-2xl transform skew-x-12"></div>
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay"></div>
+            <div className="absolute inset-0 opacity-[0.05] mix-blend-overlay"></div>
           </div>
 
           {/* CONTENT LAYER */}

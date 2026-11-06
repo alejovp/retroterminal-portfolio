@@ -1,0 +1,25 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = join(import.meta.dir, "..");
+const html = readFileSync(join(root, "index.html"), "utf8");
+const app = readFileSync(join(root, "App.tsx"), "utf8");
+
+describe("page load", () => {
+  test("declares a favicon that exists", () => {
+    const href = html.match(/<link rel="icon"[^>]*href="([^"]+)"/)?.[1];
+    expect(href).toBe("/favicon.svg");
+    expect(existsSync(join(root, "public", href!))).toBe(true);
+  });
+
+  test("uses the local noise texture", () => {
+    expect(app).not.toContain("grainy-gradients.vercel.app");
+    const urls = [...app.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(url).toBe("/noise.svg");
+    }
+    expect(existsSync(join(root, "public", "noise.svg"))).toBe(true);
+  });
+});
