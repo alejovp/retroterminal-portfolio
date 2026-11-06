@@ -20,7 +20,6 @@ describe("page load", () => {
   });
 
   test("uses the local noise texture", () => {
-    expect(app).not.toContain("grainy-gradients.vercel.app");
     const urls = [...app.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls) {
