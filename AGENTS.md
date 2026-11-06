@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Retro CRT-styled personal portfolio: a React single-page app with a Three.js background, a Firebase-backed CMS, and an AI terminal chatbot.
+
+## Commands
+
+Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`).
+
+| Task | Command |
+|---|---|
+| Install deps | `bun install` |
+| Dev server (port 3000) | `bun run dev` |
+| Production build | `bun run build` |
+| Preview build | `bun run preview` |
+| Typecheck | `bunx tsc --noEmit` |
+
+There is no test runner or linter configured yet.
+
+## Stack
+
+- React 19 + TypeScript, built with Vite 6
+- Tailwind CSS v4 via `@tailwindcss/vite`, entry at `index.css`
+- `@react-three/fiber` + `three` for the 3D CRT scene
+- Firebase (Firestore + Auth) for content and admin login
+- Chatbot currently calls Gemini directly from the browser via `@google/genai` (`services/gemini.ts`)
+
+## Layout
+
+Flat structure, no `src/` folder. The `@/` alias points at the repo root.
+
+- `index.html`, `index.tsx`, `App.tsx`: entry points; `App.tsx` switches sections via the `Section` enum in `types.ts` (no router)
+- `components/`: one file per section (`Home`, `Projects`, `About`, `TerminalChat`, `Admin`) plus `Navigation` and `ThreeScene`
+- `services/cms.ts`: Firebase init, auth helpers, Firestore reads/writes, and local fallback data when Firebase is unavailable
+- `services/gemini.ts`: chatbot persona and chat session
+- `types.ts`: shared types
+
+## Data
+
+- Firestore collections: `projects/{id}` (`Project`) and `content/about` (`AboutData`)
+- Visitors read Firestore directly from the browser; the Admin panel writes after Firebase Auth email/password login
+- Write protection depends entirely on Firestore security rules, which live in the Firebase console, not in this repo
+
+## Configuration
+
+- `.env.local` (gitignored) holds local environment values; never commit it or print its contents
+- The Firebase web config in `services/cms.ts` is public by design
+
+## Styling conventions
+
+- Amber-on-dark CRT palette, mostly via Tailwind arbitrary values (`text-[#ffb000]`, `bg-[#1a1815]`)
+- Fonts: `VT323` for headings/UI chrome, `Courier Prime` for body text (Google Fonts in `index.html`)
+- Global CRT effects (`.scanline`, `.crt-flicker`, scrollbar) are in the inline `<style>` in `index.html`
+
+## Working rules
+
+- Work on a feature branch named `<type>/<name>` (e.g. `feat/...`, `fix/...`); never commit or push to `main`
+- Keep changes scoped to the task; report unrelated issues instead of fixing them
+- Don't add code comments unless asked
+- Verify with `bun run build` and `bunx tsc --noEmit` before calling work done
