@@ -4,7 +4,7 @@ COPY package.json bun.lock bunfig.toml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/shared/package.json packages/shared/package.json
-RUN bun install --frozen-lockfile --production
+RUN bun install --frozen-lockfile --production --filter @portfolio/api
 
 FROM oven/bun:1.4.4 AS runtime
 WORKDIR /app
