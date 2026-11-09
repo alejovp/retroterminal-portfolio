@@ -14,6 +14,7 @@ export type LogEntry = {
   status: number;
   latencyMs: number;
   usage?: ChatUsage;
+  empty?: true;
 };
 
 export type AppDeps = {
@@ -33,12 +34,13 @@ export function createApp(deps: AppDeps) {
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
   const upstream: ChatErrorBody = { error: 'UPSTREAM_ERROR' };
 
-  const record = (started: number, status: number, usage?: ChatUsage) =>
+  const record = (started: number, status: number, usage?: ChatUsage, empty = false) =>
     log?.({
       route: '/api/chat',
       status,
       latencyMs: now() - started,
       ...(usage ? { usage } : {}),
+      ...(empty ? { empty: true as const } : {}),
     });
 
   return new Hono()
@@ -106,10 +108,11 @@ export function createApp(deps: AppDeps) {
         const encoder = new TextEncoder();
         let pending: IteratorResult<string> | undefined = first;
         let logged = false;
+        let sentText = false;
         const finish = () => {
           if (logged) return;
           logged = true;
-          record(started, 200, usage);
+          record(started, 200, usage, !sentText);
         };
         const readable = new ReadableStream<Uint8Array>({
           async pull(streamController) {
@@ -120,6 +123,7 @@ export function createApp(deps: AppDeps) {
                 streamController.close();
                 finish();
               } else {
+                if (result.value) sentText = true;
                 streamController.enqueue(encoder.encode(result.value));
               }
             } catch {

@@ -11,6 +11,10 @@ services:
         value: https://openrouter.ai/api/v1
       - key: CHAT_KNOWLEDGE_PATH
         value: /etc/secrets/portfolio.md
+      - key: LLM_MAX_TOKENS
+        value: "1500"
+      - key: LLM_REASONING_EFFORT
+        value: low
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL

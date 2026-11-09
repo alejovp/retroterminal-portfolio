@@ -30,7 +30,7 @@ async function collect(it: AsyncIterable<string>) {
   return out;
 }
 
-const base = { baseURL: 'http://x', apiKey: 'k', model: 'm' };
+const base = { baseURL: 'http://x', apiKey: 'k', model: 'm', maxTokens: 1500 };
 
 describe('createOpenAIProvider', () => {
   test('sends the expected request body and signal', async () => {
@@ -55,8 +55,9 @@ describe('createOpenAIProvider', () => {
     expect(body.model).toBe('m');
     expect(body.stream).toBe(true);
     expect(body.temperature).toBe(0.4);
-    expect(body.max_tokens).toBe(400);
+    expect(body.max_tokens).toBe(1500);
     expect(body.stream_options).toEqual({ include_usage: true });
+    expect('reasoning' in body).toBe(false);
     expect(body.messages).toEqual([
       { role: 'system', content: 'SYS' },
       { role: 'user', content: 'a' },
@@ -64,6 +65,13 @@ describe('createOpenAIProvider', () => {
       { role: 'user', content: 'c' },
     ]);
     expect(options.signal).toBe(signal);
+  });
+
+  test('sends the reasoning effort when configured', async () => {
+    const { client, calls } = fakeClient([]);
+    const provider = createOpenAIProvider({ ...base, reasoningEffort: 'low', client });
+    await collect(provider.stream({ system: 'S', messages: [] }, new AbortController().signal));
+    expect(calls[0]!.body.reasoning).toEqual({ effort: 'low' });
   });
 
   test('yields only non-empty deltas', async () => {

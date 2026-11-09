@@ -53,6 +53,23 @@ describe('app', () => {
     expect(await res.text()).toBe('Hello');
   });
 
+  test('a reply with text is not flagged empty', async () => {
+    const { post, logs } = setup();
+    await (await post(valid)).text();
+    expect(logs.length).toBe(1);
+    expect('empty' in logs[0]!).toBe(false);
+  });
+
+  test('a reply with no text is logged as empty', async () => {
+    const { post, logs } = setup(async function* () {});
+    const res = await post(valid);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('');
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(200);
+    expect(logs[0]!.empty).toBe(true);
+  });
+
   test('passes system and messages to provider', async () => {
     const { post, inputs } = setup();
     await (await post(valid)).text();

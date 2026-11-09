@@ -7,7 +7,12 @@ export type ApiEnv = {
   knowledge: string;
   allowedOrigins: string[];
   port: number;
+  llmMaxTokens: number;
+  llmReasoningEffort?: ReasoningEffort;
 };
+
+export const reasoningEfforts = ['none', 'minimal', 'low', 'medium', 'high'] as const;
+export type ReasoningEffort = (typeof reasoningEfforts)[number];
 
 const envSchema = z.object({
   LLM_BASE_URL: z.url().default('https://openrouter.ai/api/v1'),
@@ -24,6 +29,8 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.string()).min(1)),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+  LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(32000).default(1500),
+  LLM_REASONING_EFFORT: z.enum(reasoningEfforts).optional(),
 });
 
 export async function loadEnv(source: Record<string, string | undefined>): Promise<ApiEnv> {
@@ -34,6 +41,8 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     CHAT_KNOWLEDGE_PATH: source.CHAT_KNOWLEDGE_PATH,
     ALLOWED_ORIGINS: source.ALLOWED_ORIGINS,
     PORT: source.PORT || undefined,
+    LLM_MAX_TOKENS: source.LLM_MAX_TOKENS || undefined,
+    LLM_REASONING_EFFORT: source.LLM_REASONING_EFFORT || undefined,
   });
 
   if (!parsed.success) {
@@ -57,5 +66,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     knowledge,
     allowedOrigins: env.ALLOWED_ORIGINS,
     port: env.PORT,
+    llmMaxTokens: env.LLM_MAX_TOKENS,
+    ...(env.LLM_REASONING_EFFORT ? { llmReasoningEffort: env.LLM_REASONING_EFFORT } : {}),
   };
 }

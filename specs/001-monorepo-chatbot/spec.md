@@ -140,10 +140,13 @@ interface ChatProvider {
 }
 ```
 
-`openai.ts` exports `createOpenAIProvider({ baseURL, apiKey, model, client? })`. It calls
-`client.chat.completions.create` with `model`, the system message followed by the history,
-`stream: true`, `temperature: 0.4`, `max_tokens: 400` and the abort signal, and yields each
-non-empty `choices[0].delta.content`. The `client` parameter lets tests inject a fake.
+`openai.ts` exports `createOpenAIProvider({ baseURL, apiKey, model, maxTokens, reasoningEffort?, client? })`.
+It calls `client.chat.completions.create` with `model`, the system message followed by the
+history, `stream: true`, `temperature: 0.4`, `max_tokens` from `LLM_MAX_TOKENS` and the abort
+signal, and yields each non-empty `choices[0].delta.content`. When `LLM_REASONING_EFFORT` is
+set it also sends OpenRouter's `reasoning: { effort }`; otherwise no reasoning field is sent.
+Reasoning models spend part of `max_tokens` thinking, so the budget must leave room for the
+answer. The `client` parameter lets tests inject a fake.
 
 ### Environment
 
@@ -160,11 +163,14 @@ Render dashboard.
 | `CHAT_KNOWLEDGE_PATH` | `./knowledge/portfolio.md`; on Render `/etc/secrets/portfolio.md` | yes | no (the file is private) |
 | `ALLOWED_ORIGINS` | `https://<domain>,http://localhost:3000` | yes | no |
 | `PORT` | `8080` | no (default `8080`) | no |
+| `LLM_MAX_TOKENS` | `1500` | no (default `1500`) | no |
+| `LLM_REASONING_EFFORT` | `low` (`none`, `minimal`, `low`, `medium`, `high`) | no (omitted when unset) | no |
 
 ### Logging
 
-Each chat request logs status, latency and, when the provider reports it, token usage. Logs
-never contain message content, the knowledge text or the API key.
+Each chat request logs status, latency and, when the provider reports it, token usage. A 200
+reply that streamed no text is logged with `empty: true`. Logs never contain message content,
+the knowledge text or the API key.
 
 ### Docker and Render
 
@@ -300,7 +306,7 @@ All with `bun test`: no network, no API keys, no packages beyond those listed ab
 | --- | --- |
 | `packages/shared/src/chat.test.ts` | Accepts valid history; rejects 21 messages, an empty or 501-character user message, a last message not from `user`, an assistant message over 2,000 characters |
 | `apps/api/src/chat/rate-limit.test.ts` | 11th request in a minute and 61st in a day are blocked with the right retry time; counters free up as windows pass (injected clock) |
-| `apps/api/src/chat/openai.test.ts` | Sends `stream: true`, model, `temperature`, `max_tokens`, system message and abort signal; yields only non-empty deltas (fake client) |
+| `apps/api/src/chat/openai.test.ts` | Sends `stream: true`, model, `temperature`, the configured `max_tokens`, system message and abort signal; sends `reasoning: { effort }` only when configured; yields only non-empty deltas (fake client) |
 | `apps/api/src/env.test.ts` | Fails with a clear message when `LLM_API_KEY` is missing or the knowledge file is unreadable |
 | `apps/api/src/app.test.ts` | Via `app.request()` with a fake provider: health responds; chat streams chunks in order; 400, 429 with `Retry-After`, 502; disallowed origin gets no CORS headers; mid-stream failure ends the stream with an error after the partial text; system prompt includes the knowledge; logs contain no message text or key |
 | `apps/web/services/chat.test.ts` | With a fake `fetch`: yields chunks in order; trims to 10 turns and drops the greeting; maps `model` to `assistant`; maps each error response and network failure to the right `ChatError` |

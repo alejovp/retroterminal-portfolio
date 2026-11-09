@@ -39,6 +39,8 @@ The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a pro
 
 The OpenAI-compatible adapter sends `stream_options: { include_usage: true }`; a few older OpenAI-compatible servers may reject it.
 
+Reasoning models spend part of the output budget thinking before they answer. `LLM_MAX_TOKENS` (default `1500`) sets that budget, and `LLM_REASONING_EFFORT` (`none`, `minimal`, `low`, `medium` or `high`) sends OpenRouter's `reasoning: { effort }`; leave it empty for providers that don't support it. If the API logs `"empty":true`, the model used the whole budget without answering: lower the effort or raise `LLM_MAX_TOKENS`.
+
 ### Owner checklist
 
 1. Create an OpenRouter API key with a monthly spending limit.
