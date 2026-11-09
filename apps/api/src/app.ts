@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { stream } from 'hono/streaming';
+import { bodyLimit } from 'hono/body-limit';
+import { HTTPException } from 'hono/http-exception';
 import { validator } from 'hono/validator';
 import { getConnInfo } from 'hono/bun';
 import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
@@ -52,6 +53,13 @@ export function createApp(deps: AppDeps) {
     .get('/api/health', (c) => c.json({ ok: true }))
     .post(
       '/api/chat',
+      bodyLimit({
+        maxSize: 64 * 1024,
+        onError: (c) => {
+          record(now(), 413);
+          return c.json(invalid, 413);
+        },
+      }),
       validator('json', (value, c) => {
         const parsed = chatRequestSchema.safeParse(value);
         if (!parsed.success) {
@@ -95,19 +103,48 @@ export function createApp(deps: AppDeps) {
           record(started, 502);
           return c.json(upstream, 502);
         }
-        c.header('Content-Type', 'text/plain; charset=utf-8');
-        return stream(c, async (s) => {
-          s.onAbort(() => controller.abort());
-          try {
-            if (!first.done) await s.write(first.value);
-            for (let r = await iterator.next(); !r.done; r = await iterator.next()) {
-              await s.write(r.value);
-            }
-          } catch {}
+        const encoder = new TextEncoder();
+        let pending: IteratorResult<string> | undefined = first;
+        let logged = false;
+        const finish = () => {
+          if (logged) return;
+          logged = true;
           record(started, 200, usage);
+        };
+        const readable = new ReadableStream<Uint8Array>({
+          async pull(streamController) {
+            try {
+              const result = pending ?? (await iterator.next());
+              pending = undefined;
+              if (result.done) {
+                streamController.close();
+                finish();
+              } else {
+                streamController.enqueue(encoder.encode(result.value));
+              }
+            } catch (error) {
+              streamController.error(error);
+              finish();
+            }
+          },
+          cancel() {
+            controller.abort();
+            finish();
+          },
         });
+        return c.body(readable, 200, { 'Content-Type': 'text/plain; charset=utf-8' });
       },
-    );
+    )
+    .onError((err, c) => {
+      if (err instanceof HTTPException) {
+        if (err.status === 400 && c.req.path === '/api/chat') {
+          record(now(), 400);
+          return c.json(invalid, 400);
+        }
+        return err.getResponse();
+      }
+      return c.text('Internal Server Error', 500);
+    });
 }
 
 export type AppType = ReturnType<typeof createApp>;

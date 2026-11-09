@@ -97,13 +97,42 @@ describe('app', () => {
   });
 
   test('provider fails mid-stream', async () => {
-    const { post } = setup(async function* () {
+    const { post, logs } = setup(async function* () {
       yield 'Hel';
       throw new Error('boom');
     });
     const res = await post(valid);
     expect(res.status).toBe(200);
-    expect(await res.text()).toBe('Hel');
+    const reader = res.body!.getReader();
+    const first = await reader.read();
+    expect(new TextDecoder().decode(first.value)).toBe('Hel');
+    await expect(reader.read()).rejects.toThrow();
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(200);
+  });
+
+  test('malformed json', async () => {
+    const { app, logs, inputs } = setup();
+    const res = await app.request('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev' },
+      body: '{not json',
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'INVALID_INPUT' });
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(400);
+    expect(inputs.length).toBe(0);
+  });
+
+  test('oversized body', async () => {
+    const { post, logs, inputs } = setup();
+    const res = await post({ messages: [{ role: 'user', content: 'x'.repeat(70 * 1024) }] });
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'INVALID_INPUT' });
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(413);
+    expect(inputs.length).toBe(0);
   });
 
   test('preflight', async () => {
