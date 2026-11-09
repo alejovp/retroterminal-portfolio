@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { sendMessageToGemini } from '../services/gemini';
+import { MAX_USER_CHARS } from '@portfolio/shared';
+import { ChatError, streamChat, wakeChatApi } from '../services/chat';
 import { ChatMessage } from '../types';
 
 const TerminalChat: React.FC = () => {
@@ -12,6 +13,8 @@ const TerminalChat: React.FC = () => {
     },
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const [booting, setBooting] = useState(true);
+  const abortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -21,6 +24,11 @@ const TerminalChat: React.FC = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    wakeChatApi().finally(() => setBooting(false));
+    return () => abortRef.current?.abort();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,22 +40,43 @@ const TerminalChat: React.FC = () => {
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const history = [...messages, userMsg];
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setMessages([
+      ...history,
+      { role: 'model', text: '', timestamp: new Date() },
+    ]);
     setInput('');
     setIsLoading(true);
 
+    let received = false;
     try {
-      const responseText = await sendMessageToGemini(userMsg.text);
-      const botMsg: ChatMessage = {
-        role: 'model',
-        text: responseText,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, botMsg]);
+      for await (const chunk of streamChat(history, controller.signal)) {
+        received = true;
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
+          return [...prev.slice(0, -1), { ...last, text: last.text + chunk }];
+        });
+      }
     } catch (error) {
-      console.error(error);
+      if (controller.signal.aborted) return;
+      let text = 'ERR: CONNECTION_LOST. PLEASE RETRY.';
+      if (error instanceof ChatError && error.code === 'INVALID_INPUT') {
+        text = 'ERR: INPUT_REJECTED.';
+      } else if (error instanceof ChatError && error.code === 'RATE_LIMITED') {
+        text = 'ERR: RATE_LIMIT_EXCEEDED. TRY AGAIN SHORTLY.';
+      } else if (received) {
+        text = 'ERR: CONNECTION_LOST.';
+      }
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        const base = last && last.role === 'model' && last.text === '' ? prev.slice(0, -1) : prev;
+        return [...base, { role: 'model', text, timestamp: new Date(), isError: true }];
+      });
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   };
 
@@ -55,7 +84,7 @@ const TerminalChat: React.FC = () => {
     <div className="flex flex-col h-full max-w-4xl mx-auto border-2 border-[#ffb000] bg-black/80 backdrop-blur-sm shadow-[0_0_20px_rgba(255,176,0,0.3)] min-h-[300px]">
       {/* Header */}
       <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-terminal text-lg md:text-xl shrink-0">
-        <span className="truncate mr-2">{'>'} UPLINK_ESTABLISHED</span>
+        <span className="truncate mr-2">{'>'} {booting ? 'BOOTING SYSTEM_99...' : 'UPLINK_ESTABLISHED'}</span>
         <span className="animate-pulse whitespace-nowrap">● REC</span>
       </div>
 
@@ -83,7 +112,7 @@ const TerminalChat: React.FC = () => {
             </div>
           </div>
         ))}
-        {isLoading && (
+        {isLoading && messages[messages.length - 1]?.text === '' && (
           <div className="flex justify-start">
             <div className="text-green-500 animate-pulse text-xs md:text-sm">
               {'>'} PROCESSING...
@@ -103,6 +132,7 @@ const TerminalChat: React.FC = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          maxLength={MAX_USER_CHARS}
           placeholder="ENTER COMMAND..."
           className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
         />
