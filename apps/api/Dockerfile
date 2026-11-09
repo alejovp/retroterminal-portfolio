@@ -11,6 +11,8 @@ WORKDIR /app
 COPY --from=install /app/node_modules node_modules
 COPY packages/shared packages/shared
 COPY apps/api apps/api
+COPY --from=install /app/apps/api/node_modules apps/api/node_modules
+COPY --from=install /app/packages/shared/node_modules packages/shared/node_modules
 WORKDIR /app/apps/api
 ENV PORT=8080
 EXPOSE 8080
