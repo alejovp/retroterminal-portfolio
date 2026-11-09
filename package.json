@@ -13,7 +13,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun --filter '*' dev",
+    "dev": "bun run --parallel --filter '*' dev",
     "build": "bun --filter @portfolio/web build",
     "typecheck": "bun --filter '*' typecheck"
   },
