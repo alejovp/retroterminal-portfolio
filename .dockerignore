@@ -1,0 +1,8 @@
+node_modules
+**/dist
+.git
+.claude
+**/.env*
+apps/api/knowledge/portfolio.md
+apps/web/*
+!apps/web/package.json
