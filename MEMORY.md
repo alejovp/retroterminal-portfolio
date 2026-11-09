@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-06_
+_Last updated: 2026-11-09_
 
 ## Status
 
@@ -19,13 +19,15 @@ _Last updated: 2026-11-06_
 - `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
 - `feat/portfolio-chatbot`: spec 001 (in progress)
 
-## In progress: portfolio chatbot (spec 001)
+## In progress: monorepo and chatbot (spec 001)
 
-- Spec at `specs/001-portfolio-chatbot/spec.md`, awaiting user review
-- Firebase AI Logic + server prompt template `portfolio-chat-v1` + App Check (reCAPTCHA Enterprise)
-- Knowledge lives in the template; local source `prompts/portfolio-chat.prompt` is gitignored
-- Rejected: Cloudflare Worker + Groq (too much for the need)
-- Later: resume tool via function calling, as its own spec
+- Spec at `specs/001-monorepo-chatbot/spec.md`, awaiting user review (rewritten 2026-11-09)
+- Bun workspaces: `apps/web`, `apps/api` (Bun + Hono, Docker), `packages/shared` (zod)
+- Chat: `openai` SDK with configurable `baseURL` (OpenRouter default), streamed, stateless
+- Knowledge: gitignored `apps/api/knowledge/portfolio.md`; Render Secret File in production
+- Hosting: Cloudflare Pages (web), Render free container (api), owner's own domain
+- Roadmap: 002 content and auth to Neon Postgres + Drizzle (drop Firebase); 003 TanStack
+- Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma
 - Next: user reviews spec, then implementation plan (writing-plans)
 
 ## Known issues and follow-ups
