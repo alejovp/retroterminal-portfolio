@@ -1,9 +1,13 @@
 import { z } from 'zod';
 
-export const MAX_TURNS = 10;
-export const MAX_MESSAGES = 20;
-export const MAX_USER_CHARS = 500;
-export const MAX_ASSISTANT_CHARS = 2000;
+import {
+  MAX_ASSISTANT_CHARS,
+  MAX_MESSAGES,
+  MAX_USER_CHARS,
+  type ChatErrorCode,
+} from './limits';
+
+export * from './limits';
 
 export const chatMessageSchema = z.discriminatedUnion('role', [
   z.object({
@@ -29,7 +33,5 @@ export const chatRequestSchema = z.object({
 });
 
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
-
-export type ChatErrorCode = 'INVALID_INPUT' | 'RATE_LIMITED' | 'UPSTREAM_ERROR';
 
 export type ChatErrorBody = { error: ChatErrorCode };

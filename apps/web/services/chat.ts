@@ -4,8 +4,8 @@ import {
   MAX_ASSISTANT_CHARS,
   MAX_MESSAGES,
   type ChatErrorCode,
-  type ChatMessageInput,
-} from '@portfolio/shared';
+} from '@portfolio/shared/limits';
+import type { ChatMessageInput } from '@portfolio/shared';
 import type { ChatMessage } from '@/types';
 
 export class ChatError extends Error {

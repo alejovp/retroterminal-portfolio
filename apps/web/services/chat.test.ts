@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { MAX_ASSISTANT_CHARS, MAX_MESSAGES } from '@portfolio/shared';
+import { MAX_ASSISTANT_CHARS, MAX_MESSAGES } from '@portfolio/shared/limits';
 import type { ChatMessage } from '@/types';
 import { ChatError, createChatClient, toApiMessages } from './chat';
 

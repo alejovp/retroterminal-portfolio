@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MAX_USER_CHARS } from '@portfolio/shared';
+import { MAX_USER_CHARS } from '@portfolio/shared/limits';
 import { ChatError, streamChat, wakeChatApi } from '../services/chat';
 import { ChatMessage } from '../types';
 
