@@ -229,4 +229,30 @@ describe('app', () => {
     await pending;
     expect(received!.aborted).toBe(true);
   });
+
+  test('unexpected error on chat is logged as 500 without its message', async () => {
+    const logs: LogEntry[] = [];
+    const app = createApp({
+      provider: { stream: async function* () {} },
+      knowledge: 'k',
+      allowedOrigins: ['https://site.dev'],
+      limiter: {
+        check() {
+          throw new Error('INTERNAL_DETAIL');
+        },
+        size: () => 0,
+      },
+      log: (e) => logs.push(e),
+    });
+    const res = await app.request('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }),
+    });
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toContain('INTERNAL_DETAIL');
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(500);
+    expect(JSON.stringify(logs)).not.toContain('INTERNAL_DETAIL');
+  });
 });

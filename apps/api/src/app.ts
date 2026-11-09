@@ -143,6 +143,7 @@ export function createApp(deps: AppDeps) {
         }
         return err.getResponse();
       }
+      if (c.req.path === '/api/chat') record(now(), 500);
       return c.text('Internal Server Error', 500);
     });
 }
