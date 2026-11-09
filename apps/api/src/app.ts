@@ -122,8 +122,8 @@ export function createApp(deps: AppDeps) {
               } else {
                 streamController.enqueue(encoder.encode(result.value));
               }
-            } catch (error) {
-              streamController.error(error);
+            } catch {
+              streamController.error(new Error('UPSTREAM_ERROR'));
               finish();
             }
           },

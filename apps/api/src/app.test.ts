@@ -99,14 +99,20 @@ describe('app', () => {
   test('provider fails mid-stream', async () => {
     const { post, logs } = setup(async function* () {
       yield 'Hel';
-      throw new Error('boom');
+      throw new Error('PROVIDER_SECRET_DETAIL');
     });
     const res = await post(valid);
     expect(res.status).toBe(200);
     const reader = res.body!.getReader();
     const first = await reader.read();
     expect(new TextDecoder().decode(first.value)).toBe('Hel');
-    await expect(reader.read()).rejects.toThrow();
+    const failure = await reader.read().then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe('UPSTREAM_ERROR');
+    expect(String((failure as Error).stack)).not.toContain('PROVIDER_SECRET_DETAIL');
     expect(logs.length).toBe(1);
     expect(logs[0]!.status).toBe(200);
   });
