@@ -31,9 +31,13 @@ Bun workspaces monorepo:
 
 - **Cloudflare Pages (web):** build from the repo root, build command `bun run build`, output `apps/web/dist`, env `VITE_API_URL=https://api.<domain>`.
 - **Render (API):** create the service from `render.yaml`, set the secret env values in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
-- **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render.
+- **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render. The `api.<domain>` record must be DNS-only (Cloudflare grey cloud, not proxied) so Render's proxy is the only hop.
 
 The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.
+
+`ALLOWED_ORIGINS` is a comma-separated list of exact origins: scheme + host + optional port, no trailing slash and no path (for example `https://example.com,http://localhost:3000`).
+
+The OpenAI-compatible adapter sends `stream_options: { include_usage: true }`; a few older OpenAI-compatible servers may reject it.
 
 ### Owner checklist
 
@@ -45,3 +49,4 @@ The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a pro
 6. Create the Cloudflare Pages project and set `VITE_API_URL`.
 7. Point DNS for the domain and the `api.` subdomain.
 8. Check the chat manually with the real key.
+9. Check the rate limiter sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
