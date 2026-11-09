@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { loadEnv } from './env';
 import { createOpenAIProvider } from './chat/openai';
 import { createRateLimiter } from './chat/rate-limit';
+import { createServerOptions } from './server-options';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 try {
@@ -23,4 +24,4 @@ const app = createApp({
   log: (entry) => console.log(JSON.stringify(entry)),
 });
 
-export default { port: env.port, fetch: app.fetch };
+export default createServerOptions(env.port, app.fetch);
