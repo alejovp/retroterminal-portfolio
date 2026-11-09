@@ -16,6 +16,7 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: Date;
+  isError?: boolean;
 }
 
 export enum Section {
