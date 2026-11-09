@@ -135,4 +135,63 @@ describe('app', () => {
     expect(logs[0]!.status).toBe(200);
     expect(typeof logs[0]!.latencyMs).toBe('number');
   });
+
+  test('logs 400, 429 and 502', async () => {
+    const bad = setup();
+    await bad.post({ messages: [] });
+    expect(bad.logs[0]!.status).toBe(400);
+    expect(typeof bad.logs[0]!.latencyMs).toBe('number');
+
+    const limited = setup();
+    const h = { 'X-Forwarded-For': '9.9.9.9' };
+    for (let i = 0; i < 11; i++) await (await limited.post(valid, h)).text();
+    expect(limited.logs[10]!.status).toBe(429);
+    expect(typeof limited.logs[10]!.latencyMs).toBe('number');
+
+    const failing = setup(async function* () {
+      throw new Error('boom');
+    });
+    await failing.post(valid);
+    expect(failing.logs[0]!.status).toBe(502);
+    expect(typeof failing.logs[0]!.latencyMs).toBe('number');
+  });
+
+  test('aborts provider when client disconnects before first chunk', async () => {
+    let received: AbortSignal | undefined;
+    let started!: () => void;
+    const waiting = new Promise<void>((r) => (started = r));
+    const inputs: Input[] = [];
+    const app = createApp({
+      provider: {
+        stream(input, signal) {
+          inputs.push(input);
+          received = signal;
+          return (async function* () {
+            started();
+            await new Promise<void>((resolve) =>
+              signal.addEventListener('abort', () => resolve(), { once: true }),
+            );
+            yield 'late';
+          })();
+        },
+      },
+      knowledge: 'k',
+      allowedOrigins: ['https://site.dev'],
+      limiter: createRateLimiter(),
+    });
+    const client = new AbortController();
+    const pending = Promise.resolve(
+      app.request('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(valid),
+        signal: client.signal,
+      }),
+    ).catch(() => undefined);
+    await waiting;
+    expect(received!.aborted).toBe(false);
+    client.abort();
+    await pending;
+    expect(received!.aborted).toBe(true);
+  });
 });

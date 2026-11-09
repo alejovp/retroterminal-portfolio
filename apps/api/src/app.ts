@@ -32,6 +32,14 @@ export function createApp(deps: AppDeps) {
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
   const upstream: ChatErrorBody = { error: 'UPSTREAM_ERROR' };
 
+  const record = (started: number, status: number, usage?: ChatUsage) =>
+    log?.({
+      route: '/api/chat',
+      status,
+      latencyMs: now() - started,
+      ...(usage ? { usage } : {}),
+    });
+
   return new Hono()
     .use(
       '/api/*',
@@ -46,19 +54,14 @@ export function createApp(deps: AppDeps) {
       '/api/chat',
       validator('json', (value, c) => {
         const parsed = chatRequestSchema.safeParse(value);
-        if (!parsed.success) return c.json(invalid, 400);
+        if (!parsed.success) {
+          record(now(), 400);
+          return c.json(invalid, 400);
+        }
         return parsed.data;
       }),
       async (c) => {
         const started = now();
-        const record = (status: number, usage?: ChatUsage) =>
-          log?.({
-            route: '/api/chat',
-            status,
-            latencyMs: now() - started,
-            ...(usage ? { usage } : {}),
-          });
-
         let ip = 'unknown';
         const forwarded = c.req.header('x-forwarded-for');
         if (forwarded) {
@@ -72,13 +75,16 @@ export function createApp(deps: AppDeps) {
         const verdict = limiter.check(ip);
         if (!verdict.ok) {
           c.header('Retry-After', String(verdict.retryAfterSeconds));
-          record(429);
+          record(started, 429);
           return c.json(rateLimited, 429);
         }
 
         const { messages } = c.req.valid('json');
         let usage: ChatUsage | undefined;
         const controller = new AbortController();
+        const clientSignal = c.req.raw.signal;
+        if (clientSignal.aborted) controller.abort();
+        else clientSignal.addEventListener('abort', () => controller.abort(), { once: true });
         const iterator = provider
           .stream({ system, messages, onUsage: (u) => (usage = u) }, controller.signal)
           [Symbol.asyncIterator]();
@@ -86,7 +92,7 @@ export function createApp(deps: AppDeps) {
         try {
           first = await iterator.next();
         } catch {
-          record(502);
+          record(started, 502);
           return c.json(upstream, 502);
         }
         c.header('Content-Type', 'text/plain; charset=utf-8');
@@ -98,7 +104,7 @@ export function createApp(deps: AppDeps) {
               await s.write(r.value);
             }
           } catch {}
-          record(200, usage);
+          record(started, 200, usage);
         });
       },
     );
