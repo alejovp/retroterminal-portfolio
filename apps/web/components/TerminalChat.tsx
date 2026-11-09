@@ -60,6 +60,9 @@ const TerminalChat: React.FC = () => {
           return [...prev.slice(0, -1), { ...last, text: last.text + chunk }];
         });
       }
+      if (!received && !controller.signal.aborted) {
+        throw new ChatError('UPSTREAM_ERROR');
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       let text = 'ERR: CONNECTION_LOST. PLEASE RETRY.';
