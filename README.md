@@ -1,20 +1,47 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# retroterminal-portfolio
 
-# Run and deploy your AI Studio app
+Retro CRT-styled personal portfolio: a React app with a Three.js background, a Firebase-backed CMS and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
-This contains everything you need to run your app locally.
+Bun workspaces monorepo:
 
-View your app in AI Studio: https://ai.studio/apps/drive/1finknw0OyY3JqhKKHWftSPJPkxk38W1U
+- `apps/web`: Vite + React 19 + Tailwind v4 site
+- `apps/api`: Bun + Hono chat API (Docker)
+- `packages/shared`: zod schema, limits and error codes shared by both
 
-## Run Locally
+## Run locally
 
-**Prerequisites:**  [Bun](https://bun.sh)
+**Prerequisites:** [Bun](https://bun.sh)
 
+1. Install dependencies: `bun install`
+2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key) and `LLM_MODEL`
+3. Create the web env file: copy `apps/web/.env.example` to `apps/web/.env.local` (leave `VITE_API_URL` empty locally; Vite proxies `/api`)
+4. Create the private chatbot knowledge file: copy `apps/api/knowledge/portfolio.example.md` to `apps/api/knowledge/portfolio.md` and fill it in (gitignored)
+5. Start everything: `bun run dev` (web on http://localhost:3000, API on http://localhost:8080)
 
-1. Install dependencies:
-   `bun install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `bun run dev`
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Dev servers | `bun run dev` |
+| Build the web app | `bun run build` |
+| Typecheck | `bun run typecheck` |
+| Tests | `bun test` (or `bun test apps/api`) |
+
+## Deploy
+
+- **Cloudflare Pages (web):** build from the repo root, build command `bun run build`, output `apps/web/dist`, env `VITE_API_URL=https://api.<domain>`.
+- **Render (API):** create the service from `render.yaml`, set the secret env values in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
+- **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render.
+
+The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.
+
+### Owner checklist
+
+1. Create an OpenRouter API key with a monthly spending limit.
+2. Revoke the old Gemini key in Google AI Studio and delete the old value from the root `.env.local`.
+3. Buy the domain.
+4. Build the image once to check it: `docker build -f apps/api/Dockerfile -t portfolio-api .` (it has not been built yet).
+5. Create the Render service from `render.yaml`, set the env values and add `portfolio.md` as a Secret File.
+6. Create the Cloudflare Pages project and set `VITE_API_URL`.
+7. Point DNS for the domain and the `api.` subdomain.
+8. Check the chat manually with the real key.
