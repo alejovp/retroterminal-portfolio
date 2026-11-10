@@ -37,5 +37,5 @@ _Last updated: 2026-11-10_
 ## Known issues and follow-ups
 
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
-- The JS entry chunk is still large (~2 MB, mostly Three.js in the shell); routes are split, but the 3D scene is not
+- The JS entry chunk is still large (~1.2 MB, 346 kB gzip, mostly Three.js in the shell); routes are split, but the 3D scene is not
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
