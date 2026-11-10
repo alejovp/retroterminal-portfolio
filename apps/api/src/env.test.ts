@@ -102,3 +102,27 @@ describe('loadEnv', () => {
     expect((error as Error).message).not.toContain('sk-secret-123');
   });
 });
+
+describe('loadEnv webauthn consistency', () => {
+  const origins = 'https://site.dev, https://www.site.dev, http://localhost:3000';
+
+  test('accepts localhost origin and rp id listed in ALLOWED_ORIGINS', async () => {
+    await expect(loadEnv(valid)).resolves.toBeDefined();
+  });
+
+  test('rejects an origin missing from ALLOWED_ORIGINS', async () => {
+    await expect(loadEnv({ ...valid, WEBAUTHN_ORIGIN: 'http://localhost:4000' })).rejects.toThrow('WEBAUTHN_ORIGIN');
+  });
+
+  test('rejects an rp id unrelated to the origin host', async () => {
+    await expect(
+      loadEnv({ ...valid, ALLOWED_ORIGINS: origins, WEBAUTHN_ORIGIN: 'https://site.dev', WEBAUTHN_RP_ID: 'other.dev' }),
+    ).rejects.toThrow('WEBAUTHN_RP_ID');
+  });
+
+  test('accepts a parent domain as rp id', async () => {
+    await expect(
+      loadEnv({ ...valid, ALLOWED_ORIGINS: origins, WEBAUTHN_ORIGIN: 'https://www.site.dev', WEBAUTHN_RP_ID: 'site.dev' }),
+    ).resolves.toBeDefined();
+  });
+});

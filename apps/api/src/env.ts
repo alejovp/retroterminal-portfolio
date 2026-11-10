@@ -64,6 +64,17 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
 
   const env = parsed.data;
 
+  const originHost = new URL(env.WEBAUTHN_ORIGIN);
+  if (!env.ALLOWED_ORIGINS.includes(originHost.origin)) {
+    throw new Error('WEBAUTHN_ORIGIN must be one of ALLOWED_ORIGINS');
+  }
+  if (
+    originHost.hostname !== env.WEBAUTHN_RP_ID &&
+    !originHost.hostname.endsWith(`.${env.WEBAUTHN_RP_ID}`)
+  ) {
+    throw new Error('WEBAUTHN_RP_ID must be the WEBAUTHN_ORIGIN hostname or a parent domain of it');
+  }
+
   let knowledge: string;
   try {
     knowledge = await Bun.file(env.CHAT_KNOWLEDGE_PATH).text();

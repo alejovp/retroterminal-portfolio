@@ -9,11 +9,14 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { byteaFromDriver, byteaToDriver } from './bytea'
 
-const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
   dataType() {
     return 'bytea'
   },
+  toDriver: byteaToDriver,
+  fromDriver: byteaFromDriver,
 })
 
 export const projects = pgTable('projects', {
