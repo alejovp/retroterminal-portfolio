@@ -23,13 +23,13 @@ export function createContentClient(opts: { baseUrl: string; fetch?: typeof fetc
       }
     },
 
-    async getProjects(): Promise<Project[]> {
-      const res = await request(() => client.api.projects.$get());
+    async getProjects(signal?: AbortSignal): Promise<Project[]> {
+      const res = await request(() => client.api.projects.$get(undefined, { init: { signal } }));
       return parse<Project[]>(res);
     },
 
-    async getAbout(): Promise<AboutData> {
-      const res = await request(() => client.api.about.$get());
+    async getAbout(signal?: AbortSignal): Promise<AboutData> {
+      const res = await request(() => client.api.about.$get(undefined, { init: { signal } }));
       return parse<AboutData>(res);
     },
   };
@@ -48,10 +48,10 @@ export function wakeApi(): Promise<void> {
   return getDefaultClient().wakeApi();
 }
 
-export function getProjects(): Promise<Project[]> {
-  return getDefaultClient().getProjects();
+export function getProjects(signal?: AbortSignal): Promise<Project[]> {
+  return getDefaultClient().getProjects(signal);
 }
 
-export function getAbout(): Promise<AboutData> {
-  return getDefaultClient().getAbout();
+export function getAbout(signal?: AbortSignal): Promise<AboutData> {
+  return getDefaultClient().getAbout(signal);
 }

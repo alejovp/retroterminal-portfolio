@@ -26,8 +26,10 @@ export function createAdminClient(opts: {
   });
 
   return {
-    async getSession(): Promise<SessionState> {
-      const res = await request(() => client.api.admin.session.$get());
+    async getSession(signal?: AbortSignal): Promise<SessionState> {
+      const res = await request(() =>
+        client.api.admin.session.$get(undefined, { init: { credentials: 'include', signal } }),
+      );
       return parse<SessionState>(res);
     },
 
@@ -71,8 +73,8 @@ function getDefaultClient() {
   return defaultClient;
 }
 
-export function getSession(): Promise<SessionState> {
-  return getDefaultClient().getSession();
+export function getSession(signal?: AbortSignal): Promise<SessionState> {
+  return getDefaultClient().getSession(signal);
 }
 
 export function loginWithPassword(password: string): Promise<void> {
