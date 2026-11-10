@@ -1,23 +1,12 @@
 import { sql } from 'drizzle-orm'
 import {
-  bigint,
   check,
-  customType,
   integer,
   pgTable,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
-import { byteaFromDriver, byteaToDriver } from './bytea'
-
-const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
-  dataType() {
-    return 'bytea'
-  },
-  toDriver: byteaToDriver,
-  fromDriver: byteaFromDriver,
-})
 
 export const projects = pgTable('projects', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -41,16 +30,6 @@ export const about = pgTable(
   },
   (table) => [check('about_singleton', sql`${table.id} = 1`)],
 )
-
-export const passkeys = pgTable('passkeys', {
-  id: text('id').primaryKey(),
-  publicKey: bytea('public_key').notNull(),
-  counter: bigint('counter', { mode: 'number' }).notNull(),
-  transports: text('transports').array().notNull().default(sql`'{}'::text[]`),
-  label: text('label').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
-})
 
 export const sessions = pgTable('sessions', {
   idHash: text('id_hash').primaryKey(),

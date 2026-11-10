@@ -16,7 +16,6 @@
     "@react-three/drei": "10.7.9",
     "three": "0.160.1",
     "hono": "4.13.17",
-    "@simplewebauthn/browser": "14.0.0",
     "@portfolio/shared": "workspace:*"
   },
   "devDependencies": {

@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",
-    "@simplewebauthn/server": "14.1.0",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.17",
     "openai": "7.54.0",
