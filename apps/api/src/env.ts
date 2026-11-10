@@ -66,6 +66,14 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     throw new Error('SITE_ORIGIN must be one of ALLOWED_ORIGINS');
   }
 
+  if (env.ADMIN_PASSWORD_HASH) {
+    try {
+      await Bun.password.verify('startup-check', env.ADMIN_PASSWORD_HASH);
+    } catch {
+      throw new Error('ADMIN_PASSWORD_HASH is not a valid argon2id hash');
+    }
+  }
+
   let knowledge: string;
   try {
     knowledge = await Bun.file(env.CHAT_KNOWLEDGE_PATH).text();

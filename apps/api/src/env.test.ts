@@ -16,7 +16,11 @@ const valid = {
   SITE_ORIGIN: 'http://localhost:3000',
 };
 
-const fakeHash = '$argon2id$v=19$m=4096,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA';
+const realHash = await Bun.password.hash('correct horse battery', {
+  algorithm: 'argon2id',
+  memoryCost: 4096,
+  timeCost: 2,
+});
 
 describe('loadEnv', () => {
   test('applies defaults and parses values', async () => {
@@ -63,10 +67,10 @@ describe('loadEnv', () => {
   });
 
   test('parses database, site origin and password hash variables', async () => {
-    const env = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: fakeHash });
+    const env = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: realHash });
     expect(env.databaseUrl).toBe(valid.DATABASE_URL);
     expect(env.siteOrigin).toBe('http://localhost:3000');
-    expect(env.adminPasswordHash).toBe(fakeHash);
+    expect(env.adminPasswordHash).toBe(realHash);
   });
 
   test('treats missing or empty ADMIN_PASSWORD_HASH as unset', async () => {
@@ -88,6 +92,15 @@ describe('loadEnv', () => {
     const error = await loadEnv({ ...rest, LLM_API_KEY: 'sk-secret-123' }).catch((e: Error) => e);
     expect((error as Error).message).toContain('DATABASE_URL');
     expect((error as Error).message).not.toContain('sk-secret-123');
+  });
+
+  test('rejects an argon2id-prefixed hash that cannot be parsed, without printing it', async () => {
+    for (const value of ['$argon2id$garbage', realHash.slice(0, -10)]) {
+      const error = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: value }).catch((e: Error) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toContain('ADMIN_PASSWORD_HASH');
+      expect((error as Error).message).not.toContain(value);
+    }
   });
 
   test('rejects a missing or invalid SITE_ORIGIN', async () => {
