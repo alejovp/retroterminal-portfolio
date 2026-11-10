@@ -1,20 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Project, AboutData } from '../../types';
 import type { ProjectInput } from '@portfolio/shared/content-types';
-import { getProjects, getAbout } from '../../services/content';
 import { createProject, updateProject, deleteProject, saveAbout } from '../../services/admin';
-import { errorLine, isUnauthorized } from './error-line';
+import { afterAboutSave, afterProjectWrite, handleAdminError } from '../../services/admin-cache';
+import { aboutQuery, projectsQuery } from '../../services/queries';
 import ErrorBox from './ErrorBox';
 import { formatTags, parseTags } from './tags';
 import { ApiError } from '../../services/api-error';
 
-interface ContentEditorProps {
-    onUnauthorized: () => void;
-}
-
 type Guard = <T>(action: () => Promise<T>) => Promise<T | undefined>;
 
-const ContentEditor: React.FC<ContentEditorProps> = ({ onUnauthorized }) => {
+const ContentEditor: React.FC = () => {
+    const queryClient = useQueryClient();
     const [activeTab, setActiveTab] = useState<'PROJECTS' | 'ABOUT'>('PROJECTS');
     const [statusMsg, setStatusMsg] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
@@ -29,11 +27,7 @@ const ContentEditor: React.FC<ContentEditorProps> = ({ onUnauthorized }) => {
         try {
             return await action();
         } catch (err) {
-            if (isUnauthorized(err)) {
-                onUnauthorized();
-            } else {
-                setErrorMsg(errorLine(err));
-            }
+            setErrorMsg(handleAdminError(queryClient, err));
             return undefined;
         }
     };
@@ -86,20 +80,13 @@ interface ManagerProps {
 }
 
 const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
-    const [projects, setProjects] = useState<Project[]>([]);
+    const queryClient = useQueryClient();
+    const projectsResult = useQuery(projectsQuery);
+    const projects = projectsResult.data ?? [];
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editForm, setEditForm] = useState<Partial<Project>>({});
     const [orderText, setOrderText] = useState('0');
     const [tagsText, setTagsText] = useState('');
-
-    useEffect(() => {
-        load();
-    }, []);
-
-    const load = async () => {
-        const data = await guard(getProjects);
-        if (data) setProjects(data);
-    };
 
     const handleEdit = (project: Project) => {
         setEditingId(project.id);
@@ -141,7 +128,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
             editingId === 'NEW' ? createProject(input) : updateProject(editingId as string, input)
         );
         if (!saved) return;
-        await load();
+        await afterProjectWrite(queryClient);
         setEditingId(null);
         onStatus('PROJECT_WRITTEN_TO_DISK');
     };
@@ -153,7 +140,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                 return true;
             });
             if (!done) return;
-            await load();
+            await afterProjectWrite(queryClient);
             onStatus('PROJECT_ERASED');
         }
     };
@@ -246,25 +233,19 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
 };
 
 const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
+    const queryClient = useQueryClient();
+    const aboutResult = useQuery(aboutQuery);
     const [rawBio, setRawBio] = useState('');
     const [rawSkills, setRawSkills] = useState('');
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
-        const load = async () => {
-            const d = await guard(async () => {
-                try {
-                    return await getAbout();
-                } catch (err) {
-                    if (err instanceof ApiError && err.code === 'NOT_FOUND') return null;
-                    throw err;
-                }
-            });
-            if (!d) return;
-            setRawBio(d.bio.join('\n\n'));
-            setRawSkills(d.skills.join('\n'));
-        };
-        load();
-    }, []);
+        if (loaded || aboutResult.data === undefined) return;
+        setLoaded(true);
+        if (!aboutResult.data) return;
+        setRawBio(aboutResult.data.bio.join('\n\n'));
+        setRawSkills(aboutResult.data.skills.join('\n'));
+    }, [aboutResult.data, loaded]);
 
     const handleSave = async () => {
         const newData: AboutData = {
@@ -272,7 +253,9 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
             skills: rawSkills.split('\n').filter(s => s.trim())
         };
         const saved = await guard(() => saveAbout(newData));
-        if (saved) onStatus('BIO_CONFIG_UPDATED');
+        if (!saved) return;
+        afterAboutSave(queryClient, saved);
+        onStatus('BIO_CONFIG_UPDATED');
     };
 
     return (

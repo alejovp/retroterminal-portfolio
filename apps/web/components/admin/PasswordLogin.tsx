@@ -1,30 +1,26 @@
 import React, { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { loginWithPassword } from '../../services/admin';
+import { markLoggedIn } from '../../services/admin-cache';
 import { loginErrorLine } from './error-line';
 import ErrorBox from './ErrorBox';
 
-interface PasswordLoginProps {
-    onAuthenticated: () => void;
-}
-
-const PasswordLogin: React.FC<PasswordLoginProps> = ({ onAuthenticated }) => {
+const PasswordLogin: React.FC = () => {
+    const queryClient = useQueryClient();
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const login = useMutation({
+        mutationFn: loginWithPassword,
+        onMutate: () => setError(''),
+        onSuccess: () => markLoggedIn(queryClient),
+        onError: (err) => setError(loginErrorLine(err)),
+        onSettled: () => setPassword(''),
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setError('');
-        setBusy(true);
-        try {
-            await loginWithPassword(password);
-            setPassword('');
-            onAuthenticated();
-        } catch (err) {
-            setPassword('');
-            setError(loginErrorLine(err));
-            setBusy(false);
-        }
+        login.mutate(password);
     };
 
     return (
@@ -50,7 +46,7 @@ const PasswordLogin: React.FC<PasswordLoginProps> = ({ onAuthenticated }) => {
                     </div>
                     <button
                         type="submit"
-                        disabled={busy || password.length === 0}
+                        disabled={login.isPending || password.length === 0}
                         className="bg-red-500 text-black font-bold py-2 mt-2 hover:bg-red-400 transition-colors disabled:opacity-50"
                     >
                         AUTHENTICATE

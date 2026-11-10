@@ -1,68 +1,47 @@
-import React, { useEffect, useState } from 'react';
-import type { SessionState } from '@portfolio/shared/content-types';
-import { getSession, logout } from '../../services/admin';
-import { loadWithStatus, LoadStatus } from '../../services/load-state';
+import React, { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { logout } from '../../services/admin';
+import { handleAdminError, markLoggedOut } from '../../services/admin-cache';
+import { sessionQuery } from '../../services/queries';
+import { useArchiveStatus } from '../../services/use-archive-status';
 import ArchiveStatus from '../ArchiveStatus';
-import { errorLine, isUnauthorized } from './error-line';
 import ErrorBox from './ErrorBox';
 import PasswordLogin from './PasswordLogin';
 import ContentEditor from './ContentEditor';
 
-type View = 'login' | 'editor';
-
 const AdminGate: React.FC = () => {
-    const [status, setStatus] = useState<LoadStatus | 'done'>('loading');
-    const [attempt, setAttempt] = useState(0);
-    const [view, setView] = useState<View>('login');
+    const queryClient = useQueryClient();
+    const session = useQuery(sessionQuery);
+    const status = useArchiveStatus(session, false);
     const [logoutError, setLogoutError] = useState('');
 
-    useEffect(() => {
-        let active = true;
-        let offline = false;
-        setStatus('loading');
-        loadWithStatus<SessionState>(getSession, (s) => {
-            if (s === 'offline') offline = true;
-            if (active) setStatus(s);
-        }).then((session) => {
-            if (!active || offline || !session) return;
-            setView(session.authenticated ? 'editor' : 'login');
-            setStatus('done');
-        });
-        return () => {
-            active = false;
-        };
-    }, [attempt]);
+    const logoutMutation = useMutation({
+        mutationFn: logout,
+        onMutate: () => setLogoutError(''),
+        onSuccess: () => markLoggedOut(queryClient),
+        onError: (error) => setLogoutError(handleAdminError(queryClient, error)),
+    });
 
-    const handleLogout = async () => {
-        setLogoutError('');
-        try {
-            await logout();
-            setView('login');
-        } catch (err) {
-            if (isUnauthorized(err)) {
-                setView('login');
-            } else {
-                setLogoutError(errorLine(err));
-            }
-        }
-    };
+    if (status === 'waking' || status === 'offline') {
+        return <ArchiveStatus status={status} onRetry={() => session.refetch()} />;
+    }
 
-    if (status === 'loading') {
+    if (session.isPending) {
         return <div className="h-64" />;
     }
 
-    if (status === 'waking' || status === 'offline') {
-        return <ArchiveStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />;
-    }
-
-    if (view === 'login') {
-        return <PasswordLogin onAuthenticated={() => setView('editor')} />;
+    if (!session.data?.authenticated) {
+        return <PasswordLogin />;
     }
 
     return (
         <div className="relative">
             <div className="absolute top-0 right-0 -mt-2 flex items-center gap-4">
-                <button onClick={handleLogout} className="text-xs text-red-500 hover:text-red-400 border border-red-500 px-2 py-1 bg-red-900/10">
+                <button
+                    onClick={() => logoutMutation.mutate()}
+                    disabled={logoutMutation.isPending}
+                    className="text-xs text-red-500 hover:text-red-400 border border-red-500 px-2 py-1 bg-red-900/10"
+                >
                     LOGOUT
                 </button>
             </div>
@@ -71,7 +50,7 @@ const AdminGate: React.FC = () => {
                     <ErrorBox message={logoutError} />
                 </div>
             )}
-            <ContentEditor onUnauthorized={() => setView('login')} />
+            <ContentEditor />
         </div>
     );
 };
