@@ -17,5 +17,4 @@ export type AboutData = {
 
 export type SessionState = {
   authenticated: boolean;
-  canRegister: boolean;
 };

@@ -1,5 +1,4 @@
 import { hc } from 'hono/client';
-import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import type { AppType } from '@portfolio/api';
 import type {
   AboutData,
@@ -8,22 +7,6 @@ import type {
   SessionState,
 } from '@portfolio/shared/content-types';
 import { ApiError, defaultBaseUrl, request } from './api-error';
-
-type Webauthn = {
-  startRegistration: typeof startRegistration;
-  startAuthentication: typeof startAuthentication;
-};
-
-async function prompt<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (error) {
-    if (error instanceof Error && error.name === 'NotAllowedError') {
-      throw new ApiError('AUTH_CANCELLED');
-    }
-    throw new ApiError('UPSTREAM_ERROR');
-  }
-}
 
 async function parse<T>(res: { json(): Promise<unknown> }): Promise<T> {
   try {
@@ -36,13 +19,11 @@ async function parse<T>(res: { json(): Promise<unknown> }): Promise<T> {
 export function createAdminClient(opts: {
   baseUrl: string;
   fetch?: typeof fetch;
-  webauthn?: Webauthn;
 }) {
   const client = hc<AppType>(opts.baseUrl, {
     ...(opts.fetch ? { fetch: opts.fetch } : {}),
     init: { credentials: 'include' },
   });
-  const webauthn: Webauthn = opts.webauthn ?? { startRegistration, startAuthentication };
 
   return {
     async getSession(): Promise<SessionState> {
@@ -50,32 +31,8 @@ export function createAdminClient(opts: {
       return parse<SessionState>(res);
     },
 
-    async registerPasskey(token: string, label: string): Promise<void> {
-      const optionsRes = await request(() =>
-        client.api.admin.passkeys.register.options.$post({ json: { token, label } }),
-      );
-      const optionsJSON = await parse<Parameters<Webauthn['startRegistration']>[0]['optionsJSON']>(
-        optionsRes,
-      );
-      const response = await prompt(() => webauthn.startRegistration({ optionsJSON }));
-      await request(() =>
-        client.api.admin.passkeys.register.verify.$post({
-          json: { token, response: response as unknown as { id: string; [key: string]: unknown } },
-        }),
-      );
-    },
-
-    async loginWithPasskey(): Promise<void> {
-      const optionsRes = await request(() => client.api.admin.login.options.$post());
-      const optionsJSON = await parse<
-        Parameters<Webauthn['startAuthentication']>[0]['optionsJSON']
-      >(optionsRes);
-      const response = await prompt(() => webauthn.startAuthentication({ optionsJSON }));
-      await request(() =>
-        client.api.admin.login.verify.$post({
-          json: { response: response as unknown as { id: string; [key: string]: unknown } },
-        }),
-      );
+    async loginWithPassword(password: string): Promise<void> {
+      await request(() => client.api.admin.login.$post({ json: { password } }));
     },
 
     async logout(): Promise<void> {
@@ -118,12 +75,8 @@ export function getSession(): Promise<SessionState> {
   return getDefaultClient().getSession();
 }
 
-export function registerPasskey(token: string, label: string): Promise<void> {
-  return getDefaultClient().registerPasskey(token, label);
-}
-
-export function loginWithPasskey(): Promise<void> {
-  return getDefaultClient().loginWithPasskey();
+export function loginWithPassword(password: string): Promise<void> {
+  return getDefaultClient().loginWithPassword(password);
 }
 
 export function logout(): Promise<void> {

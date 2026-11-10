@@ -1,6 +1,6 @@
 import type { ApiErrorCode } from '@portfolio/shared/limits';
 
-export type ApiErrorKind = ApiErrorCode | 'AUTH_CANCELLED';
+export type ApiErrorKind = ApiErrorCode;
 
 const API_CODES: ApiErrorKind[] = [
   'INVALID_INPUT',

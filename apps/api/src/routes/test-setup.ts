@@ -1,6 +1,4 @@
 import { createApp, type LogEntry } from '../app';
-import { createChallengeStore } from '../auth/challenges';
-import { createPasskeyService, type WebAuthnVerifier } from '../auth/passkeys';
 import { createSessionStore } from '../auth/sessions';
 import { createRateLimiter } from '../chat/rate-limit';
 import type { ChatProvider } from '../chat/provider';
@@ -8,22 +6,12 @@ import { createContentRepository } from '../content/repository';
 import { createTestDb } from '../db/test-db';
 
 export const ORIGIN = 'https://site.dev';
-export const SETUP_TOKEN = 'setup-token-0123456789-0123456789-abcd';
-
-const verifier = {
-  generateRegistrationOptions: async () => ({ challenge: 'reg-challenge' }),
-  verifyRegistrationResponse: async () => ({
-    verified: true,
-    registrationInfo: {
-      credential: { id: 'cred-1', publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: [] },
-    },
-  }),
-  generateAuthenticationOptions: async () => ({ challenge: 'auth-challenge' }),
-  verifyAuthenticationResponse: async () => ({
-    verified: true,
-    authenticationInfo: { newCounter: 1 },
-  }),
-} as unknown as WebAuthnVerifier;
+export const PASSWORD = 'correct horse battery';
+export const PASSWORD_HASH = await Bun.password.hash(PASSWORD, {
+  algorithm: 'argon2id',
+  memoryCost: 4096,
+  timeCost: 2,
+});
 
 const provider: ChatProvider = {
   stream: async function* () {
@@ -33,8 +21,8 @@ const provider: ChatProvider = {
 
 export async function setupApp(
   opts: {
-    adminSetupToken?: string | null;
-    webauthnOrigin?: string;
+    adminPasswordHash?: string | null;
+    siteOrigin?: string;
     now?: () => number;
     authWindows?: { ms: number; max: number }[];
   } = {},
@@ -44,8 +32,9 @@ export async function setupApp(
   const now = opts.now ?? Date.now;
   const content = createContentRepository(db);
   const sessions = createSessionStore(db, { now });
-  const webauthnOrigin = opts.webauthnOrigin ?? 'http://localhost:3000';
-  const token = opts.adminSetupToken === null ? undefined : (opts.adminSetupToken ?? SETUP_TOKEN);
+  const siteOrigin = opts.siteOrigin ?? 'http://localhost:3000';
+  const hash =
+    opts.adminPasswordHash === null ? undefined : (opts.adminPasswordHash ?? PASSWORD_HASH);
   const app = createApp({
     provider,
     knowledge: 'k',
@@ -53,16 +42,9 @@ export async function setupApp(
     limiter: createRateLimiter(),
     content,
     sessions,
-    passkeys: createPasskeyService({
-      db,
-      challenges: createChallengeStore(),
-      rpId: 'site.dev',
-      origin: new URL(webauthnOrigin).origin,
-      verifier,
-    }),
     authLimiter: createRateLimiter(opts.authWindows ? { windows: opts.authWindows } : {}),
-    ...(token ? { adminSetupToken: token } : {}),
-    webauthnOrigin,
+    ...(hash ? { adminPasswordHash: hash } : {}),
+    siteOrigin,
     log: (e) => logs.push(e),
     now,
   });

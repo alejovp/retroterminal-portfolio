@@ -7,7 +7,6 @@ import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
 import { buildSystemPrompt } from './chat/prompt';
 import type { RateLimiter } from './chat/rate-limit';
 import type { ChatProvider, ChatUsage } from './chat/provider';
-import type { PasskeyService } from './auth/passkeys';
 import type { SessionStore } from './auth/sessions';
 import type { ContentRepository } from './content/repository';
 import { clientIp } from './client-ip';
@@ -29,10 +28,9 @@ export type AppDeps = {
   limiter: RateLimiter;
   content: ContentRepository;
   sessions: SessionStore;
-  passkeys: PasskeyService;
   authLimiter: RateLimiter;
-  adminSetupToken?: string;
-  webauthnOrigin: string;
+  adminPasswordHash?: string;
+  siteOrigin: string;
   log?: (e: LogEntry) => void;
   now?: () => number;
 };
@@ -71,10 +69,9 @@ export function createApp(deps: AppDeps) {
       createAdminRoutes({
         content: deps.content,
         sessions: deps.sessions,
-        passkeys: deps.passkeys,
         authLimiter: deps.authLimiter,
-        ...(deps.adminSetupToken ? { adminSetupToken: deps.adminSetupToken } : {}),
-        webauthnOrigin: deps.webauthnOrigin,
+        ...(deps.adminPasswordHash ? { adminPasswordHash: deps.adminPasswordHash } : {}),
+        siteOrigin: deps.siteOrigin,
         allowedOrigins,
         ...(log ? { log } : {}),
         now,

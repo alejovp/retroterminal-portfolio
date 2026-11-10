@@ -2,8 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { createApp, type LogEntry } from './app';
 import { createRateLimiter } from './chat/rate-limit';
 import type { ChatProvider } from './chat/provider';
-import { createChallengeStore } from './auth/challenges';
-import { createPasskeyService } from './auth/passkeys';
 import { createSessionStore } from './auth/sessions';
 import { createContentRepository } from './content/repository';
 import { createTestDb } from './db/test-db';
@@ -13,14 +11,8 @@ async function contentDeps() {
   return {
     content: createContentRepository(db),
     sessions: createSessionStore(db),
-    passkeys: createPasskeyService({
-      db,
-      challenges: createChallengeStore(),
-      rpId: 'site.dev',
-      origin: 'https://site.dev',
-    }),
     authLimiter: createRateLimiter(),
-    webauthnOrigin: 'https://site.dev',
+    siteOrigin: 'https://site.dev',
   };
 }
 

@@ -10,9 +10,8 @@ export type ApiEnv = {
   llmMaxTokens: number;
   llmReasoningEffort?: ReasoningEffort;
   databaseUrl: string;
-  adminSetupToken?: string;
-  webauthnRpId: string;
-  webauthnOrigin: string;
+  adminPasswordHash?: string;
+  siteOrigin: string;
 };
 
 export const reasoningEfforts = ['none', 'minimal', 'low', 'medium', 'high'] as const;
@@ -36,9 +35,8 @@ const envSchema = z.object({
   LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(32000).default(1500),
   LLM_REASONING_EFFORT: z.enum(reasoningEfforts).optional(),
   DATABASE_URL: z.string().min(1),
-  ADMIN_SETUP_TOKEN: z.string().min(32).optional(),
-  WEBAUTHN_RP_ID: z.string().min(1),
-  WEBAUTHN_ORIGIN: z.url(),
+  ADMIN_PASSWORD_HASH: z.string().startsWith('$argon2id$').optional(),
+  SITE_ORIGIN: z.url(),
 });
 
 export async function loadEnv(source: Record<string, string | undefined>): Promise<ApiEnv> {
@@ -52,9 +50,8 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     LLM_MAX_TOKENS: source.LLM_MAX_TOKENS || undefined,
     LLM_REASONING_EFFORT: source.LLM_REASONING_EFFORT || undefined,
     DATABASE_URL: source.DATABASE_URL,
-    ADMIN_SETUP_TOKEN: source.ADMIN_SETUP_TOKEN || undefined,
-    WEBAUTHN_RP_ID: source.WEBAUTHN_RP_ID,
-    WEBAUTHN_ORIGIN: source.WEBAUTHN_ORIGIN,
+    ADMIN_PASSWORD_HASH: source.ADMIN_PASSWORD_HASH || undefined,
+    SITE_ORIGIN: source.SITE_ORIGIN,
   });
 
   if (!parsed.success) {
@@ -64,15 +61,9 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
 
   const env = parsed.data;
 
-  const originHost = new URL(env.WEBAUTHN_ORIGIN);
-  if (!env.ALLOWED_ORIGINS.includes(originHost.origin)) {
-    throw new Error('WEBAUTHN_ORIGIN must be one of ALLOWED_ORIGINS');
-  }
-  if (
-    originHost.hostname !== env.WEBAUTHN_RP_ID &&
-    !originHost.hostname.endsWith(`.${env.WEBAUTHN_RP_ID}`)
-  ) {
-    throw new Error('WEBAUTHN_RP_ID must be the WEBAUTHN_ORIGIN hostname or a parent domain of it');
+  const siteOrigin = new URL(env.SITE_ORIGIN).origin;
+  if (!env.ALLOWED_ORIGINS.includes(siteOrigin)) {
+    throw new Error('SITE_ORIGIN must be one of ALLOWED_ORIGINS');
   }
 
   let knowledge: string;
@@ -92,8 +83,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     llmMaxTokens: env.LLM_MAX_TOKENS,
     ...(env.LLM_REASONING_EFFORT ? { llmReasoningEffort: env.LLM_REASONING_EFFORT } : {}),
     databaseUrl: env.DATABASE_URL,
-    ...(env.ADMIN_SETUP_TOKEN ? { adminSetupToken: env.ADMIN_SETUP_TOKEN } : {}),
-    webauthnRpId: env.WEBAUTHN_RP_ID,
-    webauthnOrigin: env.WEBAUTHN_ORIGIN,
+    ...(env.ADMIN_PASSWORD_HASH ? { adminPasswordHash: env.ADMIN_PASSWORD_HASH } : {}),
+    siteOrigin,
   };
 }

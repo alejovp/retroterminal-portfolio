@@ -5,16 +5,14 @@ import { loadWithStatus, LoadStatus } from '../../services/load-state';
 import ArchiveStatus from '../ArchiveStatus';
 import { errorLine, isUnauthorized } from './error-line';
 import ErrorBox from './ErrorBox';
-import PasskeyLogin from './PasskeyLogin';
-import PasskeyRegister from './PasskeyRegister';
+import PasswordLogin from './PasswordLogin';
 import ContentEditor from './ContentEditor';
 
-type View = 'login' | 'register' | 'editor';
+type View = 'login' | 'editor';
 
 const AdminGate: React.FC = () => {
     const [status, setStatus] = useState<LoadStatus | 'done'>('loading');
     const [attempt, setAttempt] = useState(0);
-    const [canRegister, setCanRegister] = useState(false);
     const [view, setView] = useState<View>('login');
     const [logoutError, setLogoutError] = useState('');
 
@@ -27,7 +25,6 @@ const AdminGate: React.FC = () => {
             if (active) setStatus(s);
         }).then((session) => {
             if (!active || offline || !session) return;
-            setCanRegister(session.canRegister);
             setView(session.authenticated ? 'editor' : 'login');
             setStatus('done');
         });
@@ -58,18 +55,8 @@ const AdminGate: React.FC = () => {
         return <ArchiveStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />;
     }
 
-    if (view === 'register') {
-        return <PasskeyRegister onRegistered={() => setView('editor')} onCancel={() => setView('login')} />;
-    }
-
     if (view === 'login') {
-        return (
-            <PasskeyLogin
-                canRegister={canRegister}
-                onAuthenticated={() => setView('editor')}
-                onRegister={() => setView('register')}
-            />
-        );
+        return <PasswordLogin onAuthenticated={() => setView('editor')} />;
     }
 
     return (

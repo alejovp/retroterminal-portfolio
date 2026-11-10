@@ -63,6 +63,8 @@ describe("no client secrets", () => {
       expect(content).not.toContain("generativelanguage.googleapis.com");
       expect(content).not.toContain("DATABASE_URL");
       expect(content).not.toContain("ADMIN_SETUP_TOKEN");
+      expect(content).not.toContain("ADMIN_PASSWORD_HASH");
+      expect(content).not.toContain("simplewebauthn");
       expect(content).not.toContain("firebaseapp.com");
     }
   }, 120000);

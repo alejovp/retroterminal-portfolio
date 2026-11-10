@@ -7,8 +7,6 @@ import { AUTH_RATE_WINDOWS } from './routes/admin';
 import { connectDb } from './db/client';
 import { createContentRepository } from './content/repository';
 import { createSessionStore } from './auth/sessions';
-import { createChallengeStore } from './auth/challenges';
-import { createPasskeyService } from './auth/passkeys';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 try {
@@ -26,8 +24,6 @@ try {
   process.exit(1);
 }
 
-const webauthnOrigin = new URL(env.webauthnOrigin).origin;
-
 const app = createApp({
   provider: createOpenAIProvider({
     baseURL: env.llmBaseUrl,
@@ -41,15 +37,9 @@ const app = createApp({
   limiter: createRateLimiter(),
   content: createContentRepository(db),
   sessions: createSessionStore(db),
-  passkeys: createPasskeyService({
-    db,
-    challenges: createChallengeStore(),
-    rpId: env.webauthnRpId,
-    origin: webauthnOrigin,
-  }),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
-  ...(env.adminSetupToken ? { adminSetupToken: env.adminSetupToken } : {}),
-  webauthnOrigin,
+  ...(env.adminPasswordHash ? { adminPasswordHash: env.adminPasswordHash } : {}),
+  siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),
 });
 

@@ -11,7 +11,8 @@
     "start": "bun src/index.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:seed": "bun src/scripts/seed.ts"
+    "db:seed": "bun src/scripts/seed.ts",
+    "admin:hash": "bun src/scripts/hash-password.ts"
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",

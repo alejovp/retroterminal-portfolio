@@ -13,9 +13,10 @@ const valid = {
   CHAT_KNOWLEDGE_PATH: knowledgePath,
   ALLOWED_ORIGINS: 'https://a.dev, http://localhost:3000',
   DATABASE_URL: 'postgres://user:pw-secret@host/db',
-  WEBAUTHN_RP_ID: 'localhost',
-  WEBAUTHN_ORIGIN: 'http://localhost:3000',
+  SITE_ORIGIN: 'http://localhost:3000',
 };
+
+const fakeHash = '$argon2id$v=19$m=4096,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA';
 
 describe('loadEnv', () => {
   test('applies defaults and parses values', async () => {
@@ -61,23 +62,25 @@ describe('loadEnv', () => {
     ).rejects.toThrow('CHAT_KNOWLEDGE_PATH');
   });
 
-  test('parses database and WebAuthn variables', async () => {
-    const env = await loadEnv({ ...valid, ADMIN_SETUP_TOKEN: 'x'.repeat(32) });
+  test('parses database, site origin and password hash variables', async () => {
+    const env = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: fakeHash });
     expect(env.databaseUrl).toBe(valid.DATABASE_URL);
-    expect(env.webauthnRpId).toBe('localhost');
-    expect(env.webauthnOrigin).toBe('http://localhost:3000');
-    expect(env.adminSetupToken).toBe('x'.repeat(32));
+    expect(env.siteOrigin).toBe('http://localhost:3000');
+    expect(env.adminPasswordHash).toBe(fakeHash);
   });
 
-  test('rejects a short ADMIN_SETUP_TOKEN', async () => {
-    await expect(loadEnv({ ...valid, ADMIN_SETUP_TOKEN: 'x'.repeat(31) })).rejects.toThrow(
-      'ADMIN_SETUP_TOKEN',
-    );
+  test('treats missing or empty ADMIN_PASSWORD_HASH as unset', async () => {
+    expect((await loadEnv(valid)).adminPasswordHash).toBeUndefined();
+    expect((await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: '' })).adminPasswordHash).toBeUndefined();
   });
 
-  test('treats empty ADMIN_SETUP_TOKEN as unset', async () => {
-    const env = await loadEnv({ ...valid, ADMIN_SETUP_TOKEN: '' });
-    expect(env.adminSetupToken).toBeUndefined();
+  test('rejects a malformed ADMIN_PASSWORD_HASH without printing it', async () => {
+    for (const value of ['plain-password-secret', '$argon2i$v=19$m=4096,t=2,p=1$abc$def', '$2b$10$abcdef']) {
+      const error = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: value }).catch((e: Error) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toContain('ADMIN_PASSWORD_HASH');
+      expect((error as Error).message).not.toContain(value);
+    }
   });
 
   test('rejects a missing DATABASE_URL without printing values', async () => {
@@ -87,12 +90,10 @@ describe('loadEnv', () => {
     expect((error as Error).message).not.toContain('sk-secret-123');
   });
 
-  test('rejects missing WEBAUTHN_RP_ID and invalid WEBAUTHN_ORIGIN', async () => {
-    const { WEBAUTHN_RP_ID: _omit, ...rest } = valid;
-    await expect(loadEnv(rest)).rejects.toThrow('WEBAUTHN_RP_ID');
-    await expect(loadEnv({ ...valid, WEBAUTHN_ORIGIN: 'not a url' })).rejects.toThrow(
-      'WEBAUTHN_ORIGIN',
-    );
+  test('rejects a missing or invalid SITE_ORIGIN', async () => {
+    const { SITE_ORIGIN: _omit, ...rest } = valid;
+    await expect(loadEnv(rest)).rejects.toThrow('SITE_ORIGIN');
+    await expect(loadEnv({ ...valid, SITE_ORIGIN: 'not a url' })).rejects.toThrow('SITE_ORIGIN');
   });
 
   test('never includes secret values in errors', async () => {
@@ -103,32 +104,19 @@ describe('loadEnv', () => {
   });
 });
 
-describe('loadEnv webauthn consistency', () => {
-  const origins = 'https://site.dev, https://www.site.dev, http://localhost:3000';
-
-  test('accepts localhost origin and rp id listed in ALLOWED_ORIGINS', async () => {
+describe('loadEnv site origin consistency', () => {
+  test('accepts an origin listed in ALLOWED_ORIGINS', async () => {
     await expect(loadEnv(valid)).resolves.toBeDefined();
   });
 
+  test('normalizes SITE_ORIGIN to its origin', async () => {
+    const env = await loadEnv({ ...valid, SITE_ORIGIN: 'https://a.dev/' });
+    expect(env.siteOrigin).toBe('https://a.dev');
+  });
+
   test('rejects an origin missing from ALLOWED_ORIGINS', async () => {
-    await expect(loadEnv({ ...valid, WEBAUTHN_ORIGIN: 'http://localhost:4000' })).rejects.toThrow('WEBAUTHN_ORIGIN');
-  });
-
-  test('rejects an rp id unrelated to the origin host', async () => {
-    await expect(
-      loadEnv({ ...valid, ALLOWED_ORIGINS: origins, WEBAUTHN_ORIGIN: 'https://site.dev', WEBAUTHN_RP_ID: 'other.dev' }),
-    ).rejects.toThrow('WEBAUTHN_RP_ID');
-  });
-
-  test('rejects an rp id that only matches as a suffix of another domain', async () => {
-    await expect(
-      loadEnv({ ...valid, ALLOWED_ORIGINS: 'https://evilsite.dev', WEBAUTHN_ORIGIN: 'https://evilsite.dev', WEBAUTHN_RP_ID: 'site.dev' }),
-    ).rejects.toThrow('WEBAUTHN_RP_ID');
-  });
-
-  test('accepts a parent domain as rp id', async () => {
-    await expect(
-      loadEnv({ ...valid, ALLOWED_ORIGINS: origins, WEBAUTHN_ORIGIN: 'https://www.site.dev', WEBAUTHN_RP_ID: 'site.dev' }),
-    ).resolves.toBeDefined();
+    await expect(loadEnv({ ...valid, SITE_ORIGIN: 'http://localhost:4000' })).rejects.toThrow(
+      'SITE_ORIGIN',
+    );
   });
 });
