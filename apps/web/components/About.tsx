@@ -1,37 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { getAbout } from '../services/content';
-import { loadWithStatus, LoadStatus } from '../services/load-state';
-import { AboutData } from '../types';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { aboutQuery } from '../services/queries';
+import { useArchiveStatus } from '../services/use-archive-status';
 import ArchiveStatus from './ArchiveStatus';
 
 const About: React.FC = () => {
-    const [data, setData] = useState<AboutData | null>(null);
-    const [status, setStatus] = useState<LoadStatus | 'done'>('loading');
-    const [attempt, setAttempt] = useState(0);
-
-    useEffect(() => {
-        let active = true;
-        let offline = false;
-        setStatus('loading');
-        loadWithStatus(getAbout, (s) => {
-            if (s === 'offline') offline = true;
-            if (active) setStatus(s);
-        }).then((result) => {
-            if (!active || offline) return;
-            setData(result ?? null);
-            setStatus('done');
-        });
-        return () => {
-            active = false;
-        };
-    }, [attempt]);
-
-    if (status === 'loading') {
-        return <div className="h-64" />;
-    }
+    const query = useQuery(aboutQuery);
+    const data = query.data ?? null;
+    const status = useArchiveStatus(query, query.isSuccess && data === null);
 
     if (status === 'waking' || status === 'offline') {
-        return <ArchiveStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />;
+        return <ArchiveStatus status={status} onRetry={() => query.refetch()} />;
+    }
+
+    if (query.isPending) {
+        return <div className="h-64" />;
     }
 
     if (!data) {
