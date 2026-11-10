@@ -1,11 +1,7 @@
 import React from 'react';
-import { Section } from '../types';
+import { Link } from '@tanstack/react-router';
 
-interface HomeProps {
-  onNavigate: (section: Section) => void;
-}
-
-const Home: React.FC<HomeProps> = ({ onNavigate }) => {
+const Home: React.FC = () => {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-8 min-h-[60vh]">
       <div className="relative p-4 md:p-8 border-2 md:border-4 border-[#ffb000] border-double bg-[#1a1815]/80 backdrop-blur-sm max-w-[90%] md:max-w-2xl">
@@ -22,18 +18,18 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">
-          <button
-            onClick={() => onNavigate(Section.PROJECTS)}
+          <Link
+            to="/projects"
             className="px-6 py-2 md:px-8 md:py-3 bg-[#ffb000] text-[#1a1815] font-bold font-terminal text-xl md:text-2xl hover:bg-[#ffcc00] hover:scale-105 transition-transform"
           >
             VIEW_PROJECTS
-          </button>
-          <button
-            onClick={() => onNavigate(Section.TERMINAL)}
+          </Link>
+          <Link
+            to="/chat"
             className="px-6 py-2 md:px-8 md:py-3 border border-[#ffb000] text-[#ffb000] font-bold font-terminal text-xl md:text-2xl hover:bg-[#ffb000]/20 hover:scale-105 transition-transform"
           >
             TALK_TO_AI
-          </button>
+          </Link>
         </div>
       </div>
     </div>

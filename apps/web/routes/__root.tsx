@@ -1,37 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Section } from './types';
-import ThreeScene from './components/ThreeScene';
-import Navigation from './components/Navigation';
-import Home from './components/Home';
-import Projects from './components/Projects';
-import TerminalChat from './components/TerminalChat';
-import About from './components/About';
-import Admin from './components/Admin';
-import { wakeApi } from './services/content';
+import React, { useEffect } from 'react';
+import { Outlet, createRootRoute } from '@tanstack/react-router';
+import ThreeScene from '../components/ThreeScene';
+import Navigation from '../components/Navigation';
+import NotFound from '../components/NotFound';
+import { wakeApi } from '../services/content';
 
-const App: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<Section>(Section.HOME);
+export const Route = createRootRoute({
+  component: RootLayout,
+  notFoundComponent: NotFound,
+});
 
+function RootLayout() {
   useEffect(() => {
     wakeApi();
   }, []);
-
-  const renderContent = () => {
-    switch (activeSection) {
-      case Section.HOME:
-        return <Home onNavigate={setActiveSection} />;
-      case Section.PROJECTS:
-        return <Projects />;
-      case Section.ABOUT:
-        return <About />;
-      case Section.TERMINAL:
-        return <TerminalChat />;
-      case Section.ADMIN:
-        return <Admin />;
-      default:
-        return <Home onNavigate={setActiveSection} />;
-    }
-  };
 
   return (
     <div className="w-full h-screen bg-[#050505] flex items-center justify-center p-2 overflow-hidden">
@@ -64,12 +46,12 @@ const App: React.FC = () => {
                 <span>/// SYSTEM_READY</span>
                 <span>MEM: 64KB</span>
               </div>
-              <Navigation activeSection={activeSection} onNavigate={setActiveSection} />
+              <Navigation />
             </header>
 
             <main className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin scrollbar-thumb-[#ffb000] scrollbar-track-transparent">
               <div className="container mx-auto pb-8">
-                {renderContent()}
+                <Outlet />
               </div>
             </main>
           </div>
@@ -100,6 +82,4 @@ const App: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default App;
+}
