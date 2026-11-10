@@ -1,16 +1,4 @@
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  tags: string[];
-  link?: string;
-  year: string;
-}
-
-export interface AboutData {
-  bio: string[];
-  skills: string[];
-}
+export type { Project, AboutData } from '@portfolio/shared/content-types';
 
 export interface ChatMessage {
   role: 'user' | 'model';

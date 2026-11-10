@@ -100,7 +100,8 @@ const DEFAULT_PROJECTS: Project[] = [
     description: 'A 3D interactive tool for visualizing neural network weights using WebGL.',
     tags: ['React', 'Three.js', 'TensorFlow.js'],
     year: '2023',
-    link: '#'
+    link: '#',
+    sortOrder: 0
   },
   {
     id: '2',
@@ -108,7 +109,8 @@ const DEFAULT_PROJECTS: Project[] = [
     description: 'Real-time cryptocurrency dashboard styled like a 1980s Bloomberg terminal.',
     tags: ['WebSocket', 'D3.js', 'Node.js'],
     year: '2022',
-    link: '#'
+    link: '#',
+    sortOrder: 0
   },
   {
     id: '3',
@@ -116,7 +118,8 @@ const DEFAULT_PROJECTS: Project[] = [
     description: 'A web-based operating system mimicking Windows 95 UI paradigms.',
     tags: ['CSS3', 'React', 'TypeScript'],
     year: '2024',
-    link: '#'
+    link: '#',
+    sortOrder: 0
   }
 ];
 
