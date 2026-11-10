@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ApiError } from './api-error';
 import { createQueries, queryKeys } from './queries';
+import { createQueryClient } from './query-client';
 
 const about = { bio: ['Hello'], skills: ['TS'] };
 
@@ -61,6 +62,38 @@ describe('aboutQuery', () => {
       getSession: async () => ({ authenticated: false }),
     });
     expect(await aboutQuery.queryFn!(context())).toEqual(about);
+  });
+});
+
+describe('timeouts', () => {
+  test('a timed-out request fails without retries', async () => {
+    let attempts = 0;
+    const hang = (signal?: AbortSignal) =>
+      new Promise<never>((_, reject) => {
+        attempts += 1;
+        signal?.addEventListener('abort', () => reject(new ApiError('UPSTREAM_ERROR')));
+      });
+    const { projectsQuery } = createQueries(
+      { getProjects: hang, getAbout: hang, getSession: hang },
+      20,
+    );
+    const qc = createQueryClient();
+    qc.setDefaultOptions({ queries: { ...qc.getDefaultOptions().queries, retryDelay: 1 } });
+    await expect(qc.fetchQuery(projectsQuery)).rejects.toBeInstanceOf(ApiError);
+    expect(attempts).toBe(1);
+  });
+
+  test('an upstream error that is not a timeout is still retried', async () => {
+    let attempts = 0;
+    const fail = async () => {
+      attempts += 1;
+      throw new ApiError('UPSTREAM_ERROR');
+    };
+    const { projectsQuery } = createQueries({ getProjects: fail, getAbout: fail, getSession: fail });
+    const qc = createQueryClient();
+    qc.setDefaultOptions({ queries: { ...qc.getDefaultOptions().queries, retryDelay: 1 } });
+    await expect(qc.fetchQuery(projectsQuery)).rejects.toBeInstanceOf(ApiError);
+    expect(attempts).toBe(3);
   });
 });
 

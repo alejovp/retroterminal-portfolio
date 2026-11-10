@@ -3,7 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Project, AboutData } from '../../types';
 import type { ProjectInput } from '@portfolio/shared/content-types';
 import { createProject, updateProject, deleteProject, saveAbout } from '../../services/admin';
-import { afterAboutSave, afterProjectWrite, handleAdminError } from '../../services/admin-cache';
+import {
+    adminLoadErrorLine,
+    afterAboutSave,
+    afterProjectWrite,
+    canSaveAbout,
+    handleAdminError,
+} from '../../services/admin-cache';
 import { aboutQuery, projectsQuery } from '../../services/queries';
 import ErrorBox from './ErrorBox';
 import { formatTags, parseTags } from './tags';
@@ -83,6 +89,11 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     const queryClient = useQueryClient();
     const projectsResult = useQuery(projectsQuery);
     const projects = projectsResult.data ?? [];
+    const [loadError, setLoadError] = useState('');
+
+    useEffect(() => {
+        setLoadError(adminLoadErrorLine(queryClient, projectsResult));
+    }, [projectsResult.isError, projectsResult.error]);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editForm, setEditForm] = useState<Partial<Project>>({});
     const [orderText, setOrderText] = useState('0');
@@ -211,6 +222,11 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
 
     return (
         <div>
+            {loadError && (
+                <div className="mb-4">
+                    <ErrorBox message={loadError} />
+                </div>
+            )}
             <button onClick={handleNew} className="mb-4 bg-[#ffb000]/20 text-[#ffb000] border border-[#ffb000] px-4 py-2 hover:bg-[#ffb000] hover:text-black transition-colors">
                 + INITIALIZE_NEW_PROJECT
             </button>
@@ -235,6 +251,11 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
 const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     const queryClient = useQueryClient();
     const aboutResult = useQuery(aboutQuery);
+    const [loadError, setLoadError] = useState('');
+
+    useEffect(() => {
+        setLoadError(adminLoadErrorLine(queryClient, aboutResult));
+    }, [aboutResult.isError, aboutResult.error]);
     const [rawBio, setRawBio] = useState('');
     const [rawSkills, setRawSkills] = useState('');
     const [loaded, setLoaded] = useState(false);
@@ -254,12 +275,13 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
         };
         const saved = await guard(() => saveAbout(newData));
         if (!saved) return;
-        afterAboutSave(queryClient, saved);
+        await afterAboutSave(queryClient, saved);
         onStatus('BIO_CONFIG_UPDATED');
     };
 
     return (
         <div className="grid gap-6">
+            {loadError && <ErrorBox message={loadError} />}
             <div>
                 <label className="block text-[#ffb000] mb-2 font-bold">BIO_DATA (Separate paragraphs with double newlines)</label>
                 <textarea
@@ -276,7 +298,7 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                     onChange={e => setRawSkills(e.target.value)}
                 />
             </div>
-            <button onClick={handleSave} className="bg-[#ffb000] text-black px-8 py-3 font-terminal text-xl font-bold hover:bg-[#ffcc00]">
+            <button onClick={handleSave} disabled={!canSaveAbout(aboutResult)} className="bg-[#ffb000] text-black px-8 py-3 font-terminal text-xl font-bold hover:bg-[#ffcc00] disabled:opacity-50">
                 EXECUTE_UPDATE
             </button>
         </div>

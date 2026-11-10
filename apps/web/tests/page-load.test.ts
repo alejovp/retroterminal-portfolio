@@ -7,6 +7,10 @@ const html = readFileSync(join(root, "index.html"), "utf8");
 const app = readFileSync(join(root, "routes", "__root.tsx"), "utf8");
 
 describe("page load", () => {
+  test("uses AVP-2026 as the title before a route sets one", () => {
+    expect(html).toContain("<title>AVP-2026</title>");
+  });
+
   test("declares a favicon that exists", () => {
     const href = html.match(/<link rel="icon"[^>]*href="([^"]+)"/)?.[1];
     expect(href).toBe("/favicon.svg");

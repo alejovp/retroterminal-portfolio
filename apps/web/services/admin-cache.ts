@@ -15,8 +15,20 @@ export function afterProjectWrite(qc: QueryClient): Promise<void> {
   return qc.invalidateQueries({ queryKey: queryKeys.projects });
 }
 
-export function afterAboutSave(qc: QueryClient, data: AboutData): void {
+export async function afterAboutSave(qc: QueryClient, data: AboutData): Promise<void> {
+  await qc.cancelQueries({ queryKey: queryKeys.about });
   qc.setQueryData<AboutData | null>(queryKeys.about, data);
+}
+
+export function adminLoadErrorLine(
+  qc: QueryClient,
+  query: { isError: boolean; error: unknown },
+): string {
+  return query.isError ? handleAdminError(qc, query.error) : '';
+}
+
+export function canSaveAbout(query: { data: AboutData | null | undefined }): boolean {
+  return query.data !== undefined;
 }
 
 export function handleAdminError(qc: QueryClient, error: unknown): string {

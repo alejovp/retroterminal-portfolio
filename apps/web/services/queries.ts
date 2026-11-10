@@ -3,7 +3,7 @@ import type { AboutData, Project, SessionState } from '@portfolio/shared/content
 import { ApiError } from './api-error';
 import { getAbout, getProjects } from './content';
 import { getSession } from './admin';
-import { REQUEST_TIMEOUT_MS, withTimeout } from './query-client';
+import { REQUEST_TIMEOUT_MS, runWithTimeout } from './query-client';
 
 export const queryKeys = {
   projects: ['projects'],
@@ -21,13 +21,13 @@ export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEO
   return {
     projectsQuery: queryOptions({
       queryKey: queryKeys.projects,
-      queryFn: ({ signal }) => deps.getProjects(withTimeout(signal, timeoutMs)),
+      queryFn: ({ signal }) => runWithTimeout(signal, timeoutMs, deps.getProjects),
     }),
     aboutQuery: queryOptions({
       queryKey: queryKeys.about,
       queryFn: async ({ signal }): Promise<AboutData | null> => {
         try {
-          return await deps.getAbout(withTimeout(signal, timeoutMs));
+          return await runWithTimeout(signal, timeoutMs, deps.getAbout);
         } catch (error) {
           if (error instanceof ApiError && error.code === 'NOT_FOUND') return null;
           throw error;
@@ -36,7 +36,7 @@ export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEO
     }),
     sessionQuery: queryOptions({
       queryKey: queryKeys.session,
-      queryFn: ({ signal }) => deps.getSession(withTimeout(signal, timeoutMs)),
+      queryFn: ({ signal }) => runWithTimeout(signal, timeoutMs, deps.getSession),
     }),
   };
 }
