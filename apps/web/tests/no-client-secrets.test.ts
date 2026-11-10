@@ -68,4 +68,16 @@ describe("no client secrets", () => {
       expect(content).not.toContain("firebaseapp.com");
     }
   }, 120000);
+
+  test("the admin panel is a separate chunk from the entry", () => {
+    const html = readFileSync(join(tmpDir, "index.html"), "utf8");
+    const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
+    expect(entry).toBeDefined();
+    const entryCode = readFileSync(join(tmpDir, entry!), "utf8");
+    expect(entryCode).not.toContain("RESTRICTED_AREA");
+    const chunks = walk(tmpDir, () => false).filter(
+      (file) => file.endsWith(".js") && !file.endsWith(entry!),
+    );
+    expect(chunks.some((file) => readFileSync(file, "utf8").includes("RESTRICTED_AREA"))).toBe(true);
+  });
 });

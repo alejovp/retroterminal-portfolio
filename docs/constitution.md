@@ -2,12 +2,14 @@
 
 Non-negotiable principles. A change that breaks one is rejected, or this file is amended first.
 
-1. **Simple stack.** Bun workspaces monorepo; Vite + React 19 + TypeScript web app; Bun +
+1. **Simple stack.** Bun workspaces monorepo; Vite + React 19 + TypeScript web app with
+   TanStack Router (file-based routes) and TanStack Query; Bun +
    Hono API in Docker; shared zod package; Tailwind v4; Neon Postgres via Drizzle for content;
    single-password admin login verified with Bun's built-in `Bun.password` (argon2id). Spec
    001 approves `hono`, `openai` and `zod`, and the services Cloudflare Pages, Render and
    OpenRouter. Spec 002 approves `drizzle-orm`, `drizzle-kit` and `@electric-sql/pglite`
-   (tests), and the Neon service. Any other new runtime dependency or service needs explicit
+   (tests), and the Neon service. Spec 003 approves `@tanstack/react-router`,
+   `@tanstack/router-plugin` (dev) and `@tanstack/react-query`. Any other new runtime dependency or service needs explicit
    approval and a justification in the plan.
 2. **Spec before code.** Every feature traces to an approved spec in `specs/NNN-name/`, or,
    for a small change, a user-approved `/feature` plan. Code does nothing the spec or plan

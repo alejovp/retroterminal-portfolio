@@ -30,11 +30,12 @@ _Last updated: 2026-11-10_
 - Before the first deploy: real `docker build -f apps/api/Dockerfile -t portfolio-api .` (never run), then the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
 - Without a domain the live admin login can't work (pages.dev and onrender.com are different sites); edit content locally against the Neon `main` branch until then, or add a Pages Function proxy for `/api`
 - After deploy: delete the Firebase project; revoke the old Gemini key if not done
-- Roadmap: 003 TanStack
+- Spec 003 (TanStack Router + Query) implemented on `feat/tanstack`: URLs `/`, `/projects`, `/about`, `/chat`, `/admin`; shared query cache; chat kept across navigation; Admin is its own chunk
+- Roadmap: no further specs planned
 - Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
 ## Known issues and follow-ups
 
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
-- The JS bundle is a single ~2 MB chunk; consider code-splitting the Three.js scene
+- The JS entry chunk is still large (~2 MB, mostly Three.js in the shell); routes are split, but the 3D scene is not
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
