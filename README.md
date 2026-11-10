@@ -33,7 +33,7 @@ Bun workspaces monorepo:
 ## Deploy
 
 - **Cloudflare Pages (web):** build from the repo root, build command `bun run build`, output `apps/web/dist`, env `VITE_API_URL=https://api.<domain>`.
-- **Render (API):** create the service from `render.yaml`, set the secret env values (including `DATABASE_URL`, `ADMIN_SETUP_TOKEN`, `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN`) in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
+- **Render (API):** create the service from `render.yaml`, set the secret env values (including `DATABASE_URL` and `ADMIN_SETUP_TOKEN`) and the per-domain `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` (not secrets) in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
 - **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render. The `api.<domain>` record must be DNS-only (Cloudflare grey cloud, not proxied) so Render's proxy is the only hop.
 
 The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.

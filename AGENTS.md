@@ -50,7 +50,7 @@ No `src/` folder in the web app. In `apps/web`, the `@/` alias points at `apps/w
 
 ## Data
 
-- Postgres tables (Neon): projects, about content, admin passkeys, sessions and auth challenges; schema in `apps/api/src/db/schema.ts`, migrations in `apps/api/drizzle/` run at API startup
+- Postgres tables (Neon): projects, about content, admin passkeys and sessions (auth challenges are kept in API memory); schema in `apps/api/src/db/schema.ts`, migrations in `apps/api/drizzle/` run at API startup
 - Visitors read content through the public API routes; the Admin panel writes through admin routes after passkey login (HttpOnly session cookie, same-origin check on writes)
 - `ADMIN_SETUP_TOKEN` (optional, at least 32 characters) opens passkey registration only while set; unset it after registering
 - Write protection is enforced by API sessions and covered by tests
