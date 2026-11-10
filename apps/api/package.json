@@ -9,12 +9,19 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",
+    "@simplewebauthn/server": "14.1.0",
+    "drizzle-orm": "0.45.4",
     "hono": "4.13.17",
     "openai": "7.54.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "drizzle-kit": "0.31.11"
   }
 }

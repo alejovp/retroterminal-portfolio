@@ -15,7 +15,8 @@
   "scripts": {
     "dev": "bun run --parallel --filter '*' dev",
     "build": "bun --filter @portfolio/web build",
-    "typecheck": "bun --filter '*' typecheck"
+    "typecheck": "bun --filter '*' typecheck",
+    "db:generate": "bun --filter @portfolio/api db:generate"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
