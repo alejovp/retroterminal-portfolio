@@ -3,6 +3,7 @@ import { Outlet, createRootRoute } from '@tanstack/react-router';
 import ThreeScene from '../components/ThreeScene';
 import Navigation from '../components/Navigation';
 import NotFound from '../components/NotFound';
+import { ChatSessionProvider } from '../components/chat/ChatSessionProvider';
 import { wakeApi } from '../services/content';
 
 export const Route = createRootRoute({
@@ -51,7 +52,9 @@ function RootLayout() {
 
             <main className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin scrollbar-thumb-[#ffb000] scrollbar-track-transparent">
               <div className="container mx-auto pb-8">
-                <Outlet />
+                <ChatSessionProvider>
+                  <Outlet />
+                </ChatSessionProvider>
               </div>
             </main>
           </div>

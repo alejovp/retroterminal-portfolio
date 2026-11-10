@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MAX_USER_CHARS } from '@portfolio/shared/limits';
 import { ChatError, streamChat } from '../services/chat';
-import { ChatMessage } from '../types';
+import {
+  appendChunk,
+  appendPlaceholder,
+  appendUser,
+  dropEmptyPlaceholder,
+  finishWithError,
+} from '../services/chat-session';
+import { useChatMessages } from './chat/ChatSessionProvider';
 
 const TerminalChat: React.FC = () => {
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'model',
-      text: 'SYSTEM_99 ONLINE. GREETINGS, USER. HOW MAY I ASSIST YOU TODAY?',
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useChatMessages();
   const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -25,27 +26,22 @@ const TerminalChat: React.FC = () => {
   }, [messages]);
 
   useEffect(() => {
-    return () => abortRef.current?.abort();
-  }, []);
+    return () => {
+      if (!abortRef.current || abortRef.current.signal.aborted) return;
+      abortRef.current.abort();
+      setMessages(dropEmptyPlaceholder);
+    };
+  }, [setMessages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
-    const userMsg: ChatMessage = {
-      role: 'user',
-      text: input,
-      timestamp: new Date(),
-    };
-
-    const history = [...messages, userMsg];
+    const history = appendUser(messages, input, new Date());
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setMessages([
-      ...history,
-      { role: 'model', text: '', timestamp: new Date() },
-    ]);
+    setMessages(() => appendPlaceholder(history, new Date()));
     setInput('');
     setIsLoading(true);
 
@@ -53,10 +49,7 @@ const TerminalChat: React.FC = () => {
     try {
       for await (const chunk of streamChat(history, controller.signal)) {
         received = true;
-        setMessages((prev) => {
-          const last = prev[prev.length - 1];
-          return [...prev.slice(0, -1), { ...last, text: last.text + chunk }];
-        });
+        setMessages((prev) => appendChunk(prev, chunk));
       }
       if (!received && !controller.signal.aborted) {
         throw new ChatError('UPSTREAM_ERROR');
@@ -71,11 +64,7 @@ const TerminalChat: React.FC = () => {
       } else if (received) {
         text = 'ERR: CONNECTION_LOST.';
       }
-      setMessages((prev) => {
-        const last = prev[prev.length - 1];
-        const base = last && last.role === 'model' && last.text === '' ? prev.slice(0, -1) : prev;
-        return [...base, { role: 'model', text, timestamp: new Date(), isError: true }];
-      });
+      setMessages((prev) => finishWithError(prev, text, new Date()));
     } finally {
       if (!controller.signal.aborted) setIsLoading(false);
     }
