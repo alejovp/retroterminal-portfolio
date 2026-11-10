@@ -185,29 +185,3 @@ describe('errors', () => {
     expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
   });
 });
-
-describe('wake', () => {
-  test('GETs the health endpoint', async () => {
-    const calls: Call[] = [];
-    const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      calls.push({ url: urlOf(input), init });
-      return new Response(JSON.stringify({ ok: true }), {
-        headers: { 'content-type': 'application/json' },
-      });
-    }) as unknown as typeof fetch;
-    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
-    await client.wake();
-    expect(calls[0]!.url).toBe('http://test/api/health');
-    expect(calls[0]!.init?.method ?? 'GET').toBe('GET');
-  });
-
-  test('resolves when fetch rejects', async () => {
-    const client = createChatClient({
-      baseUrl: 'http://test',
-      fetch: (async () => {
-        throw new Error('down');
-      }) as unknown as typeof fetch,
-    });
-    await expect(client.wake()).resolves.toBeUndefined();
-  });
-});

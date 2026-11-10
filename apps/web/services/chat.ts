@@ -59,14 +59,6 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
   const client = hc<AppType>(opts.baseUrl, opts.fetch ? { fetch: opts.fetch } : undefined);
 
   return {
-    async wake(): Promise<void> {
-      try {
-        await client.api.health.$get();
-      } catch {
-        return;
-      }
-    },
-
     async *stream(history: ChatMessage[], signal: AbortSignal): AsyncIterable<string> {
       let res: Awaited<ReturnType<typeof client.api.chat.$post>>;
       try {
@@ -119,10 +111,6 @@ function getDefaultClient() {
     });
   }
   return defaultClient;
-}
-
-export function wakeChatApi(): Promise<void> {
-  return getDefaultClient().wake();
 }
 
 export function streamChat(history: ChatMessage[], signal: AbortSignal): AsyncIterable<string> {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MAX_USER_CHARS } from '@portfolio/shared/limits';
-import { ChatError, streamChat, wakeChatApi } from '../services/chat';
+import { ChatError, streamChat } from '../services/chat';
+import { wakeApi } from '../services/content';
 import { ChatMessage } from '../types';
 
 const TerminalChat: React.FC = () => {
@@ -26,7 +27,7 @@ const TerminalChat: React.FC = () => {
   }, [messages]);
 
   useEffect(() => {
-    wakeChatApi().finally(() => setBooting(false));
+    wakeApi().finally(() => setBooting(false));
     return () => abortRef.current?.abort();
   }, []);
 
