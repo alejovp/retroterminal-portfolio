@@ -15,7 +15,7 @@ _Last updated: 2026-11-10_
 - Tests: `bun test` (all workspaces; filter e.g. `bun test apps/api`), `bun run typecheck`, `bun run build`
 - Env: `apps/api/.env.local` and `apps/web/.env.local`; Vite no longer reads a root `.env.local`
 - Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/content`, `src/auth`, `src/routes`, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`; Firebase removed
-- Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset. Passkeys were dropped on 2026-11-10 (owner has no suitable device)
+- Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset; sessions store a fingerprint of the hash, so a new hash ends all sessions. In `.env.local` write every `$` as `\$` (Bun expands `$`; `admin:hash` prints that line on stderr), raw hash on Render. Passkeys were dropped on 2026-11-10 (owner has no suitable device)
 - Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `SITE_ORIGIN=http://localhost:3000`, `ADMIN_PASSWORD_HASH`; `bun run db:seed` loads sample content once
 - Hosting plan: Cloudflare Pages (web), Render free container (api), owner's own domain
 

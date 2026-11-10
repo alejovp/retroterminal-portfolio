@@ -1,5 +1,7 @@
 # Content API, Passkey Admin and Firebase Removal Implementation Plan
 
+> Amended 2026-11-10: passkey tasks superseded by the password login in spec 002's amendment.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Serve projects and About from the Hono API backed by Neon Postgres via Drizzle, protect admin writes with passkey sessions, and remove Firebase.

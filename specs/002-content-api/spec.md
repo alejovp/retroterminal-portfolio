@@ -9,7 +9,10 @@
 > device, so admin login is a single password checked against an argon2id hash in the API env;
 > all WebAuthn routes, the `passkeys` table, the setup token and the SimpleWebAuthn packages are
 > removed. Sessions, cookies, the Origin check, the auth rate limit, content routes and
-> waking-up states are unchanged.
+> waking-up states are unchanged, except that each session records a fingerprint of the
+> password hash so changing the password ends every session. Bun expands `$` in env files, so
+> `.env.local` takes the hash with every `$` written as `\$` (the form `admin:hash` prints on
+> stderr); the Render dashboard takes the raw hash.
 
 ## Goal
 
@@ -66,7 +69,7 @@ Defined with Drizzle in `apps/api/src/db/schema.ts`; migrations in `apps/api/dri
 | --- | --- |
 | `projects` | `id` uuid PK (default random), `title` text not null, `description` text not null, `tags` text[] not null default `{}`, `link` text null, `year` text not null, `sort_order` integer not null default 0, `created_at` timestamptz default now, `updated_at` timestamptz default now |
 | `about` | `id` integer PK, always `1` (check constraint), `bio` text[] not null, `skills` text[] not null, `updated_at` timestamptz default now |
-| `sessions` | `id_hash` text PK (hex SHA-256 of the cookie token), `expires_at` timestamptz not null, `created_at` timestamptz default now |
+| `sessions` | `id_hash` text PK (hex SHA-256 of the cookie token), `credential_fp` text not null (hex SHA-256 of `ADMIN_PASSWORD_HASH` when the session was created), `expires_at` timestamptz not null, `created_at` timestamptz default now |
 
 Public projects are ordered by `sort_order` ascending, then `created_at` descending.
 
@@ -110,8 +113,10 @@ Login rules:
 
 - The password is checked with `Bun.password.verify(password, ADMIN_PASSWORD_HASH)`. The plain
   password is never stored, logged or returned.
-- `bun run admin:hash` reads a password from stdin without echo, refuses fewer than 12
-  characters and prints only the `$argon2id$` hash.
+- `bun run admin:hash` reads a password from stdin without echo (piped input: first line only,
+  further non-empty lines rejected), refuses fewer than 12 or more than 256 characters, prints
+  the raw `$argon2id$` hash on stdout (for the Render dashboard) and on stderr a ready-to-paste
+  `ADMIN_PASSWORD_HASH=` line with every `$` escaped as `\$` for `apps/api/.env.local`.
 
 ### Admin content routes
 
@@ -132,7 +137,10 @@ A malformed `:id` (not a UUID) returns `404 { error: 'NOT_FOUND' }`.
 - Cookie name: `__Host-session` when `SITE_ORIGIN` is `https`, otherwise `session`.
 - Attributes: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` 7 days, `Secure` when `https`, no
   `Domain`.
-- A session is valid while `expires_at` is in the future; expired rows are deleted when found.
+- A session is valid while `expires_at` is in the future and its `credential_fp` equals the
+  fingerprint of the current `ADMIN_PASSWORD_HASH`; otherwise the row is deleted when found.
+  With no hash configured no session is valid, so a new hash ends every session. The migration
+  that adds `credential_fp` deletes existing sessions.
 - In production the cookie is set by `api.<domain>` and sent by the web app on `<domain>` with
   `credentials: 'include'`; both share the registrable domain, so the request is same-site.
   Locally everything goes through the Vite proxy on `localhost:3000`.
@@ -158,7 +166,8 @@ Added to the spec 001 table:
 | `ADMIN_PASSWORD_HASH` | `$argon2id$...` from `bun run admin:hash` | no (login disabled when unset) | yes |
 | `SITE_ORIGIN` | `https://yourdomain.dev`; locally `http://localhost:3000` | yes | no |
 
-A set `ADMIN_PASSWORD_HASH` that does not start with `$argon2id$` fails startup validation.
+A set `ADMIN_PASSWORD_HASH` that does not start with `$argon2id$`, or that Bun cannot parse,
+fails startup validation.
 `SITE_ORIGIN` is normalized to its origin and must be one of `ALLOWED_ORIGINS`. Errors name the
 variable, never its value.
 
@@ -249,7 +258,8 @@ Removed: `firebase`. Password hashing uses Bun's built-in `Bun.password`, no pac
   3. Set `SITE_ORIGIN` on Render to the site's origin (also listed in `ALLOWED_ORIGINS`).
   4. Run `bun run admin:hash` with a password of at least 12 characters and set the printed
      hash as `ADMIN_PASSWORD_HASH` on Render.
-  5. Recovery or rotation: generate a new hash, replace `ADMIN_PASSWORD_HASH`, redeploy.
+  5. Recovery or rotation: generate a new hash, replace `ADMIN_PASSWORD_HASH`, redeploy; all
+     sessions end.
   6. Delete the Firebase project when the new admin works.
 
 ## Constitution impact
@@ -274,10 +284,10 @@ All with `bun test`: no network, no keys, no packages beyond those listed above.
 | --- | --- |
 | `packages/shared` content schema tests | Accept valid `ProjectInput` and `AboutData`; reject each limit's boundary + 1, non-`http(s)` links, non-integer `sortOrder` |
 | `apps/api` data layer tests (PGlite with the real migrations) | Project list order; create, update, delete, unknown ID; About read, upsert, missing row; seed inserts once and skips when content exists |
-| `apps/api` session tests | Create returns a token whose hash, not the token, is stored; lookup by token; expired session rejected and deleted; logout deletes |
-| `apps/api` hash script tests | `hashAdminPassword` rejects fewer than 12 characters; its result is an argon2id hash that verifies with `Bun.password.verify` |
+| `apps/api` session tests | Create returns a token whose hash, not the token, is stored; lookup by token; expired session rejected and deleted; a session created under another password hash rejected and deleted; logout deletes |
+| `apps/api` hash script tests | `hashAdminPassword` rejects fewer than 12 or more than 256 characters; piped input uses only the first line; the escaped `.env.local` line round-trips through a Bun env file; its result is an argon2id hash that verifies with `Bun.password.verify` |
 | `apps/api` route tests (`app.request()`) | Public routes; every admin content route → 401 without a session; admin write with missing or foreign `Origin` → 403; invalid body → 400; unknown or malformed ID → 404; cookie attributes for `http` and `https` origins; login: correct → cookie and `authenticated: true`, wrong → 401 without `Set-Cookie`, unset hash → 404, empty or 257-char password → 400, missing or foreign `Origin` → 403, 11th attempt in 15 minutes → 429 with `Retry-After`; logs contain no password, hash, token or cookie |
-| `apps/api` env tests | `SITE_ORIGIN` required and in `ALLOWED_ORIGINS`; malformed `ADMIN_PASSWORD_HASH` rejected; errors name variables, never values |
+| `apps/api` env tests | `SITE_ORIGIN` required and in `ALLOWED_ORIGINS`; malformed or unparseable `ADMIN_PASSWORD_HASH` rejected; errors name variables, never values |
 | `apps/web/services` tests (fake `fetch`) | Content client maps responses and errors; admin client sends `credentials: 'include'`, maps errors; `loginWithPassword` posts `{ password }` and maps 401 and 404 |
 | `apps/web/tests/` | No `firebase` in any `package.json`; built bundle contains none of `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `firebaseapp.com` or the WebAuthn browser package |
 

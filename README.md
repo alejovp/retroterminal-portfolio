@@ -13,7 +13,7 @@ Bun workspaces monorepo:
 **Prerequisites:** [Bun](https://bun.sh)
 
 1. Install dependencies: `bun install`
-2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL`, `DATABASE_URL` (a Neon `dev` branch connection string), `SITE_ORIGIN=http://localhost:3000` and `ADMIN_PASSWORD_HASH` (from `bun run admin:hash`; leave it empty to keep admin login disabled)
+2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL`, `DATABASE_URL` (a Neon `dev` branch connection string), `SITE_ORIGIN=http://localhost:3000` and `ADMIN_PASSWORD_HASH` (leave it empty to keep admin login disabled). `bun run admin:hash` prints the raw hash on stdout and, on stderr, a ready-to-paste `ADMIN_PASSWORD_HASH=\$argon2id\$...` line: use that escaped line in `.env.local`, because Bun expands `$` in env files (even inside quotes) and a raw hash would load corrupted
 3. Create the web env file: copy `apps/web/.env.example` to `apps/web/.env.local` (leave `VITE_API_URL` empty locally; Vite proxies `/api`)
 4. Create the private chatbot knowledge file: copy `apps/api/knowledge/portfolio.example.md` to `apps/api/knowledge/portfolio.md` and fill it in (gitignored)
 5. Load the sample content once: `bun run db:seed`
@@ -28,7 +28,7 @@ Bun workspaces monorepo:
 | Typecheck | `bun run typecheck` |
 | Generate a Drizzle migration | `bun run db:generate` |
 | Load sample content (once per database) | `bun run db:seed` |
-| Hash an admin password (prompts without echo, prints only the hash) | `bun run admin:hash` |
+| Hash an admin password (prompts without echo; raw hash on stdout, escaped `.env.local` line on stderr) | `bun run admin:hash` |
 | Tests | `bun test` (or `bun test apps/api`) |
 
 ## Deploy
@@ -62,7 +62,7 @@ Reasoning models spend part of the output budget thinking before they answer. `L
 1. Create a Neon project (free plan) and a `dev` branch; put the `dev` connection string in `apps/api/.env.local` and the main branch's in Render's `DATABASE_URL`.
 2. Run `bun run db:seed` once against each database.
 3. Set `SITE_ORIGIN` on Render to the site's origin (it must also be in `ALLOWED_ORIGINS`).
-4. Choose an admin password of at least 12 characters, run `bun run admin:hash`, and set the printed `$argon2id$...` value as `ADMIN_PASSWORD_HASH` on Render (secret). Never store the plain password anywhere.
-5. Recovery or rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` and redeploy. Unsetting it disables admin login.
+4. Choose an admin password of at least 12 characters, run `bun run admin:hash`, and set the raw `$argon2id$...` value from stdout as `ADMIN_PASSWORD_HASH` on Render (secret; the dashboard does not expand `$`). Locally use the escaped line from stderr instead. Never store the plain password anywhere.
+5. Recovery or rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` and redeploy; all existing sessions end. Unsetting it disables admin login.
 6. Delete the Firebase project when the new admin works.
 7. Manual check: log in with the password, try a wrong one (`ACCESS_DENIED.`), log out, log in, create, edit and delete a project, edit About and confirm Projects and About show the changes.
