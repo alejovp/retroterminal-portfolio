@@ -43,6 +43,15 @@ describe("createRateLimiter", () => {
     expect(limiter.check("b")).toEqual({ ok: true });
   });
 
+  test("supports custom windows", () => {
+    let t = 0;
+    const limiter = createRateLimiter({ now: () => t, windows: [{ ms: 900_000, max: 10 }] });
+    for (let i = 0; i < 10; i++) expect(limiter.check("a")).toEqual({ ok: true });
+    expect(limiter.check("a")).toEqual({ ok: false, retryAfterSeconds: 900 });
+    t = 900_000;
+    expect(limiter.check("a")).toEqual({ ok: true });
+  });
+
   test("forgets keys idle for more than 24 hours", () => {
     let t = 0;
     const limiter = createRateLimiter({ now: () => t });

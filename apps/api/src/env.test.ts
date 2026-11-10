@@ -12,6 +12,9 @@ const valid = {
   LLM_MODEL: 'some/model',
   CHAT_KNOWLEDGE_PATH: knowledgePath,
   ALLOWED_ORIGINS: 'https://a.dev, http://localhost:3000',
+  DATABASE_URL: 'postgres://user:pw-secret@host/db',
+  WEBAUTHN_RP_ID: 'localhost',
+  WEBAUTHN_ORIGIN: 'http://localhost:3000',
 };
 
 describe('loadEnv', () => {
@@ -56,6 +59,40 @@ describe('loadEnv', () => {
     await expect(
       loadEnv({ ...valid, CHAT_KNOWLEDGE_PATH: join(tmpdir(), 'missing-file.md') }),
     ).rejects.toThrow('CHAT_KNOWLEDGE_PATH');
+  });
+
+  test('parses database and WebAuthn variables', async () => {
+    const env = await loadEnv({ ...valid, ADMIN_SETUP_TOKEN: 'x'.repeat(32) });
+    expect(env.databaseUrl).toBe(valid.DATABASE_URL);
+    expect(env.webauthnRpId).toBe('localhost');
+    expect(env.webauthnOrigin).toBe('http://localhost:3000');
+    expect(env.adminSetupToken).toBe('x'.repeat(32));
+  });
+
+  test('rejects a short ADMIN_SETUP_TOKEN', async () => {
+    await expect(loadEnv({ ...valid, ADMIN_SETUP_TOKEN: 'x'.repeat(31) })).rejects.toThrow(
+      'ADMIN_SETUP_TOKEN',
+    );
+  });
+
+  test('treats empty ADMIN_SETUP_TOKEN as unset', async () => {
+    const env = await loadEnv({ ...valid, ADMIN_SETUP_TOKEN: '' });
+    expect(env.adminSetupToken).toBeUndefined();
+  });
+
+  test('rejects a missing DATABASE_URL without printing values', async () => {
+    const { DATABASE_URL: _omit, ...rest } = valid;
+    const error = await loadEnv({ ...rest, LLM_API_KEY: 'sk-secret-123' }).catch((e: Error) => e);
+    expect((error as Error).message).toContain('DATABASE_URL');
+    expect((error as Error).message).not.toContain('sk-secret-123');
+  });
+
+  test('rejects missing WEBAUTHN_RP_ID and invalid WEBAUTHN_ORIGIN', async () => {
+    const { WEBAUTHN_RP_ID: _omit, ...rest } = valid;
+    await expect(loadEnv(rest)).rejects.toThrow('WEBAUTHN_RP_ID');
+    await expect(loadEnv({ ...valid, WEBAUTHN_ORIGIN: 'not a url' })).rejects.toThrow(
+      'WEBAUTHN_ORIGIN',
+    );
   });
 
   test('never includes secret values in errors', async () => {

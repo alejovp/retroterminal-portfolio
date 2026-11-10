@@ -5,20 +5,24 @@ export type RateLimiter = {
   size(): number;
 };
 
-const MINUTE_MS = 60_000;
-const DAY_MS = 86_400_000;
+export type RateLimitWindow = { ms: number; max: number };
+
+const DEFAULT_WINDOWS: RateLimitWindow[] = [
+  { ms: 60_000, max: 10 },
+  { ms: 86_400_000, max: 60 },
+];
 
 export function createRateLimiter(
-  opts: { now?: () => number; perMinute?: number; perDay?: number } = {},
+  opts: { now?: () => number; windows?: RateLimitWindow[] } = {},
 ): RateLimiter {
   const now = opts.now ?? Date.now;
-  const perMinute = opts.perMinute ?? 10;
-  const perDay = opts.perDay ?? 60;
+  const windows = opts.windows ?? DEFAULT_WINDOWS;
+  const longest = Math.max(...windows.map((window) => window.ms));
   const hits = new Map<string, number[]>();
 
   function prune(current: number) {
     for (const [key, stamps] of hits) {
-      const fresh = stamps.filter((ts) => current - ts < DAY_MS);
+      const fresh = stamps.filter((ts) => current - ts < longest);
       if (fresh.length === 0) hits.delete(key);
       else if (fresh.length !== stamps.length) hits.set(key, fresh);
     }
@@ -29,15 +33,13 @@ export function createRateLimiter(
       const current = now();
       prune(current);
       const stamps = hits.get(key) ?? [];
-      const inMinute = stamps.filter((ts) => current - ts < MINUTE_MS);
       let retryMs = 0;
-      if (inMinute.length >= perMinute) {
-        const oldest = inMinute[inMinute.length - perMinute]!;
-        retryMs = Math.max(retryMs, oldest + MINUTE_MS - current);
-      }
-      if (stamps.length >= perDay) {
-        const oldest = stamps[stamps.length - perDay]!;
-        retryMs = Math.max(retryMs, oldest + DAY_MS - current);
+      for (const window of windows) {
+        const inWindow = stamps.filter((ts) => current - ts < window.ms);
+        if (inWindow.length >= window.max) {
+          const oldest = inWindow[inWindow.length - window.max]!;
+          retryMs = Math.max(retryMs, oldest + window.ms - current);
+        }
       }
       if (retryMs > 0) {
         return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil(retryMs / 1000)) };

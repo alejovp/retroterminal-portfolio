@@ -9,6 +9,10 @@ export type ApiEnv = {
   port: number;
   llmMaxTokens: number;
   llmReasoningEffort?: ReasoningEffort;
+  databaseUrl: string;
+  adminSetupToken?: string;
+  webauthnRpId: string;
+  webauthnOrigin: string;
 };
 
 export const reasoningEfforts = ['none', 'minimal', 'low', 'medium', 'high'] as const;
@@ -31,6 +35,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(32000).default(1500),
   LLM_REASONING_EFFORT: z.enum(reasoningEfforts).optional(),
+  DATABASE_URL: z.string().min(1),
+  ADMIN_SETUP_TOKEN: z.string().min(32).optional(),
+  WEBAUTHN_RP_ID: z.string().min(1),
+  WEBAUTHN_ORIGIN: z.url(),
 });
 
 export async function loadEnv(source: Record<string, string | undefined>): Promise<ApiEnv> {
@@ -43,6 +51,10 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     PORT: source.PORT || undefined,
     LLM_MAX_TOKENS: source.LLM_MAX_TOKENS || undefined,
     LLM_REASONING_EFFORT: source.LLM_REASONING_EFFORT || undefined,
+    DATABASE_URL: source.DATABASE_URL,
+    ADMIN_SETUP_TOKEN: source.ADMIN_SETUP_TOKEN || undefined,
+    WEBAUTHN_RP_ID: source.WEBAUTHN_RP_ID,
+    WEBAUTHN_ORIGIN: source.WEBAUTHN_ORIGIN,
   });
 
   if (!parsed.success) {
@@ -68,5 +80,9 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     port: env.PORT,
     llmMaxTokens: env.LLM_MAX_TOKENS,
     ...(env.LLM_REASONING_EFFORT ? { llmReasoningEffort: env.LLM_REASONING_EFFORT } : {}),
+    databaseUrl: env.DATABASE_URL,
+    ...(env.ADMIN_SETUP_TOKEN ? { adminSetupToken: env.ADMIN_SETUP_TOKEN } : {}),
+    webauthnRpId: env.WEBAUTHN_RP_ID,
+    webauthnOrigin: env.WEBAUTHN_ORIGIN,
   };
 }
