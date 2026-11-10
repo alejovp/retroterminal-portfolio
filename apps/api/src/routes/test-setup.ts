@@ -2,7 +2,7 @@ import { createApp, type LogEntry } from '../app';
 import { createSessionStore, credentialFingerprint } from '../auth/sessions';
 import { createRateLimiter } from '../chat/rate-limit';
 import type { ChatProvider } from '../chat/provider';
-import { createContentRepository } from '../content/repository';
+import { createContentRepository, type ContentRepository } from '../content/repository';
 import { createTestDb } from '../db/test-db';
 
 export const ORIGIN = 'https://site.dev';
@@ -25,12 +25,14 @@ export async function setupApp(
     siteOrigin?: string;
     now?: () => number;
     authWindows?: { ms: number; max: number }[];
+    wrapContent?: (content: ContentRepository) => ContentRepository;
   } = {},
 ) {
   const db = await createTestDb();
   const logs: LogEntry[] = [];
   const now = opts.now ?? Date.now;
-  const content = createContentRepository(db);
+  const realContent = createContentRepository(db);
+  const content = opts.wrapContent ? opts.wrapContent(realContent) : realContent;
   const siteOrigin = opts.siteOrigin ?? 'http://localhost:3000';
   const hash =
     opts.adminPasswordHash === null ? undefined : (opts.adminPasswordHash ?? PASSWORD_HASH);

@@ -154,7 +154,11 @@ A malformed `:id` (not a UUID) returns `404 { error: 'NOT_FOUND' }`.
 - Request bodies with content must be `application/json`; body limit 64 KB as for chat.
 - The login route uses a separate per-IP limiter: 10 requests per rolling
   15 minutes, `429 { error: 'RATE_LIMITED' }` with `Retry-After`.
-- Logs record route, status and latency only; never passwords, hashes, tokens or cookies.
+- Logs record route, status and latency for public content and admin routes. A request that
+  fails with an unexpected error (500) also gets a fixed `error` tag: `db` when the failure comes
+  from the database driver (a Drizzle query error, including connection or authentication
+  failures), otherwise `internal`. Logs never contain error messages, SQL, connection strings,
+  passwords, hashes, tokens or cookies.
 
 ### Environment
 

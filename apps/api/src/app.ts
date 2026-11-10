@@ -12,14 +12,10 @@ import type { ContentRepository } from './content/repository';
 import { clientIp } from './client-ip';
 import { createAdminRoutes } from './routes/admin';
 import { createContentRoutes } from './routes/content';
+import { classifyError, type ErrorTag } from './errors';
+import type { LogEntry } from './request-log';
 
-export type LogEntry = {
-  route: string;
-  status: number;
-  latencyMs: number;
-  usage?: ChatUsage;
-  empty?: true;
-};
+export type { LogEntry } from './request-log';
 
 export type AppDeps = {
   provider: ChatProvider;
@@ -43,13 +39,20 @@ export function createApp(deps: AppDeps) {
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
   const upstream: ChatErrorBody = { error: 'UPSTREAM_ERROR' };
 
-  const record = (started: number, status: number, usage?: ChatUsage, empty = false) =>
+  const record = (
+    started: number,
+    status: number,
+    usage?: ChatUsage,
+    empty = false,
+    error?: ErrorTag,
+  ) =>
     log?.({
       route: '/api/chat',
       status,
       latencyMs: now() - started,
       ...(usage ? { usage } : {}),
       ...(empty ? { empty: true as const } : {}),
+      ...(error ? { error } : {}),
     });
 
   return new Hono()
@@ -63,7 +66,7 @@ export function createApp(deps: AppDeps) {
       }),
     )
     .get('/api/health', (c) => c.json({ ok: true }))
-    .route('/api', createContentRoutes(deps.content))
+    .route('/api', createContentRoutes(deps.content, { ...(log ? { log } : {}), now }))
     .route(
       '/api/admin',
       createAdminRoutes({
@@ -166,7 +169,9 @@ export function createApp(deps: AppDeps) {
         }
         return err.getResponse();
       }
-      if (c.req.path === '/api/chat') record(now(), 500);
+      const tag = classifyError(err);
+      c.set('errorTag', tag);
+      if (c.req.path === '/api/chat') record(now(), 500, undefined, false, tag);
       return c.text('Internal Server Error', 500);
     });
 }

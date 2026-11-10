@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
+import { createRequestLogger, type LogEntry } from '../request-log';
 import { validator } from 'hono/validator';
 import { z } from 'zod';
 import { aboutSchema, projectInputSchema } from '@portfolio/shared';
@@ -20,7 +21,7 @@ export type AdminDeps = {
   adminPasswordHash?: string;
   siteOrigin: string;
   allowedOrigins: string[];
-  log?: (entry: { route: string; status: number; latencyMs: number }) => void;
+  log?: (entry: LogEntry) => void;
   now?: () => number;
 };
 
@@ -90,11 +91,7 @@ export function createAdminRoutes(deps: AdminDeps) {
   return new Hono()
     .use(
       '*',
-      createMiddleware(async (c, next) => {
-        const started = now();
-        await next();
-        log?.({ route: c.req.routePath, status: c.res.status, latencyMs: now() - started });
-      }),
+      createRequestLogger(log, now),
     )
     .use('*', requireSameOrigin(allowedOrigins), limitBody, requireJson)
     .get('/session', async (c) => {
