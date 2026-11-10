@@ -22,21 +22,19 @@ _Last updated: 2026-11-10_
 ## Branches
 
 - `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
-- `feat/content-api`: spec 002 implementation
-- `feat/password-login`: replaces passkeys with a password (spec 002 amended)
-- `feat/monorepo-chatbot`: spec 001 implementation (from `feat/portfolio-chatbot`)
-- `docs/spec-001-monorepo`: spec and plan for 001 (also from `feat/portfolio-chatbot`)
+- `feat/portfolio-chatbot`: specs 001 and 002 merged (monorepo, chat API, content API, password admin); to be merged into `main` by the owner
 
 ## In progress / next
 
-- Spec 001 is implemented; pending deploy and a manual chat check with a real key
-- Docker image not yet built for real (Docker was unavailable): run `docker build -f apps/api/Dockerfile -t portfolio-api .` once before the first Render deploy
-- Owner checklist (OpenRouter key, revoke old Gemini key, domain, Render, Cloudflare Pages, DNS) is in `README.md`
-- Spec 002 is implemented; pending the owner's Neon setup, seed, setting `ADMIN_PASSWORD_HASH` and `SITE_ORIGIN` on Render and the manual end-to-end check (README checklist), then deleting the Firebase project
+- Specs 001 and 002 verified locally by the owner (chat via OpenRouter, Neon `dev` branch, password login, editing); not deployed yet
+- Before the first deploy: real `docker build -f apps/api/Dockerfile -t portfolio-api .` (never run), then the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
+- Without a domain the live admin login can't work (pages.dev and onrender.com are different sites); edit content locally against the Neon `main` branch until then, or add a Pages Function proxy for `/api`
+- After deploy: delete the Firebase project; revoke the old Gemini key if not done
 - Roadmap: 003 TanStack
-- Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma
+- Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
 ## Known issues and follow-ups
 
+- API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The JS bundle is a single ~2 MB chunk; consider code-splitting the Three.js scene
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly

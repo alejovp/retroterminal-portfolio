@@ -19,6 +19,8 @@ Bun workspaces monorepo:
 5. Load the sample content once: `bun run db:seed`
 6. Start everything: `bun run dev` (web on http://localhost:3000, API on http://localhost:8080)
 
+The API reads `apps/api/.env.local` only at startup: restart `bun run dev` after changing it. If a request fails with a 500, its log line carries `"error":"db"` when the database rejected or dropped the connection (check `DATABASE_URL`, e.g. after resetting the Neon password) or `"error":"internal"` for anything else.
+
 ## Commands
 
 | Task | Command |
