@@ -64,8 +64,8 @@ const Projects: React.FC = () => {
                     </p>
 
                     <div className="flex flex-wrap gap-2 mb-4 md:mb-6">
-                        {project.tags.map(tag => (
-                            <span key={tag} className="text-[10px] md:text-xs border border-[#ffb000]/50 px-2 py-1 bg-[#ffb000]/10">
+                        {project.tags.map((tag, index) => (
+                            <span key={`${index}-${tag}`} className="text-[10px] md:text-xs border border-[#ffb000]/50 px-2 py-1 bg-[#ffb000]/10">
                                 {tag}
                             </span>
                         ))}

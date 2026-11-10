@@ -5,6 +5,7 @@ import { getProjects, getAbout } from '../../services/content';
 import { createProject, updateProject, deleteProject, saveAbout } from '../../services/admin';
 import { errorLine, isUnauthorized } from './error-line';
 import ErrorBox from './ErrorBox';
+import { formatTags, parseTags } from './tags';
 import { ApiError } from '../../services/api-error';
 
 interface ContentEditorProps {
@@ -89,6 +90,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editForm, setEditForm] = useState<Partial<Project>>({});
     const [orderText, setOrderText] = useState('0');
+    const [tagsText, setTagsText] = useState('');
 
     useEffect(() => {
         load();
@@ -103,11 +105,13 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
         setEditingId(project.id);
         setEditForm(project);
         setOrderText(String(project.sortOrder));
+        setTagsText(formatTags(project.tags));
     };
 
     const handleNew = () => {
         setEditingId('NEW');
         setOrderText('0');
+        setTagsText('');
         setEditForm({
             title: '',
             description: '',
@@ -128,7 +132,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
             title: editForm.title,
             description: editForm.description,
             year: editForm.year ?? '',
-            tags: (editForm.tags ?? []).filter(t => t.trim()),
+            tags: parseTags(tagsText),
             link: editForm.link?.trim() ? editForm.link.trim() : null,
             sortOrder: Math.trunc(Number(orderText)) || 0
         };
@@ -197,8 +201,8 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                         <label className="block text-xs mb-1 opacity-70">TAGS (Comma Separated)</label>
                         <input
                             className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-                            value={editForm.tags?.join(', ') || ''}
-                            onChange={e => setEditForm({ ...editForm, tags: e.target.value.split(',').map(s => s.trim()) })}
+                            value={tagsText}
+                            onChange={e => setTagsText(e.target.value)}
                         />
                     </div>
                     <div>
