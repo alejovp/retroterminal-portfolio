@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Retro CRT-styled personal portfolio: a Bun workspaces monorepo with a React single-page app (Three.js background, Postgres-backed CMS with passkey admin login, terminal chatbot UI) and a small Bun + Hono chat API.
+Retro CRT-styled personal portfolio: a Bun workspaces monorepo with a React single-page app (Three.js background, Postgres-backed CMS with password admin login, terminal chatbot UI) and a small Bun + Hono chat API.
 
 Read these before making changes:
 
@@ -28,7 +28,7 @@ There is no linter configured yet.
 - Bun workspaces: `apps/web`, `apps/api`, `packages/shared`; versions pinned (exact deps via `bunfig.toml`, Node in `.nvmrc`, Bun in `packageManager` and `engines`)
 - Web: React 19 + TypeScript, Vite 6 on the Bun runtime, Tailwind CSS v4 via `@tailwindcss/vite`, entry at `apps/web/index.css`
 - `@react-three/fiber` + `three` for the 3D CRT scene
-- Neon Postgres via Drizzle ORM (`drizzle-orm`, `drizzle-kit`) for content; passkey (WebAuthn) admin login with `@simplewebauthn/server` and `@simplewebauthn/browser`; tests use `@electric-sql/pglite`
+- Neon Postgres via Drizzle ORM (`drizzle-orm`, `drizzle-kit`) for content; admin login with a single password verified against an argon2id hash (`Bun.password`); tests use `@electric-sql/pglite`
 - API: Bun + Hono, `openai` SDK with a configurable base URL (OpenRouter by default), zod validation, per-IP rate limit, packaged in Docker and deployed on Render
 - Shared: `@portfolio/shared` holds the zod chat schema, limits and error codes used by both apps
 - Hosting: Cloudflare Pages (web), Render (API)
@@ -38,11 +38,11 @@ There is no linter configured yet.
 No `src/` folder in the web app. In `apps/web`, the `@/` alias points at `apps/web`.
 
 - `apps/web/`: `index.html`, `index.tsx`, `App.tsx` (switches sections via the `Section` enum in `types.ts`, no router), `components/` (one file per section plus `Navigation` and `ThreeScene`), `services/`
-  - `services/content.ts`: public content client; `services/admin.ts`: passkey login and admin writes (`credentials: 'include'`); `services/api-error.ts`, `services/load-state.ts`: error mapping and load states
+  - `services/content.ts`: public content client; `services/admin.ts`: password login and admin writes (`credentials: 'include'`); `services/api-error.ts`, `services/load-state.ts`: error mapping and load states
   - `components/ArchiveStatus.tsx` (waking-up state), `components/admin/*` (Admin panel)
   - `services/chat.ts`: streaming client for `POST /api/chat`
 - `apps/api/`: `src/`, `drizzle/` (SQL migrations), `knowledge/`, `Dockerfile`
-  - `src/db/` (schema, client with startup migrations, PGlite test DB), `src/content/` (repository, sample data, seed), `src/auth/` (sessions, challenges, cookies, passkeys, middleware), `src/routes/` (public content, admin), `src/chat/`, `src/scripts/seed.ts`
+  - `src/db/` (schema, client with startup migrations, PGlite test DB), `src/content/` (repository, sample data, seed), `src/auth/` (sessions, cookies, middleware), `src/routes/` (public content, admin), `src/chat/`, `src/scripts/seed.ts`
   - `GET /api/health`, `POST /api/chat`, public content reads and session-protected admin routes
   - `knowledge/portfolio.md` is the private chatbot knowledge (gitignored); `portfolio.example.md` is the template
 - `packages/shared/`: `@portfolio/shared`
@@ -50,17 +50,17 @@ No `src/` folder in the web app. In `apps/web`, the `@/` alias points at `apps/w
 
 ## Data
 
-- Postgres tables (Neon): projects, about content, admin passkeys and sessions (auth challenges are kept in API memory); schema in `apps/api/src/db/schema.ts`, migrations in `apps/api/drizzle/` run at API startup
-- Visitors read content through the public API routes; the Admin panel writes through admin routes after passkey login (HttpOnly session cookie, same-origin check on writes)
-- `ADMIN_SETUP_TOKEN` (optional, at least 32 characters) opens passkey registration only while set; unset it after registering
+- Postgres tables (Neon): projects, about content and admin sessions; schema in `apps/api/src/db/schema.ts`, migrations in `apps/api/drizzle/` run at API startup
+- Visitors read content through the public API routes; the Admin panel writes through admin routes after password login (HttpOnly session cookie, same-origin check on writes)
+- `POST /api/admin/login` checks the password against `ADMIN_PASSWORD_HASH` (argon2id, made with `bun run admin:hash`); while it is unset, login returns 404. `SITE_ORIGIN` decides the session cookie name and `Secure`
 - Write protection is enforced by API sessions and covered by tests
 
 ## Configuration
 
-- `apps/api/.env.local` and `apps/web/.env.local` (both gitignored) hold local environment values (the API needs `DATABASE_URL`, `WEBAUTHN_RP_ID=localhost` and `WEBAUTHN_ORIGIN=http://localhost:3000` locally); never commit them or print their contents. Vite no longer reads a root `.env.local`. Names are listed in each app's `.env.example`
+- `apps/api/.env.local` and `apps/web/.env.local` (both gitignored) hold local environment values (the API needs `DATABASE_URL`, `SITE_ORIGIN=http://localhost:3000` and, for admin login, `ADMIN_PASSWORD_HASH` locally); never commit them or print their contents. Vite no longer reads a root `.env.local`. Names are listed in each app's `.env.example`
 - The chatbot knowledge file `apps/api/knowledge/portfolio.md` is gitignored and never served; on Render it is a Secret File
 - `VITE_*` variables are public; secrets live only in the API's env
-- `DATABASE_URL` and `ADMIN_SETUP_TOKEN` are secrets and live only in the API's env
+- `DATABASE_URL` and `ADMIN_PASSWORD_HASH` are secrets and live only in the API's env
 
 ## Styling conventions
 

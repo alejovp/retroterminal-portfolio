@@ -23,9 +23,7 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
-      - key: ADMIN_SETUP_TOKEN
+      - key: ADMIN_PASSWORD_HASH
         sync: false
-      - key: WEBAUTHN_RP_ID
-        sync: false
-      - key: WEBAUTHN_ORIGIN
+      - key: SITE_ORIGIN
         sync: false

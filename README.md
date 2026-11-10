@@ -1,6 +1,6 @@
 # retroterminal-portfolio
 
-Retro CRT-styled personal portfolio: a React app with a Three.js background, a Postgres-backed CMS with passkey admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
+Retro CRT-styled personal portfolio: a React app with a Three.js background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
 Bun workspaces monorepo:
 
@@ -13,7 +13,7 @@ Bun workspaces monorepo:
 **Prerequisites:** [Bun](https://bun.sh)
 
 1. Install dependencies: `bun install`
-2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL`, `DATABASE_URL` (a Neon `dev` branch connection string), `WEBAUTHN_RP_ID=localhost` and `WEBAUTHN_ORIGIN=http://localhost:3000`
+2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL`, `DATABASE_URL` (a Neon `dev` branch connection string), `SITE_ORIGIN=http://localhost:3000` and `ADMIN_PASSWORD_HASH` (from `bun run admin:hash`; leave it empty to keep admin login disabled)
 3. Create the web env file: copy `apps/web/.env.example` to `apps/web/.env.local` (leave `VITE_API_URL` empty locally; Vite proxies `/api`)
 4. Create the private chatbot knowledge file: copy `apps/api/knowledge/portfolio.example.md` to `apps/api/knowledge/portfolio.md` and fill it in (gitignored)
 5. Load the sample content once: `bun run db:seed`
@@ -28,12 +28,13 @@ Bun workspaces monorepo:
 | Typecheck | `bun run typecheck` |
 | Generate a Drizzle migration | `bun run db:generate` |
 | Load sample content (once per database) | `bun run db:seed` |
+| Hash an admin password (prompts without echo, prints only the hash) | `bun run admin:hash` |
 | Tests | `bun test` (or `bun test apps/api`) |
 
 ## Deploy
 
 - **Cloudflare Pages (web):** build from the repo root, build command `bun run build`, output `apps/web/dist`, env `VITE_API_URL=https://api.<domain>`.
-- **Render (API):** create the service from `render.yaml`, set the secret env values (including `DATABASE_URL` and `ADMIN_SETUP_TOKEN`) and the per-domain `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` (not secrets) in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
+- **Render (API):** create the service from `render.yaml`, set the secret env values (including `DATABASE_URL` and `ADMIN_PASSWORD_HASH`) and the site's `SITE_ORIGIN` (not a secret) in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
 - **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render. The `api.<domain>` record must be DNS-only (Cloudflare grey cloud, not proxied) so Render's proxy is the only hop.
 
 The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.
@@ -56,12 +57,12 @@ Reasoning models spend part of the output budget thinking before they answer. `L
 8. Check the chat manually with the real key.
 9. Check the rate limiter sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
 
-### Owner checklist: content API and passkey admin
+### Owner checklist: content API and password admin
 
 1. Create a Neon project (free plan) and a `dev` branch; put the `dev` connection string in `apps/api/.env.local` and the main branch's in Render's `DATABASE_URL`.
 2. Run `bun run db:seed` once against each database.
-3. Set `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` on Render to the site's domain and origin.
-4. Set `ADMIN_SETUP_TOKEN`, open the Admin panel, register a passkey per device, then remove the token and redeploy.
-5. Recovery: set a new token, register, remove it again.
+3. Set `SITE_ORIGIN` on Render to the site's origin (it must also be in `ALLOWED_ORIGINS`).
+4. Choose an admin password of at least 12 characters, run `bun run admin:hash`, and set the printed `$argon2id$...` value as `ADMIN_PASSWORD_HASH` on Render (secret). Never store the plain password anywhere.
+5. Recovery or rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` and redeploy. Unsetting it disables admin login.
 6. Delete the Firebase project when the new admin works.
-7. Manual check in a passkey-capable browser: register with the token, log out, log in, create, edit and delete a project, edit About, confirm Projects and About show the changes, then unset the token and confirm registration is closed.
+7. Manual check: log in with the password, try a wrong one (`ACCESS_DENIED.`), log out, log in, create, edit and delete a project, edit About and confirm Projects and About show the changes.

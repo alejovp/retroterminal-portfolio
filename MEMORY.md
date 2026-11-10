@@ -15,14 +15,15 @@ _Last updated: 2026-11-10_
 - Tests: `bun test` (all workspaces; filter e.g. `bun test apps/api`), `bun run typecheck`, `bun run build`
 - Env: `apps/api/.env.local` and `apps/web/.env.local`; Vite no longer reads a root `.env.local`
 - Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/content`, `src/auth`, `src/routes`, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`; Firebase removed
-- Admin: passkey (WebAuthn) login, session cookie; registration opens only while `ADMIN_SETUP_TOKEN` is set
-- Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `WEBAUTHN_RP_ID=localhost`, `WEBAUTHN_ORIGIN=http://localhost:3000`; `bun run db:seed` loads sample content once
+- Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset. Passkeys were dropped on 2026-11-10 (owner has no suitable device)
+- Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `SITE_ORIGIN=http://localhost:3000`, `ADMIN_PASSWORD_HASH`; `bun run db:seed` loads sample content once
 - Hosting plan: Cloudflare Pages (web), Render free container (api), owner's own domain
 
 ## Branches
 
 - `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
 - `feat/content-api`: spec 002 implementation
+- `feat/password-login`: replaces passkeys with a password (spec 002 amended)
 - `feat/monorepo-chatbot`: spec 001 implementation (from `feat/portfolio-chatbot`)
 - `docs/spec-001-monorepo`: spec and plan for 001 (also from `feat/portfolio-chatbot`)
 
@@ -31,7 +32,7 @@ _Last updated: 2026-11-10_
 - Spec 001 is implemented; pending deploy and a manual chat check with a real key
 - Docker image not yet built for real (Docker was unavailable): run `docker build -f apps/api/Dockerfile -t portfolio-api .` once before the first Render deploy
 - Owner checklist (OpenRouter key, revoke old Gemini key, domain, Render, Cloudflare Pages, DNS) is in `README.md`
-- Spec 002 is implemented; pending the owner's Neon setup, seed, passkey registration and the manual end-to-end check (README checklist), then deleting the Firebase project
+- Spec 002 is implemented; pending the owner's Neon setup, seed, setting `ADMIN_PASSWORD_HASH` and `SITE_ORIGIN` on Render and the manual end-to-end check (README checklist), then deleting the Firebase project
 - Roadmap: 003 TanStack
 - Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma
 

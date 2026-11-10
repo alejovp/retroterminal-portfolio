@@ -4,10 +4,10 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
 
 1. **Simple stack.** Bun workspaces monorepo; Vite + React 19 + TypeScript web app; Bun +
    Hono API in Docker; shared zod package; Tailwind v4; Neon Postgres via Drizzle for content;
-   passkey (WebAuthn) admin login. Spec 001 approves `hono`, `openai` and `zod`, and the
-   services Cloudflare Pages, Render and OpenRouter. Spec 002 approves `drizzle-orm`,
-   `drizzle-kit`, `@simplewebauthn/server`, `@simplewebauthn/browser` and
-   `@electric-sql/pglite` (tests), and the Neon service. Any other new runtime dependency or service needs explicit
+   single-password admin login verified with Bun's built-in `Bun.password` (argon2id). Spec
+   001 approves `hono`, `openai` and `zod`, and the services Cloudflare Pages, Render and
+   OpenRouter. Spec 002 approves `drizzle-orm`, `drizzle-kit` and `@electric-sql/pglite`
+   (tests), and the Neon service. Any other new runtime dependency or service needs explicit
    approval and a justification in the plan.
 2. **Spec before code.** Every feature traces to an approved spec in `specs/NNN-name/`, or,
    for a small change, a user-approved `/feature` plan. Code does nothing the spec or plan
@@ -20,7 +20,8 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
    with the locked dependencies only: no network, no API keys, no new packages.
 5. **User data stays protected.** Secrets come only from gitignored env files and are never
    logged, shown, committed or shipped to the browser; `VITE_*` variables are public and never
-   hold secrets. Secrets include `DATABASE_URL` and `ADMIN_SETUP_TOKEN`. Write access to
+   hold secrets. Secrets include `DATABASE_URL` and `ADMIN_PASSWORD_HASH`; the plain admin password is never
+   stored, logged or returned. Write access to
    content is enforced by API sessions and covered by tests, not by hiding UI. Visitor chat messages go only to the API and the configured LLM provider
    (OpenRouter by default); the knowledge file is never committed or served.
 6. **English everywhere.** Code, identifiers, comments, docs, specs and UI text are in English.

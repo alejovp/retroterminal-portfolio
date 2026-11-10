@@ -1,14 +1,20 @@
-# Spec 002 — Content API, passkey admin and Firebase removal
+# Spec 002 — Content API, password admin and Firebase removal
 
 - Status: draft, awaiting review
 - Date: 2026-11-10
 - Branch: `feat/portfolio-chatbot` (spec on `docs/spec-002-content-api`)
 - Depends on: spec 001 (monorepo, Hono API, Render, Cloudflare Pages)
 
+> Amended 2026-11-10: passkeys replaced by a password. The owner has no suitable passkey
+> device, so admin login is a single password checked against an argon2id hash in the API env;
+> all WebAuthn routes, the `passkeys` table, the setup token and the SimpleWebAuthn packages are
+> removed. Sessions, cookies, the Origin check, the auth rate limit, content routes and
+> waking-up states are unchanged.
+
 ## Goal
 
 Projects, About content and the admin login move from Firebase to the project's own API,
-backed by Neon Postgres through Drizzle. The owner logs in with a passkey, and write access is
+backed by Neon Postgres through Drizzle. The owner logs in with a password, and write access is
 enforced by tested API code instead of Firestore rules kept in a console. Firebase is removed
 from the repository.
 
@@ -31,8 +37,8 @@ from the repository.
 | Test database | PGlite (in-memory Postgres) via `drizzle-orm/pglite` | Real SQL in tests with no network or Docker |
 | Public content delivery | Live from the API; the site wakes the API on load and shows a waking-up message during a cold start | Owner's choice: simple and always current; cold starts are accepted |
 | Initial content | Seeded with the current sample data; the owner replaces it in the Admin panel | Owner's choice: no Firestore migration |
-| Admin login | Passkeys (WebAuthn) via SimpleWebAuthn | No password to leak or phish |
-| First passkey and recovery | `ADMIN_SETUP_TOKEN` in the API env opens registration; unset closes it | Works from any device; recovery is set token, register, unset |
+| Admin login | One admin password, verified with `Bun.password.verify` against an argon2id hash in `ADMIN_PASSWORD_HASH` | Owner has no suitable passkey device; built into Bun, no new package; only the hash is stored |
+| First login and recovery | `bun run admin:hash` prints the hash to set as `ADMIN_PASSWORD_HASH`; unset disables login | Works from any device; recovery is generate a new hash, replace it, redeploy |
 | Sessions | Random token in an `HttpOnly` cookie; only its SHA-256 hash stored in Postgres; 7 days | Revocable; a database leak does not expose live sessions |
 | CSRF | Exact `Origin` check on admin writes, `SameSite=Lax`, JSON-only bodies | Defense in depth for cookie-authenticated writes |
 
@@ -41,10 +47,10 @@ from the repository.
 In scope:
 
 1. Database layer in `apps/api`: schema, migrations, data access, seed command.
-2. Public content routes and admin routes (passkeys, sessions, content writes).
+2. Public content routes and admin routes (password login, sessions, content writes).
 3. Shared zod schemas for `Project` and `AboutData` in `packages/shared`.
 4. Web app: new content and admin service clients, waking-up and error states on Projects and
-   About, Admin panel split into focused components using passkeys.
+   About, Admin panel split into focused components with a password login.
 5. Removal of Firebase (dependency, config, code, docs).
 6. Tests, deploy config, constitution and docs.
 
@@ -60,7 +66,6 @@ Defined with Drizzle in `apps/api/src/db/schema.ts`; migrations in `apps/api/dri
 | --- | --- |
 | `projects` | `id` uuid PK (default random), `title` text not null, `description` text not null, `tags` text[] not null default `{}`, `link` text null, `year` text not null, `sort_order` integer not null default 0, `created_at` timestamptz default now, `updated_at` timestamptz default now |
 | `about` | `id` integer PK, always `1` (check constraint), `bio` text[] not null, `skills` text[] not null, `updated_at` timestamptz default now |
-| `passkeys` | `id` text PK (credential ID, base64url), `public_key` bytea not null, `counter` bigint not null, `transports` text[] not null default `{}`, `label` text not null, `created_at` timestamptz default now, `last_used_at` timestamptz null |
 | `sessions` | `id_hash` text PK (hex SHA-256 of the cookie token), `expires_at` timestamptz not null, `created_at` timestamptz default now |
 
 Public projects are ordered by `sort_order` ascending, then `created_at` descending.
@@ -97,29 +102,16 @@ No auth. CORS for `ALLOWED_ORIGINS` as in spec 001.
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| `GET` | `/api/admin/session` | `200 { authenticated: boolean, canRegister: boolean }`; `canRegister` is true only while `ADMIN_SETUP_TOKEN` is set |
-| `POST` | `/api/admin/passkeys/register/options` | Body `{ token, label }`. Returns WebAuthn registration options |
-| `POST` | `/api/admin/passkeys/register/verify` | Body `{ token, response }`. Verifies, stores the passkey with its label, starts a session |
-| `POST` | `/api/admin/login/options` | Returns authentication options listing the stored passkeys; `404 { error: 'NOT_FOUND' }` when none exist |
-| `POST` | `/api/admin/login/verify` | Body `{ response }`. Verifies against the stored passkey, updates `counter` and `last_used_at`, starts a session |
+| `GET` | `/api/admin/session` | `200 { authenticated: boolean }` |
+| `POST` | `/api/admin/login` | Body `{ password: string }` (1–256 chars, not trimmed). Correct → `200 { ok: true }` and starts a session; wrong → `401 { error: 'UNAUTHORIZED' }` with no cookie; `404 { error: 'NOT_FOUND' }` while `ADMIN_PASSWORD_HASH` is unset; invalid body → `400 { error: 'INVALID_INPUT' }` |
 | `POST` | `/api/admin/logout` | Deletes the session row and clears the cookie; `204` |
 
-Registration rules:
+Login rules:
 
-- With no `ADMIN_SETUP_TOKEN` configured, both register routes return `404 { error: 'NOT_FOUND' }`.
-- A wrong token returns `403 { error: 'FORBIDDEN' }`. The comparison is constant-time.
-- Registration options use `attestationType: 'none'`, `residentKey: 'preferred'`,
-  `userVerification: 'preferred'`, a fixed user name `admin`, and exclude already registered
-  passkeys.
-
-Challenges:
-
-- Each options call creates a challenge kept in API memory for 5 minutes, keyed by a random ID
-  sent in an `HttpOnly`, `SameSite=Strict` cookie `challenge_id` (also `Secure` in production)
-  scoped to `/api/admin`.
-- A challenge is single-use: verify deletes it whether verification succeeds or not. A missing,
-  expired or reused challenge returns `400 { error: 'INVALID_INPUT' }`.
-- An API restart drops pending challenges; the owner starts the login again.
+- The password is checked with `Bun.password.verify(password, ADMIN_PASSWORD_HASH)`. The plain
+  password is never stored, logged or returned.
+- `bun run admin:hash` reads a password from stdin without echo, refuses fewer than 12
+  characters and prints only the `$argon2id$` hash.
 
 ### Admin content routes
 
@@ -137,7 +129,7 @@ A malformed `:id` (not a UUID) returns `404 { error: 'NOT_FOUND' }`.
 ### Sessions and cookies
 
 - Token: 32 random bytes, base64url. Stored only as its hex SHA-256 in `sessions.id_hash`.
-- Cookie name: `__Host-session` when `WEBAUTHN_ORIGIN` is `https`, otherwise `session`.
+- Cookie name: `__Host-session` when `SITE_ORIGIN` is `https`, otherwise `session`.
 - Attributes: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age` 7 days, `Secure` when `https`, no
   `Domain`.
 - A session is valid while `expires_at` is in the future; expired rows are deleted when found.
@@ -152,10 +144,9 @@ A malformed `:id` (not a UUID) returns `404 { error: 'NOT_FOUND' }`.
 - Every `POST`, `PUT` and `DELETE` under `/api/admin` requires an `Origin` header exactly equal
   to one of `ALLOWED_ORIGINS`; otherwise `403 { error: 'FORBIDDEN' }`.
 - Request bodies with content must be `application/json`; body limit 64 KB as for chat.
-- Auth routes (`register/*`, `login/*`) share a separate per-IP limiter: 10 requests per rolling
+- The login route uses a separate per-IP limiter: 10 requests per rolling
   15 minutes, `429 { error: 'RATE_LIMITED' }` with `Retry-After`.
-- Logs record route, status and latency only; never tokens, cookies, setup tokens or passkey
-  data.
+- Logs record route, status and latency only; never passwords, hashes, tokens or cookies.
 
 ### Environment
 
@@ -164,11 +155,12 @@ Added to the spec 001 table:
 | Name | Example | Required | Secret |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Neon connection string | yes | yes |
-| `ADMIN_SETUP_TOKEN` | a random string of at least 32 characters | no (registration closed when unset) | yes |
-| `WEBAUTHN_RP_ID` | `yourdomain.dev`; locally `localhost` | yes | no |
-| `WEBAUTHN_ORIGIN` | `https://yourdomain.dev`; locally `http://localhost:3000` | yes | no |
+| `ADMIN_PASSWORD_HASH` | `$argon2id$...` from `bun run admin:hash` | no (login disabled when unset) | yes |
+| `SITE_ORIGIN` | `https://yourdomain.dev`; locally `http://localhost:3000` | yes | no |
 
-A set `ADMIN_SETUP_TOKEN` shorter than 32 characters fails startup validation.
+A set `ADMIN_PASSWORD_HASH` that does not start with `$argon2id$` fails startup validation.
+`SITE_ORIGIN` is normalized to its origin and must be one of `ALLOWED_ORIGINS`. Errors name the
+variable, never its value.
 
 ### Startup, migrations and seed
 
@@ -180,6 +172,7 @@ A set `ADMIN_SETUP_TOKEN` shorter than 32 characters fails startup validation.
   - `db:seed`: inserts the sample projects and About (today's `DEFAULT_PROJECTS` and
     `DEFAULT_ABOUT`) only when `projects` and `about` are both empty; otherwise prints that it
     skipped and changes nothing.
+  - `admin:hash`: prints an argon2id hash for `ADMIN_PASSWORD_HASH`.
 
 ## Web app (`apps/web`)
 
@@ -193,14 +186,12 @@ A set `ADMIN_SETUP_TOKEN` shorter than 32 characters fails startup validation.
     `hc<AppType>`; non-2xx responses and network failures throw `ApiError` with the body's
     code, or `UPSTREAM_ERROR`.
 - `services/admin.ts`, all requests with `credentials: 'include'`:
-  - `getSession(): Promise<{ authenticated: boolean; canRegister: boolean }>`
-  - `registerPasskey(token: string, label: string): Promise<void>` using
-    `startRegistration` from `@simplewebauthn/browser`
-  - `loginWithPasskey(): Promise<void>` using `startAuthentication`
+  - `getSession(): Promise<{ authenticated: boolean }>`
+  - `loginWithPassword(password: string): Promise<void>`; `401` → `ApiError('UNAUTHORIZED')`,
+    `404` → `ApiError('NOT_FOUND')`
   - `logout(): Promise<void>`
   - `createProject`, `updateProject`, `deleteProject`, `saveAbout`
-  - A cancelled browser prompt throws `ApiError('AUTH_CANCELLED')`; other failures throw
-    `ApiError` with the API code.
+  - Failures throw `ApiError` with the API code.
 - `fetch` is injectable in both for tests.
 
 `App.tsx` calls `wakeApi()` once on load. `TerminalChat` no longer wakes the API itself; its
@@ -219,17 +210,18 @@ A set `ADMIN_SETUP_TOKEN` shorter than 32 characters fails startup validation.
 
 `components/Admin.tsx` becomes a small entry that renders `components/admin/AdminGate.tsx`:
 
-- `AdminGate.tsx`: calls `getSession()`; shows `PasskeyRegister` when `canRegister` is true and
-  the owner chooses to register, `PasskeyLogin` when not authenticated, `ContentEditor` when
-  authenticated. While checking, it shows the same waking-up message as the public pages.
-- `PasskeyLogin.tsx`: the existing `RESTRICTED_AREA` box with one `AUTHENTICATE` button; when
-  `canRegister` is true it also shows a `REGISTER_PASSKEY` link.
-- `PasskeyRegister.tsx`: fields `SETUP_TOKEN` and `DEVICE_LABEL`, button `REGISTER`.
+- `AdminGate.tsx`: calls `getSession()`; shows `PasswordLogin` when not authenticated,
+  `ContentEditor` when authenticated. While checking, it shows the same waking-up message as the
+  public pages.
+- `PasswordLogin.tsx`: the existing `RESTRICTED_AREA` box with one `SECURITY_KEY (PASSWORD)`
+  password input and an `AUTHENTICATE` button; the field is cleared after each attempt. Errors:
+  `UNAUTHORIZED` → `ACCESS_DENIED.`, `NOT_FOUND` → `LOGIN_DISABLED.`, `RATE_LIMITED` →
+  `ERR: RATE_LIMITED`, others `ERR: <CODE>`.
 - `ContentEditor.tsx`: the existing project and About editor without the project ID field and
   with a numeric `ORDER` field; buttons for add, edit, delete, save and `LOGOUT`.
   `SEED_DATABASE` and `TEST_CONNECTION` are removed.
-- Error lines in the existing red style: `UNAUTHORIZED` returns to the login screen;
-  `AUTH_CANCELLED` shows `AUTH_CANCELLED.`; other codes show `ERR: <CODE>`.
+- Error lines in the existing red style: `UNAUTHORIZED` in the editor returns to the login
+  screen; other codes show `ERR: <CODE>`.
 
 ### Configuration
 
@@ -243,35 +235,32 @@ All pinned exactly. This spec is the principle 1 approval for them and for Neon.
 | --- | --- | --- |
 | `drizzle-orm` | api | Schema and queries; `bun-sql` and `pglite` drivers are built in |
 | `drizzle-kit` | api (dev) | SQL migration generation |
-| `@simplewebauthn/server` | api | Passkey options and verification |
-| `@simplewebauthn/browser` | web | Passkey prompts |
 | `@electric-sql/pglite` | api (dev) | In-memory Postgres for tests |
 
-Removed: `firebase`.
+Removed: `firebase`. Password hashing uses Bun's built-in `Bun.password`, no package.
 
 ## Deployment
 
-- `render.yaml` adds `DATABASE_URL` and `ADMIN_SETUP_TOKEN` as `sync: false`, and
-  `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` as `sync: false` (set per domain).
+- `render.yaml` adds `DATABASE_URL`, `ADMIN_PASSWORD_HASH` and `SITE_ORIGIN` as `sync: false`.
 - Owner checklist, added to the README:
   1. Create a Neon project (free plan) and a `dev` branch; put the `dev` connection string in
      `apps/api/.env.local` and the main branch's in Render's `DATABASE_URL`.
   2. Run `bun run db:seed` once against each database.
-  3. Set `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` on Render to the site's domain and origin.
-  4. Set `ADMIN_SETUP_TOKEN`, open the Admin panel, register a passkey per device, then remove
-     the token and redeploy.
-  5. Recovery: set a new token, register, remove it again.
+  3. Set `SITE_ORIGIN` on Render to the site's origin (also listed in `ALLOWED_ORIGINS`).
+  4. Run `bun run admin:hash` with a password of at least 12 characters and set the printed
+     hash as `ADMIN_PASSWORD_HASH` on Render.
+  5. Recovery or rotation: generate a new hash, replace `ADMIN_PASSWORD_HASH`, redeploy.
   6. Delete the Firebase project when the new admin works.
 
 ## Constitution impact
 
 - Principle 1 (simple stack): the stack line replaces "Firebase for content until spec 002"
-  with "Neon Postgres via Drizzle for content; passkey (WebAuthn) admin login". This spec
+  with "Neon Postgres via Drizzle for content; single-password admin login". This spec
   approves the packages above and the Neon service.
 - Principle 3: unchanged in meaning; content and admin calls live in `apps/web/services/` and
   `apps/api`.
 - Principle 5 (user data): write access to content is enforced by API sessions and covered by
-  tests, not by Firestore rules; secrets now include `DATABASE_URL` and `ADMIN_SETUP_TOKEN`.
+  tests, not by Firestore rules; secrets now include `DATABASE_URL` and `ADMIN_PASSWORD_HASH`.
 
 `AGENTS.md`, `MEMORY.md` and `README.md` are updated for the new data layer, commands and
 setup. MEMORY's known issues about Firestore rules and "any signed-in user is admin" are
@@ -286,22 +275,23 @@ All with `bun test`: no network, no keys, no packages beyond those listed above.
 | `packages/shared` content schema tests | Accept valid `ProjectInput` and `AboutData`; reject each limit's boundary + 1, non-`http(s)` links, non-integer `sortOrder` |
 | `apps/api` data layer tests (PGlite with the real migrations) | Project list order; create, update, delete, unknown ID; About read, upsert, missing row; seed inserts once and skips when content exists |
 | `apps/api` session tests | Create returns a token whose hash, not the token, is stored; lookup by token; expired session rejected and deleted; logout deletes |
-| `apps/api` passkey tests (SimpleWebAuthn verify functions injected and faked) | Options store a single-use challenge with 5-minute expiry; reused, expired or missing challenge → 400; register without configured token → 404; wrong token → 403; successful register stores the passkey and sets the session cookie; login updates `counter` and `last_used_at`; login with no passkeys → 404 |
-| `apps/api` route tests (`app.request()`) | Public routes; every admin content route → 401 without a session; admin write with missing or foreign `Origin` → 403; invalid body → 400; unknown or malformed ID → 404; cookie attributes for `http` and `https` origins; auth limiter → 429 with `Retry-After`; logs contain no token, cookie or setup token |
-| `apps/api` env tests | New variables validated; short `ADMIN_SETUP_TOKEN` rejected; errors name variables, never values |
-| `apps/web/services` tests (fake `fetch`) | Content client maps responses and errors; admin client sends `credentials: 'include'`, maps errors, maps a cancelled prompt to `AUTH_CANCELLED` |
-| `apps/web/tests/` | No `firebase` in any `package.json`; built bundle contains none of `DATABASE_URL`, `ADMIN_SETUP_TOKEN`, `firebaseapp.com` |
+| `apps/api` hash script tests | `hashAdminPassword` rejects fewer than 12 characters; its result is an argon2id hash that verifies with `Bun.password.verify` |
+| `apps/api` route tests (`app.request()`) | Public routes; every admin content route → 401 without a session; admin write with missing or foreign `Origin` → 403; invalid body → 400; unknown or malformed ID → 404; cookie attributes for `http` and `https` origins; login: correct → cookie and `authenticated: true`, wrong → 401 without `Set-Cookie`, unset hash → 404, empty or 257-char password → 400, missing or foreign `Origin` → 403, 11th attempt in 15 minutes → 429 with `Retry-After`; logs contain no password, hash, token or cookie |
+| `apps/api` env tests | `SITE_ORIGIN` required and in `ALLOWED_ORIGINS`; malformed `ADMIN_PASSWORD_HASH` rejected; errors name variables, never values |
+| `apps/web/services` tests (fake `fetch`) | Content client maps responses and errors; admin client sends `credentials: 'include'`, maps errors; `loginWithPassword` posts `{ password }` and maps 401 and 404 |
+| `apps/web/tests/` | No `firebase` in any `package.json`; built bundle contains none of `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `firebaseapp.com` or the WebAuthn browser package |
 
-Manual end-to-end check in a passkey-capable browser: register with the token, log out, log in
-with the passkey, create, edit and delete a project, edit About, confirm the public pages show
-the changes, remove the token and confirm registration is closed.
+Manual end-to-end check: log in with the password, confirm a wrong password shows
+`ACCESS_DENIED.`, log out, log in again, create, edit and delete a project, edit About and
+confirm the public pages show the changes.
 
 ## Acceptance criteria
 
 1. No Firebase code, config or dependency remains in the repository.
 2. Projects and About load from the API and show the waking-up message during a cold start.
-3. Passkey registration works only with the correct setup token and is closed when it is unset.
-4. Passkey login, admin edits and logout work end to end; every admin route rejects requests
+3. Password login works only with the password matching `ADMIN_PASSWORD_HASH` and returns 404
+   while the hash is unset.
+4. Password login, admin edits and logout work end to end; every admin route rejects requests
    without a valid session.
 5. The seed loads the sample content into an empty database and changes nothing otherwise.
 6. `bun test`, `bun run typecheck` and `bun run build` pass from the repo root.
