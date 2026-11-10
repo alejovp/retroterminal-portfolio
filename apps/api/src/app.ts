@@ -3,14 +3,19 @@ import { cors } from 'hono/cors';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { validator } from 'hono/validator';
-import { getConnInfo } from 'hono/bun';
 import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
 import { buildSystemPrompt } from './chat/prompt';
 import type { RateLimiter } from './chat/rate-limit';
 import type { ChatProvider, ChatUsage } from './chat/provider';
+import type { PasskeyService } from './auth/passkeys';
+import type { SessionStore } from './auth/sessions';
+import type { ContentRepository } from './content/repository';
+import { clientIp } from './client-ip';
+import { createAdminRoutes } from './routes/admin';
+import { createContentRoutes } from './routes/content';
 
 export type LogEntry = {
-  route: '/api/chat';
+  route: string;
   status: number;
   latencyMs: number;
   usage?: ChatUsage;
@@ -22,6 +27,12 @@ export type AppDeps = {
   knowledge: string;
   allowedOrigins: string[];
   limiter: RateLimiter;
+  content: ContentRepository;
+  sessions: SessionStore;
+  passkeys: PasskeyService;
+  authLimiter: RateLimiter;
+  adminSetupToken?: string;
+  webauthnOrigin: string;
   log?: (e: LogEntry) => void;
   now?: () => number;
 };
@@ -48,11 +59,27 @@ export function createApp(deps: AppDeps) {
       '/api/*',
       cors({
         origin: allowedOrigins,
-        allowMethods: ['GET', 'POST'],
+        allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
+        credentials: true,
         allowHeaders: ['Content-Type'],
       }),
     )
     .get('/api/health', (c) => c.json({ ok: true }))
+    .route('/api', createContentRoutes(deps.content))
+    .route(
+      '/api/admin',
+      createAdminRoutes({
+        content: deps.content,
+        sessions: deps.sessions,
+        passkeys: deps.passkeys,
+        authLimiter: deps.authLimiter,
+        ...(deps.adminSetupToken ? { adminSetupToken: deps.adminSetupToken } : {}),
+        webauthnOrigin: deps.webauthnOrigin,
+        allowedOrigins,
+        ...(log ? { log } : {}),
+        now,
+      }),
+    )
     .post(
       '/api/chat',
       bodyLimit({
@@ -72,15 +99,7 @@ export function createApp(deps: AppDeps) {
       }),
       async (c) => {
         const started = now();
-        let ip = 'unknown';
-        const forwarded = c.req.header('x-forwarded-for');
-        if (forwarded) {
-          ip = forwarded.split(',').pop()!.trim() || ip;
-        } else {
-          try {
-            ip = getConnInfo(c).remote.address ?? ip;
-          } catch {}
-        }
+        const ip = clientIp(c);
 
         const verdict = limiter.check(ip);
         if (!verdict.ok) {
@@ -143,6 +162,9 @@ export function createApp(deps: AppDeps) {
       if (err instanceof HTTPException) {
         if (err.status === 400 && c.req.path === '/api/chat') {
           record(now(), 400);
+          return c.json(invalid, 400);
+        }
+        if (err.status === 400 && c.req.path.startsWith('/api/admin')) {
           return c.json(invalid, 400);
         }
         return err.getResponse();

@@ -164,6 +164,14 @@ describe('passkey service', () => {
     expect(challenges.take(result.challengeId)).toEqual({ challenge: 'auth-challenge' });
   });
 
+  test('login with a registration challenge is invalid without calling the verifier', async () => {
+    const { db, service, calls } = await setup();
+    await insertPasskey(db);
+    const { challengeId } = await service.registrationOptions('MacBook');
+    expect(await service.login(challengeId, { id: 'cred-1' })).toBe('invalid');
+    expect(calls.verifyAuthenticationResponse).toHaveLength(0);
+  });
+
   test('login with an unknown credential is invalid and consumes the challenge', async () => {
     const { db, challenges, service, calls } = await setup();
     await insertPasskey(db);

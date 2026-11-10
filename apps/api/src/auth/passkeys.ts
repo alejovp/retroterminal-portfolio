@@ -101,7 +101,7 @@ export function createPasskeyService(deps: {
 
     async login(challengeId, response) {
       const entry = challenges.take(challengeId);
-      if (!entry) return 'invalid';
+      if (!entry || entry.label !== undefined) return 'invalid';
       try {
         const [row] = await db.select().from(passkeys).where(eq(passkeys.id, response.id));
         if (!row) return 'invalid';

@@ -2,10 +2,31 @@ import { describe, expect, test } from 'bun:test';
 import { createApp, type LogEntry } from './app';
 import { createRateLimiter } from './chat/rate-limit';
 import type { ChatProvider } from './chat/provider';
+import { createChallengeStore } from './auth/challenges';
+import { createPasskeyService } from './auth/passkeys';
+import { createSessionStore } from './auth/sessions';
+import { createContentRepository } from './content/repository';
+import { createTestDb } from './db/test-db';
+
+async function contentDeps() {
+  const db = await createTestDb();
+  return {
+    content: createContentRepository(db),
+    sessions: createSessionStore(db),
+    passkeys: createPasskeyService({
+      db,
+      challenges: createChallengeStore(),
+      rpId: 'site.dev',
+      origin: 'https://site.dev',
+    }),
+    authLimiter: createRateLimiter(),
+    webauthnOrigin: 'https://site.dev',
+  };
+}
 
 type Input = Parameters<ChatProvider['stream']>[0];
 
-function setup(
+async function setup(
   behavior: (input: Input) => AsyncIterable<string> = async function* () {
     yield 'Hel';
     yield 'lo';
@@ -21,6 +42,7 @@ function setup(
   };
   const app = createApp({
     provider,
+    ...(await contentDeps()),
     knowledge: 'SECRET_KNOWLEDGE',
     allowedOrigins: ['https://site.dev'],
     limiter: createRateLimiter(),
@@ -39,14 +61,14 @@ const valid = { messages: [{ role: 'user', content: 'SECRET_QUESTION' }] };
 
 describe('app', () => {
   test('health', async () => {
-    const { app } = setup();
+    const { app } = await setup();
     const res = await app.request('/api/health');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
   });
 
   test('streams text', async () => {
-    const { post } = setup();
+    const { post } = await setup();
     const res = await post(valid);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toStartWith('text/plain');
@@ -54,14 +76,14 @@ describe('app', () => {
   });
 
   test('a reply with text is not flagged empty', async () => {
-    const { post, logs } = setup();
+    const { post, logs } = await setup();
     await (await post(valid)).text();
     expect(logs.length).toBe(1);
     expect('empty' in logs[0]!).toBe(false);
   });
 
   test('a reply with no text is logged as empty', async () => {
-    const { post, logs } = setup(async function* () {});
+    const { post, logs } = await setup(async function* () {});
     const res = await post(valid);
     expect(res.status).toBe(200);
     expect(await res.text()).toBe('');
@@ -71,14 +93,14 @@ describe('app', () => {
   });
 
   test('passes system and messages to provider', async () => {
-    const { post, inputs } = setup();
+    const { post, inputs } = await setup();
     await (await post(valid)).text();
     expect(inputs[0]!.system).toContain('SECRET_KNOWLEDGE');
     expect(inputs[0]!.messages).toEqual(valid.messages as never);
   });
 
   test('invalid body', async () => {
-    const { post, inputs } = setup();
+    const { post, inputs } = await setup();
     const res = await post({ messages: [] });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'INVALID_INPUT' });
@@ -86,7 +108,7 @@ describe('app', () => {
   });
 
   test('rate limits', async () => {
-    const { post } = setup();
+    const { post } = await setup();
     const h = { 'X-Forwarded-For': '9.9.9.9' };
     for (let i = 0; i < 10; i++) await (await post(valid, h)).text();
     const res = await post(valid, h);
@@ -96,7 +118,7 @@ describe('app', () => {
   });
 
   test('uses last forwarded entry', async () => {
-    const { post } = setup();
+    const { post } = await setup();
     for (let i = 0; i < 10; i++) {
       await (await post(valid, { 'X-Forwarded-For': '1.1.1.1, 9.9.9.9' })).text();
     }
@@ -105,7 +127,7 @@ describe('app', () => {
   });
 
   test('provider fails before first chunk', async () => {
-    const { post } = setup(async function* () {
+    const { post } = await setup(async function* () {
       throw new Error('boom');
     });
     const res = await post(valid);
@@ -114,7 +136,7 @@ describe('app', () => {
   });
 
   test('provider fails mid-stream', async () => {
-    const { post, logs } = setup(async function* () {
+    const { post, logs } = await setup(async function* () {
       yield 'Hel';
       throw new Error('PROVIDER_SECRET_DETAIL');
     });
@@ -135,7 +157,7 @@ describe('app', () => {
   });
 
   test('malformed json', async () => {
-    const { app, logs, inputs } = setup();
+    const { app, logs, inputs } = await setup();
     const res = await app.request('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev' },
@@ -149,7 +171,7 @@ describe('app', () => {
   });
 
   test('oversized body', async () => {
-    const { post, logs, inputs } = setup();
+    const { post, logs, inputs } = await setup();
     const res = await post({ messages: [{ role: 'user', content: 'x'.repeat(70 * 1024) }] });
     expect(res.status).toBe(413);
     expect(await res.json()).toEqual({ error: 'INVALID_INPUT' });
@@ -159,7 +181,7 @@ describe('app', () => {
   });
 
   test('preflight', async () => {
-    const { app } = setup();
+    const { app } = await setup();
     const res = await app.request('/api/chat', {
       method: 'OPTIONS',
       headers: {
@@ -173,13 +195,13 @@ describe('app', () => {
   });
 
   test('disallowed origin', async () => {
-    const { post } = setup();
+    const { post } = await setup();
     const res = await post(valid, { Origin: 'https://evil.dev' });
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
   });
 
   test('logs without content', async () => {
-    const { post, logs } = setup();
+    const { post, logs } = await setup();
     await (await post(valid)).text();
     const json = JSON.stringify(logs);
     expect(json).not.toContain('SECRET_QUESTION');
@@ -189,18 +211,18 @@ describe('app', () => {
   });
 
   test('logs 400, 429 and 502', async () => {
-    const bad = setup();
+    const bad = await setup();
     await bad.post({ messages: [] });
     expect(bad.logs[0]!.status).toBe(400);
     expect(typeof bad.logs[0]!.latencyMs).toBe('number');
 
-    const limited = setup();
+    const limited = await setup();
     const h = { 'X-Forwarded-For': '9.9.9.9' };
     for (let i = 0; i < 11; i++) await (await limited.post(valid, h)).text();
     expect(limited.logs[10]!.status).toBe(429);
     expect(typeof limited.logs[10]!.latencyMs).toBe('number');
 
-    const failing = setup(async function* () {
+    const failing = await setup(async function* () {
       throw new Error('boom');
     });
     await failing.post(valid);
@@ -230,6 +252,7 @@ describe('app', () => {
       knowledge: 'k',
       allowedOrigins: ['https://site.dev'],
       limiter: createRateLimiter(),
+      ...(await contentDeps()),
     });
     const client = new AbortController();
     const pending = Promise.resolve(
@@ -259,6 +282,7 @@ describe('app', () => {
         },
         size: () => 0,
       },
+      ...(await contentDeps()),
       log: (e) => logs.push(e),
     });
     const res = await app.request('/api/chat', {

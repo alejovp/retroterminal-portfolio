@@ -12,7 +12,7 @@ try {
   const db = await connectDb(url)
   console.log(await seedContent(db))
   process.exit(0)
-} catch (error) {
-  console.error('Seed failed:', error instanceof Error ? error.message : 'unknown error')
+} catch {
+  console.error('Seed failed: database connection, migration or insert error')
   process.exit(1)
 }
