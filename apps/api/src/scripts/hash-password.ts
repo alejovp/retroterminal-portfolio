@@ -1,18 +1,32 @@
 export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 256;
 
 export async function hashAdminPassword(password: string): Promise<string> {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    throw new Error(`Password must be at most ${MAX_PASSWORD_LENGTH} characters`);
+  }
   return Bun.password.hash(password, { algorithm: 'argon2id' });
+}
+
+export function parsePipedPassword(text: string): string {
+  const [first = '', ...rest] = text.split(/\r?\n/);
+  if (rest.some((line) => line.trim() !== '')) {
+    throw new Error('Input must contain a single line');
+  }
+  return first;
+}
+
+export function envFileLine(hash: string): string {
+  return `ADMIN_PASSWORD_HASH=${hash.replaceAll('$', '\\$')}`;
 }
 
 function readHidden(label: string): Promise<string> {
   const stdin = process.stdin;
   if (!stdin.isTTY) {
-    return new Response(Bun.stdin.stream())
-      .text()
-      .then((text) => text.replace(/\r?\n$/, ''));
+    return new Response(Bun.stdin.stream()).text().then(parsePipedPassword);
   }
   process.stderr.write(label);
   return new Promise((resolve, reject) => {
@@ -42,7 +56,9 @@ function readHidden(label: string): Promise<string> {
 if (import.meta.main) {
   try {
     const password = await readHidden('Admin password: ');
-    console.log(await hashAdminPassword(password));
+    const hash = await hashAdminPassword(password);
+    console.log(hash);
+    console.error(`For apps/api/.env.local:\n${envFileLine(hash)}`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Could not hash the password');
     process.exit(1);
