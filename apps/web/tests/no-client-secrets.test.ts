@@ -32,6 +32,16 @@ describe("no client secrets", () => {
     }
   });
 
+  test("no package.json lists firebase", () => {
+    const manifests = walk(
+      repoRoot,
+      (n) => n === "node_modules" || n === ".git" || n === "dist" || n === ".claude",
+    ).filter((f) => f.endsWith("package.json"));
+    for (const file of manifests) {
+      expect(readFileSync(file, "utf8")).not.toContain("firebase");
+    }
+  });
+
   test("vite config has no GEMINI_API_KEY or define block", () => {
     const config = readFileSync(join(webRoot, "vite.config.ts"), "utf8");
     expect(config).not.toContain("GEMINI_API_KEY");
@@ -51,6 +61,9 @@ describe("no client secrets", () => {
       expect(content).not.toContain("LLM_API_KEY");
       expect(content).not.toContain("Placeholder knowledge: replace this file");
       expect(content).not.toContain("generativelanguage.googleapis.com");
+      expect(content).not.toContain("DATABASE_URL");
+      expect(content).not.toContain("ADMIN_SETUP_TOKEN");
+      expect(content).not.toContain("firebaseapp.com");
     }
   }, 120000);
 });
