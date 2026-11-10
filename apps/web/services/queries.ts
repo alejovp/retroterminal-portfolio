@@ -36,6 +36,7 @@ export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEO
     }),
     sessionQuery: queryOptions({
       queryKey: queryKeys.session,
+      staleTime: 0,
       queryFn: ({ signal }) => runWithTimeout(signal, timeoutMs, deps.getSession),
     }),
   };

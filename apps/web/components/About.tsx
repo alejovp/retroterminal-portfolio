@@ -7,7 +7,7 @@ import ArchiveStatus from './ArchiveStatus';
 const About: React.FC = () => {
     const query = useQuery(aboutQuery);
     const data = query.data ?? null;
-    const status = useArchiveStatus(query, query.isSuccess && data === null);
+    const status = useArchiveStatus(query, query.data === null);
 
     if (status === 'waking' || status === 'offline') {
         return <ArchiveStatus status={status} onRetry={() => query.refetch()} />;

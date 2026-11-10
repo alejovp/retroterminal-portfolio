@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { archiveStatus, WAKING_AFTER_MS, type ArchiveState } from './archive-status';
 
 export function useArchiveStatus(
-  query: { isPending: boolean; isError: boolean },
+  query: { isPending: boolean; isError: boolean; data: unknown },
   isEmpty: boolean,
 ): ArchiveState {
   const [pendingSince, setPendingSince] = useState<number | null>(null);
@@ -24,6 +24,7 @@ export function useArchiveStatus(
     isPending: query.isPending,
     isError: query.isError,
     isEmpty,
+    hasData: query.data !== undefined,
     pendingForMs: pendingSince === null ? 0 : now - pendingSince,
   });
 }

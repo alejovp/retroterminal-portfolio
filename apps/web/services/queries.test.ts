@@ -30,6 +30,15 @@ describe('queryKeys', () => {
     expect([...queries.aboutQuery.queryKey]).toEqual(['about']);
     expect([...queries.sessionQuery.queryKey]).toEqual(['admin', 'session']);
   });
+
+  test('the session is re-checked whenever it is used', () => {
+    const queries = createQueries({
+      getProjects: async () => [],
+      getAbout: async () => about,
+      getSession: async () => ({ authenticated: false }),
+    });
+    expect(queries.sessionQuery.staleTime).toBe(0);
+  });
 });
 
 describe('aboutQuery', () => {

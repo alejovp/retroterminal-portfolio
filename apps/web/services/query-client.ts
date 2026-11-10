@@ -54,6 +54,7 @@ export function createQueryClient(): QueryClient {
       queries: {
         staleTime: 5 * 60_000,
         refetchOnWindowFocus: false,
+        networkMode: 'always',
         retry: shouldRetry,
         retryDelay,
       },

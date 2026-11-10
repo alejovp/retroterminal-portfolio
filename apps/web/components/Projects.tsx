@@ -7,7 +7,7 @@ import ArchiveStatus from './ArchiveStatus';
 const Projects: React.FC = () => {
     const query = useQuery(projectsQuery);
     const projects = query.data ?? [];
-    const status = useArchiveStatus(query, query.isSuccess && projects.length === 0);
+    const status = useArchiveStatus(query, query.data !== undefined && projects.length === 0);
 
     if (status === 'waking' || status === 'offline') {
         return <ArchiveStatus status={status} onRetry={() => query.refetch()} />;

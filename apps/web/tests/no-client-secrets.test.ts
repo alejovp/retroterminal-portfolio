@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,6 +18,15 @@ function walk(dir: string, skip: (name: string) => boolean): string[] {
 }
 
 const tmpDir = mkdtempSync(join(tmpdir(), "web-build-"));
+let buildExitCode = -1;
+
+beforeAll(() => {
+  buildExitCode = Bun.spawnSync(
+    ["bun", "--bun", "vite", "build", "--outDir", tmpDir, "--emptyOutDir"],
+    { cwd: webRoot },
+  ).exitCode;
+}, 120000);
+
 afterAll(() => rmSync(tmpDir, { recursive: true, force: true }));
 
 describe("no client secrets", () => {
@@ -49,11 +58,7 @@ describe("no client secrets", () => {
   });
 
   test("production bundle contains no secrets", () => {
-    const result = Bun.spawnSync(
-      ["bun", "--bun", "vite", "build", "--outDir", tmpDir, "--emptyOutDir"],
-      { cwd: webRoot },
-    );
-    expect(result.exitCode).toBe(0);
+    expect(buildExitCode).toBe(0);
     const files = walk(tmpDir, () => false);
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
@@ -67,9 +72,10 @@ describe("no client secrets", () => {
       expect(content).not.toContain("simplewebauthn");
       expect(content).not.toContain("firebaseapp.com");
     }
-  }, 120000);
+  });
 
   test("the admin panel is a separate chunk from the entry", () => {
+    expect(buildExitCode).toBe(0);
     const html = readFileSync(join(tmpDir, "index.html"), "utf8");
     const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
     expect(entry).toBeDefined();

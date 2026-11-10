@@ -36,6 +36,7 @@ describe('createQueryClient', () => {
     const queries = createQueryClient().getDefaultOptions().queries!;
     expect(queries.staleTime).toBe(300000);
     expect(queries.refetchOnWindowFocus).toBe(false);
+    expect(queries.networkMode).toBe('always');
     expect(queries.retry).toBe(shouldRetry);
     expect(queries.retryDelay).toBe(retryDelay);
   });
