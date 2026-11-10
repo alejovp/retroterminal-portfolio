@@ -3,6 +3,7 @@ import { loadEnv } from './env';
 import { createOpenAIProvider } from './chat/openai';
 import { createRateLimiter } from './chat/rate-limit';
 import { createServerOptions } from './server-options';
+import { AUTH_RATE_WINDOWS } from './routes/admin';
 import { connectDb } from './db/client';
 import { createContentRepository } from './content/repository';
 import { createSessionStore } from './auth/sessions';
@@ -46,7 +47,7 @@ const app = createApp({
     rpId: env.webauthnRpId,
     origin: webauthnOrigin,
   }),
-  authLimiter: createRateLimiter({ windows: [{ ms: 15 * 60_000, max: 10 }] }),
+  authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
   ...(env.adminSetupToken ? { adminSetupToken: env.adminSetupToken } : {}),
   webauthnOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),

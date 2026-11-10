@@ -27,6 +27,8 @@ export type AdminDeps = {
   now?: () => number;
 };
 
+export const AUTH_RATE_WINDOWS = [{ ms: 15 * 60_000, max: 10 }];
+
 const SESSION_MAX_AGE = 7 * 86_400;
 const CHALLENGE_MAX_AGE = 300;
 const CHALLENGE_COOKIE = 'challenge_id';

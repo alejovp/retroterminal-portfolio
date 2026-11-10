@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { AUTH_RATE_WINDOWS } from './admin';
 import { passkeys } from '../db/schema';
 import { ORIGIN, SETUP_TOKEN, sessionCookie, setupApp } from './test-setup';
 
@@ -160,6 +161,7 @@ describe('passkey login', () => {
       body: { response: { id: 'cred-1' } },
     });
     expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'INVALID_INPUT' });
   });
 
   test('options then verify starts a session, and the challenge is single-use', async () => {
@@ -376,5 +378,79 @@ describe('logging', () => {
     expect(json).not.toContain(cookie.split('=')[1]!);
     expect(json).not.toContain(SETUP_TOKEN);
     expect(json).not.toContain(challenge.split('=')[1]!);
+  });
+});
+
+describe('origin, limiter scope, CORS and logout cookie', () => {
+  test('auth routes require an allowed Origin', async () => {
+    const { app } = await setupApp();
+    const paths = [
+      '/api/admin/passkeys/register/options',
+      '/api/admin/login/options',
+      '/api/admin/login/verify',
+      '/api/admin/logout',
+    ];
+    for (const path of paths) {
+      const send = (headers: Record<string, string>) =>
+        app.request(path, { method: 'POST', headers });
+      const none = await send({});
+      expect(none.status).toBe(403);
+      expect(await none.json()).toEqual({ error: 'FORBIDDEN' });
+      expect((await send({ Origin: 'https://evil.dev' })).status).toBe(403);
+    }
+  });
+
+  test('the production auth window is 10 requests per 15 minutes', () => {
+    expect(AUTH_RATE_WINDOWS).toEqual([{ ms: 15 * 60_000, max: 10 }]);
+  });
+
+  test('the limiter covers login/verify but not session or public routes', async () => {
+    const { request } = await setupApp({ authWindows: AUTH_RATE_WINDOWS });
+    const headers = { 'X-Forwarded-For': '8.8.8.8' };
+    const verify = [];
+    for (let i = 0; i < 11; i++) {
+      verify.push(
+        (
+          await request('/api/admin/login/verify', {
+            method: 'POST',
+            body: { response: { id: 'a' } },
+            headers,
+          })
+        ).status,
+      );
+    }
+    expect(verify.slice(0, 10)).not.toContain(429);
+    expect(verify[10]).toBe(429);
+    for (const path of ['/api/admin/session', '/api/projects']) {
+      for (let i = 0; i < 12; i++) {
+        expect((await request(path, { headers })).status).not.toBe(429);
+      }
+    }
+  });
+
+  test('a foreign origin gets no CORS allow-origin header', async () => {
+    const { app } = await setupApp();
+    const get = await app.request('/api/projects', { headers: { Origin: 'https://evil.dev' } });
+    expect(get.headers.get('access-control-allow-origin')).toBeNull();
+    const pre = await app.request('/api/admin/about', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://evil.dev',
+        'Access-Control-Request-Method': 'PUT',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    expect(pre.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  test('logout expires the session cookie', async () => {
+    const ctx = await setupApp();
+    const res = await ctx.request('/api/admin/logout', {
+      method: 'POST',
+      headers: { Cookie: await sessionCookie(ctx) },
+    });
+    expect(res.status).toBe(204);
+    const line = res.headers.getSetCookie().find((c) => c.startsWith('session='))!;
+    expect(line).toContain('Max-Age=0');
   });
 });
