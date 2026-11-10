@@ -120,6 +120,12 @@ describe('loadEnv webauthn consistency', () => {
     ).rejects.toThrow('WEBAUTHN_RP_ID');
   });
 
+  test('rejects an rp id that only matches as a suffix of another domain', async () => {
+    await expect(
+      loadEnv({ ...valid, ALLOWED_ORIGINS: 'https://evilsite.dev', WEBAUTHN_ORIGIN: 'https://evilsite.dev', WEBAUTHN_RP_ID: 'site.dev' }),
+    ).rejects.toThrow('WEBAUTHN_RP_ID');
+  });
+
   test('accepts a parent domain as rp id', async () => {
     await expect(
       loadEnv({ ...valid, ALLOWED_ORIGINS: origins, WEBAUTHN_ORIGIN: 'https://www.site.dev', WEBAUTHN_RP_ID: 'site.dev' }),
