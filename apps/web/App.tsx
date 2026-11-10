@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Section } from './types';
 import ThreeScene from './components/ThreeScene';
 import Navigation from './components/Navigation';
@@ -7,9 +7,14 @@ import Projects from './components/Projects';
 import TerminalChat from './components/TerminalChat';
 import About from './components/About';
 import Admin from './components/Admin';
+import { wakeApi } from './services/content';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<Section>(Section.HOME);
+
+  useEffect(() => {
+    wakeApi();
+  }, []);
 
   const renderContent = () => {
     switch (activeSection) {

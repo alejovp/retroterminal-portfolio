@@ -1,30 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import { Project } from '../types';
-import { getProjects } from '../services/cms';
+import { getProjects } from '../services/content';
+import { loadWithStatus, LoadStatus } from '../services/load-state';
+import ArchiveStatus from './ArchiveStatus';
 
 const Projects: React.FC = () => {
     const [projects, setProjects] = useState<Project[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [status, setStatus] = useState<LoadStatus | 'done'>('loading');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const data = await getProjects();
-                setProjects(data);
-            } catch (e) {
-                console.error("Failed to load projects", e);
-            } finally {
-                setLoading(false);
-            }
+        let active = true;
+        let offline = false;
+        setStatus('loading');
+        loadWithStatus(getProjects, (s) => {
+            if (s === 'offline') offline = true;
+            if (active) setStatus(s);
+        }).then((data) => {
+            if (!active || offline) return;
+            setProjects(data ?? []);
+            setStatus('done');
+        });
+        return () => {
+            active = false;
         };
-        fetchData();
-    }, []);
+    }, [attempt]);
 
-    if (loading) {
+    if (status === 'loading') {
+        return <div className="h-64" />;
+    }
+
+    if (status === 'waking' || status === 'offline') {
+        return <ArchiveStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />;
+    }
+
+    if (projects.length === 0) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="font-terminal text-xl md:text-2xl animate-pulse text-[#ffb000]">
-                    {'>'} DOWNLOADING_DATABANKS...
+                <div className="font-terminal text-xl md:text-2xl text-[#ffb000]">
+                    NO_RECORDS_FOUND.
                 </div>
             </div>
         );
@@ -57,12 +71,18 @@ const Projects: React.FC = () => {
                         ))}
                     </div>
 
-                    <a
-                        href={project.link || '#'}
-                        className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal text-base md:text-lg"
-                    >
-                        {'>'} ACCESS_SOURCE
-                    </a>
+                    {project.link ? (
+                        <a
+                            href={project.link}
+                            className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal text-base md:text-lg"
+                        >
+                            {'>'} ACCESS_SOURCE
+                        </a>
+                    ) : (
+                        <span className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 opacity-40 font-terminal text-base md:text-lg">
+                            {'>'} ACCESS_SOURCE
+                        </span>
+                    )}
                 </div>
             ))}
         </div>

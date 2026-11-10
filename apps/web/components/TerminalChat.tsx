@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MAX_USER_CHARS } from '@portfolio/shared/limits';
 import { ChatError, streamChat } from '../services/chat';
-import { wakeApi } from '../services/content';
 import { ChatMessage } from '../types';
 
 const TerminalChat: React.FC = () => {
@@ -14,7 +13,6 @@ const TerminalChat: React.FC = () => {
     },
   ]);
   const [isLoading, setIsLoading] = useState(false);
-  const [booting, setBooting] = useState(true);
   const abortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -27,7 +25,6 @@ const TerminalChat: React.FC = () => {
   }, [messages]);
 
   useEffect(() => {
-    wakeApi().finally(() => setBooting(false));
     return () => abortRef.current?.abort();
   }, []);
 
@@ -88,7 +85,7 @@ const TerminalChat: React.FC = () => {
     <div className="flex flex-col h-full max-w-4xl mx-auto border-2 border-[#ffb000] bg-black/80 backdrop-blur-sm shadow-[0_0_20px_rgba(255,176,0,0.3)] min-h-[300px]">
       {/* Header */}
       <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-terminal text-lg md:text-xl shrink-0">
-        <span className="truncate mr-2">{'>'} {booting ? 'BOOTING SYSTEM_99...' : 'UPLINK_ESTABLISHED'}</span>
+        <span className="truncate mr-2">{'>'} UPLINK_ESTABLISHED</span>
         <span className="animate-pulse whitespace-nowrap">● REC</span>
       </div>
 

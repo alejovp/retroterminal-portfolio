@@ -1,30 +1,44 @@
 import React, { useEffect, useState } from 'react';
-import { getAboutData } from '../services/cms';
+import { getAbout } from '../services/content';
+import { loadWithStatus, LoadStatus } from '../services/load-state';
 import { AboutData } from '../types';
+import ArchiveStatus from './ArchiveStatus';
 
 const About: React.FC = () => {
     const [data, setData] = useState<AboutData | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [status, setStatus] = useState<LoadStatus | 'done'>('loading');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const result = await getAboutData();
-                setData(result);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchData();
-    }, []);
+        let active = true;
+        let offline = false;
+        setStatus('loading');
+        loadWithStatus(getAbout, (s) => {
+            if (s === 'offline') offline = true;
+            if (active) setStatus(s);
+        }).then((result) => {
+            if (!active || offline) return;
+            setData(result ?? null);
+            setStatus('done');
+        });
+        return () => {
+            active = false;
+        };
+    }, [attempt]);
 
-    if (loading || !data) {
+    if (status === 'loading') {
+        return <div className="h-64" />;
+    }
+
+    if (status === 'waking' || status === 'offline') {
+        return <ArchiveStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />;
+    }
+
+    if (!data) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="font-terminal text-xl md:text-2xl animate-pulse text-[#ffb000]">
-                    {'>'} DECRYPTING_BIO_FILE...
+                <div className="font-terminal text-xl md:text-2xl text-[#ffb000]">
+                    NO_RECORDS_FOUND.
                 </div>
             </div>
         );
