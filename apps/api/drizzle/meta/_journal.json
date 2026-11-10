@@ -15,6 +15,13 @@
       "when": 1794308407611,
       "tag": "0001_youthful_mesmero",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794319354338,
+      "tag": "0002_lying_warhawk",
+      "breakpoints": true
     }
   ]
 }

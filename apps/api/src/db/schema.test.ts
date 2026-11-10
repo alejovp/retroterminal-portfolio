@@ -25,7 +25,7 @@ describe('schema', () => {
 
   test('session ids are unique', async () => {
     const db = await createTestDb()
-    const values = { idHash: 'abc', expiresAt: new Date(Date.now() + 1000) }
+    const values = { idHash: 'abc', credentialFp: 'fp', expiresAt: new Date(Date.now() + 1000) }
     await db.insert(sessions).values(values)
     await expect(Promise.resolve(db.insert(sessions).values(values))).rejects.toThrow()
   })

@@ -33,6 +33,7 @@ export const about = pgTable(
 
 export const sessions = pgTable('sessions', {
   idHash: text('id_hash').primaryKey(),
+  credentialFp: text('credential_fp').notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })

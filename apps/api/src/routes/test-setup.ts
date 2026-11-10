@@ -1,5 +1,5 @@
 import { createApp, type LogEntry } from '../app';
-import { createSessionStore } from '../auth/sessions';
+import { createSessionStore, credentialFingerprint } from '../auth/sessions';
 import { createRateLimiter } from '../chat/rate-limit';
 import type { ChatProvider } from '../chat/provider';
 import { createContentRepository } from '../content/repository';
@@ -31,10 +31,13 @@ export async function setupApp(
   const logs: LogEntry[] = [];
   const now = opts.now ?? Date.now;
   const content = createContentRepository(db);
-  const sessions = createSessionStore(db, { now });
   const siteOrigin = opts.siteOrigin ?? 'http://localhost:3000';
   const hash =
     opts.adminPasswordHash === null ? undefined : (opts.adminPasswordHash ?? PASSWORD_HASH);
+  const sessions = createSessionStore(db, {
+    now,
+    credentialFingerprint: hash ? credentialFingerprint(hash) : undefined,
+  });
   const app = createApp({
     provider,
     knowledge: 'k',

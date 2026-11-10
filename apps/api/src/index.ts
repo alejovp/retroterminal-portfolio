@@ -6,7 +6,7 @@ import { createServerOptions } from './server-options';
 import { AUTH_RATE_WINDOWS } from './routes/admin';
 import { connectDb } from './db/client';
 import { createContentRepository } from './content/repository';
-import { createSessionStore } from './auth/sessions';
+import { createSessionStore, credentialFingerprint } from './auth/sessions';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 try {
@@ -36,7 +36,11 @@ const app = createApp({
   allowedOrigins: env.allowedOrigins,
   limiter: createRateLimiter(),
   content: createContentRepository(db),
-  sessions: createSessionStore(db),
+  sessions: createSessionStore(db, {
+    credentialFingerprint: env.adminPasswordHash
+      ? credentialFingerprint(env.adminPasswordHash)
+      : undefined,
+  }),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
   ...(env.adminPasswordHash ? { adminPasswordHash: env.adminPasswordHash } : {}),
   siteOrigin: env.siteOrigin,

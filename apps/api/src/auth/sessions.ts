@@ -14,20 +14,30 @@ export function hashToken(token: string): string {
   return new Bun.CryptoHasher('sha256').update(token).digest('hex');
 }
 
+export function credentialFingerprint(passwordHash: string): string {
+  return new Bun.CryptoHasher('sha256').update(passwordHash).digest('hex');
+}
+
 function generateToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Buffer.from(bytes).toString('base64url');
 }
 
-export function createSessionStore(db: Db, opts: { now?: () => number } = {}): SessionStore {
+export function createSessionStore(
+  db: Db,
+  opts: { now?: () => number; credentialFingerprint: string | undefined },
+): SessionStore {
   const now = opts.now ?? Date.now;
+  const fingerprint = opts.credentialFingerprint;
 
   return {
     async create() {
+      if (!fingerprint) throw new Error('No admin credential configured');
       const token = generateToken();
       const current = now();
       await db.insert(sessions).values({
         idHash: hashToken(token),
+        credentialFp: fingerprint,
         expiresAt: new Date(current + SESSION_TTL_MS),
         createdAt: new Date(current),
       });
@@ -37,7 +47,7 @@ export function createSessionStore(db: Db, opts: { now?: () => number } = {}): S
       const idHash = hashToken(token);
       const [row] = await db.select().from(sessions).where(eq(sessions.idHash, idHash));
       if (!row) return false;
-      if (row.expiresAt.getTime() < now()) {
+      if (!fingerprint || row.credentialFp !== fingerprint || row.expiresAt.getTime() < now()) {
         await db.delete(sessions).where(eq(sessions.idHash, idHash));
         return false;
       }

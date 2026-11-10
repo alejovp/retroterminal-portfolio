@@ -10,7 +10,7 @@ async function contentDeps() {
   const db = await createTestDb();
   return {
     content: createContentRepository(db),
-    sessions: createSessionStore(db),
+    sessions: createSessionStore(db, { credentialFingerprint: 'fp' }),
     authLimiter: createRateLimiter(),
     siteOrigin: 'https://site.dev',
   };
