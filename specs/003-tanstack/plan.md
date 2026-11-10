@@ -18,7 +18,7 @@
 - Plugin options: `target: 'react'`, `routesDirectory: './routes'`, `generatedRouteTree: './routeTree.gen.ts'`, `autoCodeSplitting: true`; plugin listed before the React plugin.
 - Query defaults: `staleTime` 5 minutes, `refetchOnWindowFocus: false`, retry at most 2 times only for `ApiError('UPSTREAM_ERROR')`, exponential delay from 1 s capped at 10 s; per-request timeout 90 000 ms.
 - Archive copy unchanged: `> WAKING UP ARCHIVE SERVICE...` (pending ≥ 800 ms), `ERR: ARCHIVE_OFFLINE.` + `RETRY`, `NO_RECORDS_FOUND.`.
-- Query keys exactly `['projects']`, `['about']`, `['admin', 'session']`.
+- Query keys exactly `['projects']`, `['about']`, `['admin', 'session']`, defined once in `queryKeys` (`services/queries.ts`) and never written inline elsewhere; Query's `Register.defaultError` is `ApiError`.
 - Chat messages are never written to `localStorage`, `sessionStorage` or anywhere but memory.
 - No code comments. English everywhere. Feature branch `feat/tanstack` from `docs/spec-003-tanstack`. Navigation labels and all Tailwind classes unchanged unless a step says otherwise.
 
@@ -82,7 +82,9 @@
 - Produces:
   - `shouldRetry(failureCount: number, error: unknown): boolean`; `retryDelay(attempt: number): number`; `createQueryClient(): QueryClient` with the Global Constraints defaults.
   - `withTimeout(signal: AbortSignal, ms?: number): AbortSignal` (default 90 000).
-  - `projectsQuery`, `aboutQuery`, `sessionQuery`: `queryOptions(...)` objects with keys `['projects']`, `['about']`, `['admin', 'session']`; `aboutQuery`'s function returns `AboutData | null`.
+  - `queryKeys = { projects: ['projects'], about: ['about'], session: ['admin', 'session'] } as const` — the only place keys are written; every query option, invalidation and `setQueryData` uses it.
+  - `projectsQuery`, `aboutQuery`, `sessionQuery`: `queryOptions(...)` objects built from `queryKeys`; `aboutQuery`'s function returns `AboutData | null`.
+  - In `query-client.ts`: `declare module '@tanstack/react-query' { interface Register { defaultError: ApiError } }`.
   - `getProjects(signal?)`, `getAbout(signal?)`, `getSession(signal?)` accept an optional `AbortSignal` (passed via `hc`'s per-request `init`).
 
 - [ ] **Step 1: Write the failing tests:**
@@ -90,7 +92,9 @@
   - `retryDelay(0) === 1000`, `retryDelay(1) === 2000`, `retryDelay(10) === 10000`;
   - `createQueryClient().getDefaultOptions().queries` has `staleTime: 300000` and `refetchOnWindowFocus: false`;
   - `withTimeout(new AbortController().signal, 20)` is aborted after 30 ms; aborting the parent aborts the result;
-  - `aboutQuery.queryFn` with a fake `getAbout` rejecting `ApiError('NOT_FOUND')` resolves `null`; with any other error rejects with it; keys equal the spec's.
+  - `aboutQuery.queryFn` with a fake `getAbout` rejecting `ApiError('NOT_FOUND')` resolves `null`; with any other error rejects with it; keys equal the spec's;
+  - `queryKeys` equals `{ projects: ['projects'], about: ['about'], session: ['admin', 'session'] }` and `projectsQuery.queryKey`/`aboutQuery.queryKey`/`sessionQuery.queryKey` are those exact arrays;
+  - a type-level check that the registered error type is `ApiError`: a test file line such as `const code: ApiError['code'] = ({} as DefaultError).code;` (importing `DefaultError` from `@tanstack/react-query`), which only typechecks when `Register.defaultError` is `ApiError`.
 
 - [ ] **Step 2: Run** `bun test apps/web/services/query-client.test.ts apps/web/services/queries.test.ts` — expect FAIL.
 
@@ -135,7 +139,7 @@
 
 **Interfaces:**
 - Consumes: `sessionQuery`, `projectsQuery`, `aboutQuery` (Task 2); admin client functions.
-- Produces (all take `queryClient: QueryClient` first):
+- Produces (all take `queryClient: QueryClient` first; all keys come from `queryKeys`, never inline arrays):
   - `markLoggedIn(qc)`, `markLoggedOut(qc)` → set `['admin', 'session']`;
   - `afterProjectWrite(qc)` → `invalidateQueries({ queryKey: ['projects'] })`;
   - `afterAboutSave(qc, data: AboutData)` → `setQueryData(['about'], data)`;
