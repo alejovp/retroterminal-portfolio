@@ -76,7 +76,7 @@ const AdminGate: React.FC = () => {
         <div className="relative">
             <div className="absolute top-0 right-0 -mt-2 flex items-center gap-4">
                 <button onClick={handleLogout} className="text-xs text-red-500 hover:text-red-400 border border-red-500 px-2 py-1 bg-red-900/10">
-                    [TERMINATE_SESSION]
+                    LOGOUT
                 </button>
             </div>
             {logoutError && (

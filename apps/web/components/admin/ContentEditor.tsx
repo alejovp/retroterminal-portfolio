@@ -5,6 +5,7 @@ import { getProjects, getAbout } from '../../services/content';
 import { createProject, updateProject, deleteProject, saveAbout } from '../../services/admin';
 import { errorLine, isUnauthorized } from './error-line';
 import ErrorBox from './ErrorBox';
+import { ApiError } from '../../services/api-error';
 
 interface ContentEditorProps {
     onUnauthorized: () => void;
@@ -118,7 +119,10 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     };
 
     const handleSave = async () => {
-        if (!editForm.title || !editForm.description) return;
+        if (!editForm.title || !editForm.description) {
+            await guard(() => Promise.reject(new ApiError('INVALID_INPUT')));
+            return;
+        }
 
         const input: ProjectInput = {
             title: editForm.title,
@@ -172,7 +176,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                         />
                     </div>
                     <div>
-                        <label className="block text-xs mb-1 opacity-70">ORDER</label>
+                        <label className="block text-xs mb-1 opacity-70">ORDER <span className="opacity-60">(-1000…1000)</span></label>
                         <input
                             type="number"
                             className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
@@ -198,7 +202,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                         />
                     </div>
                     <div>
-                        <label className="block text-xs mb-1 opacity-70">LINK URL</label>
+                        <label className="block text-xs mb-1 opacity-70">LINK URL <span className="opacity-60">(https://…, optional)</span></label>
                         <input
                             className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
                             value={editForm.link || ''}
@@ -243,7 +247,14 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
 
     useEffect(() => {
         const load = async () => {
-            const d = await guard(getAbout);
+            const d = await guard(async () => {
+                try {
+                    return await getAbout();
+                } catch (err) {
+                    if (err instanceof ApiError && err.code === 'NOT_FOUND') return null;
+                    throw err;
+                }
+            });
             if (!d) return;
             setRawBio(d.bio.join('\n\n'));
             setRawSkills(d.skills.join('\n'));
