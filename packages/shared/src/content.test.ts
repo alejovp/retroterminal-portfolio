@@ -22,6 +22,11 @@ describe('projectInputSchema', () => {
     expect(projectInputSchema.safeParse({ ...base, link: 'notaurl' }).success).toBe(false);
     expect(projectInputSchema.safeParse({ ...base, link: 'https://a.dev/x' }).success).toBe(true);
   });
+  test('trims link and rejects blank title', () => {
+    expect(projectInputSchema.parse({ ...base, link: '   ' }).link).toBeNull();
+    expect(projectInputSchema.parse({ ...base, link: ' https://a.dev/x ' }).link).toBe('https://a.dev/x');
+    expect(projectInputSchema.safeParse({ ...base, title: '   ' }).success).toBe(false);
+  });
   test('limits', () => {
     const ok = (o: object) => projectInputSchema.safeParse({ ...base, ...o }).success;
     expect(ok({ title: 'a'.repeat(120) })).toBe(true);
@@ -44,5 +49,13 @@ describe('aboutSchema', () => {
     expect(ok({ bio: [], skills: Array(51).fill('a') })).toBe(false);
     expect(ok({ bio: [], skills: ['a'.repeat(81)] })).toBe(false);
     expect(ok({ bio: [], skills: [] })).toBe(true);
+  });
+  test('minimum lengths', () => {
+    expect(ok({ bio: [''], skills: [] })).toBe(false);
+    expect(ok({ bio: ['  '], skills: [] })).toBe(false);
+    expect(ok({ bio: [], skills: [''] })).toBe(false);
+    expect(ok({ bio: [], skills: ['  '] })).toBe(false);
+    expect(ok({ bio: [], skills: ['a'] })).toBe(true);
+    expect(ok({ bio: [], skills: ['a'.repeat(80)] })).toBe(true);
   });
 });
