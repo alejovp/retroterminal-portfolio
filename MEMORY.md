@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-09_
+_Last updated: 2026-11-10_
 
 ## Status
 
@@ -14,11 +14,15 @@ _Last updated: 2026-11-09_
 - Knowledge: gitignored `apps/api/knowledge/portfolio.md` (template `portfolio.example.md`); Render Secret File in production
 - Tests: `bun test` (all workspaces; filter e.g. `bun test apps/api`), `bun run typecheck`, `bun run build`
 - Env: `apps/api/.env.local` and `apps/web/.env.local`; Vite no longer reads a root `.env.local`
+- Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/content`, `src/auth`, `src/routes`, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`; Firebase removed
+- Admin: passkey (WebAuthn) login, session cookie; registration opens only while `ADMIN_SETUP_TOKEN` is set
+- Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `WEBAUTHN_RP_ID=localhost`, `WEBAUTHN_ORIGIN=http://localhost:3000`; `bun run db:seed` loads sample content once
 - Hosting plan: Cloudflare Pages (web), Render free container (api), owner's own domain
 
 ## Branches
 
 - `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
+- `feat/content-api`: spec 002 implementation
 - `feat/monorepo-chatbot`: spec 001 implementation (from `feat/portfolio-chatbot`)
 - `docs/spec-001-monorepo`: spec and plan for 001 (also from `feat/portfolio-chatbot`)
 
@@ -27,11 +31,11 @@ _Last updated: 2026-11-09_
 - Spec 001 is implemented; pending deploy and a manual chat check with a real key
 - Docker image not yet built for real (Docker was unavailable): run `docker build -f apps/api/Dockerfile -t portfolio-api .` once before the first Render deploy
 - Owner checklist (OpenRouter key, revoke old Gemini key, domain, Render, Cloudflare Pages, DNS) is in `README.md`
-- Roadmap: 002 content and auth to Neon Postgres + Drizzle (drop Firebase); 003 TanStack
+- Spec 002 is implemented; pending the owner's Neon setup, seed, passkey registration and the manual end-to-end check (README checklist), then deleting the Firebase project
+- Roadmap: 003 TanStack
 - Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma
 
 ## Known issues and follow-ups
 
-- Firestore security rules are not in the repo; `Admin.tsx` treats any signed-in user as admin, so rules must restrict writes to the owner's UID
 - The JS bundle is a single ~2 MB chunk; consider code-splitting the Three.js scene
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
