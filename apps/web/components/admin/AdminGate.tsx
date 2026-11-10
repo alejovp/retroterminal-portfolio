@@ -3,6 +3,8 @@ import type { SessionState } from '@portfolio/shared/content-types';
 import { getSession, logout } from '../../services/admin';
 import { loadWithStatus, LoadStatus } from '../../services/load-state';
 import ArchiveStatus from '../ArchiveStatus';
+import { errorLine, isUnauthorized } from './error-line';
+import ErrorBox from './ErrorBox';
 import PasskeyLogin from './PasskeyLogin';
 import PasskeyRegister from './PasskeyRegister';
 import ContentEditor from './ContentEditor';
@@ -14,6 +16,7 @@ const AdminGate: React.FC = () => {
     const [attempt, setAttempt] = useState(0);
     const [canRegister, setCanRegister] = useState(false);
     const [view, setView] = useState<View>('login');
+    const [logoutError, setLogoutError] = useState('');
 
     useEffect(() => {
         let active = true;
@@ -34,10 +37,16 @@ const AdminGate: React.FC = () => {
     }, [attempt]);
 
     const handleLogout = async () => {
+        setLogoutError('');
         try {
             await logout();
-        } finally {
             setView('login');
+        } catch (err) {
+            if (isUnauthorized(err)) {
+                setView('login');
+            } else {
+                setLogoutError(errorLine(err));
+            }
         }
     };
 
@@ -70,6 +79,11 @@ const AdminGate: React.FC = () => {
                     [TERMINATE_SESSION]
                 </button>
             </div>
+            {logoutError && (
+                <div className="pt-8">
+                    <ErrorBox message={logoutError} />
+                </div>
+            )}
             <ContentEditor onUnauthorized={() => setView('login')} />
         </div>
     );

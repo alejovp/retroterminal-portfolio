@@ -87,6 +87,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     const [projects, setProjects] = useState<Project[]>([]);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editForm, setEditForm] = useState<Partial<Project>>({});
+    const [orderText, setOrderText] = useState('0');
 
     useEffect(() => {
         load();
@@ -100,10 +101,12 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     const handleEdit = (project: Project) => {
         setEditingId(project.id);
         setEditForm(project);
+        setOrderText(String(project.sortOrder));
     };
 
     const handleNew = () => {
         setEditingId('NEW');
+        setOrderText('0');
         setEditForm({
             title: '',
             description: '',
@@ -123,7 +126,7 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
             year: editForm.year ?? '',
             tags: (editForm.tags ?? []).filter(t => t.trim()),
             link: editForm.link?.trim() ? editForm.link.trim() : null,
-            sortOrder: editForm.sortOrder ?? 0
+            sortOrder: Math.trunc(Number(orderText)) || 0
         };
 
         const saved = await guard(() =>
@@ -173,8 +176,9 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
                         <input
                             type="number"
                             className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-                            value={editForm.sortOrder ?? 0}
-                            onChange={e => setEditForm({ ...editForm, sortOrder: e.target.value === '' ? 0 : Number(e.target.value) })}
+                            step={1}
+                            value={orderText}
+                            onChange={e => setOrderText(e.target.value)}
                         />
                     </div>
                     <div>
