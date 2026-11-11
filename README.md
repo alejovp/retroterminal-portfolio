@@ -21,6 +21,13 @@ Bun workspaces monorepo:
 
 The API reads `apps/api/.env.local` only at startup: restart `bun run dev` after changing it. If a request fails with a 500, its log line carries `"error":"db"` when the database rejected or dropped the connection (check `DATABASE_URL`, e.g. after resetting the Neon password) or `"error":"internal"` for anything else.
 
+### Production env files (optional, local only)
+
+Two gitignored files let you run commands with production values from your machine. Render and Cloudflare Pages never read them; set production values in their dashboards.
+
+- `apps/api/.env.production.local`: every key from `apps/api/.env.example` with production values (Neon `main` connection string, `SITE_ORIGIN=https://<domain>`, `ALLOWED_ORIGINS=https://<domain>`, the escaped `ADMIN_PASSWORD_HASH` line). Bun loads it only when `NODE_ENV=production` and it overrides `.env.local`, so define every key to keep dev values out. Example: `NODE_ENV=production bun run db:seed`. Use it for one-off scripts only, never with `bun run dev`.
+- `apps/web/.env.production.local`: `VITE_API_URL=https://api.<domain>`. Vite loads it on `vite build` only, so a local `bun run build` targets the production API; `bun run dev` is unaffected.
+
 ## Commands
 
 | Task | Command |
@@ -65,7 +72,7 @@ Reasoning models spend part of the output budget thinking before they answer. `L
 ### Owner checklist: content API and password admin
 
 1. Create a Neon project (free plan) and a `dev` branch; put the `dev` connection string in `apps/api/.env.local` and the main branch's in Render's `DATABASE_URL`.
-2. Run `bun run db:seed` once against each database.
+2. Run the seed once against each empty database: `bun run db:seed` for `dev`, `NODE_ENV=production bun run db:seed` for `main` (reads `apps/api/.env.production.local`). Skip it for a database that already has content.
 3. Set `SITE_ORIGIN` on Render to the site's origin (it must also be in `ALLOWED_ORIGINS`).
 4. Choose an admin password of at least 12 characters, run `bun run admin:hash`, and set the raw `$argon2id$...` value from stdout as `ADMIN_PASSWORD_HASH` on Render (secret; the dashboard does not expand `$`). Locally use the escaped line from stderr instead. Never store the plain password anywhere.
 5. Recovery or rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` and redeploy; all existing sessions end. Unsetting it disables admin login.
