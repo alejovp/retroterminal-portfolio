@@ -55,8 +55,8 @@ Reasoning models spend part of the output budget thinking before they answer. `L
 1. Create an OpenRouter API key with a monthly spending limit.
 2. Revoke the old Gemini key in Google AI Studio and delete the old value from the root `.env.local`.
 3. Buy the domain.
-4. Build the image once to check it: `docker build -f apps/api/Dockerfile -t portfolio-api .` (it has not been built yet).
-5. Create the Render service from `render.yaml`, set the env values and add `portfolio.md` as a Secret File.
+4. Build the image to check it before deploying: `docker build -f apps/api/Dockerfile -t portfolio-api .`.
+5. Create the Render service from `render.yaml` (region `frankfurt`, which Render can't change after creation), set the env values and add `portfolio.md` as a Secret File.
 6. Create the Cloudflare Pages project and set `VITE_API_URL`.
 7. Point DNS for the domain and the `api.` subdomain.
 8. Check the chat manually with the real key.
