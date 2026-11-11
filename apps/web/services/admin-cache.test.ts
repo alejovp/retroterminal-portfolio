@@ -91,13 +91,14 @@ describe('admin cache helpers', () => {
   });
 
   test('a failed editor load shows its error line', () => {
-    const qc = new QueryClient();
-    markLoggedIn(qc);
-    expect(adminLoadErrorLine(qc, { isError: false, error: null })).toBe('');
-    expect(adminLoadErrorLine(qc, { isError: true, error: new ApiError('UPSTREAM_ERROR') })).toBe(
+    expect(adminLoadErrorLine({ isError: false, error: null })).toBe('');
+    expect(adminLoadErrorLine({ isError: true, error: new ApiError('UPSTREAM_ERROR') })).toBe(
       'ERR: UPSTREAM_ERROR',
     );
-    expect(qc.getQueryData(queryKeys.session)).toEqual({ authenticated: true });
+  });
+
+  test('an unauthorized editor load shows no error line', () => {
+    expect(adminLoadErrorLine({ isError: true, error: new ApiError('UNAUTHORIZED') })).toBe('');
   });
 
   test('About can only be saved once its current content has loaded', () => {

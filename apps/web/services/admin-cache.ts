@@ -20,11 +20,8 @@ export async function afterAboutSave(qc: QueryClient, data: AboutData): Promise<
   qc.setQueryData<AboutData | null>(queryKeys.about, data);
 }
 
-export function adminLoadErrorLine(
-  qc: QueryClient,
-  query: { isError: boolean; error: unknown },
-): string {
-  return query.isError ? handleAdminError(qc, query.error) : '';
+export function adminLoadErrorLine(query: { isError: boolean; error: unknown }): string {
+  return query.isError && !isUnauthorized(query.error) ? errorLine(query.error) : '';
 }
 
 export function canSaveAbout(query: { data: AboutData | null | undefined }): boolean {

@@ -90,14 +90,16 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const projectsResult = useQuery(projectsQuery);
   const projects = projectsResult.data ?? [];
   const { isError, error } = projectsResult;
-  const [loadError, setLoadError] = useState('');
+  const loadError = adminLoadErrorLine({ isError, error });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Project>>({});
   const [orderText, setOrderText] = useState('0');
   const [tagsText, setTagsText] = useState('');
 
   useEffect(() => {
-    setLoadError(adminLoadErrorLine(queryClient, { isError, error }));
+    if (isError) {
+      handleAdminError(queryClient, error);
+    }
   }, [queryClient, isError, error]);
 
   const handleEdit = (project: Project) => {
@@ -283,26 +285,24 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const queryClient = useQueryClient();
   const aboutResult = useQuery(aboutQuery);
   const { isError, error } = aboutResult;
-  const [loadError, setLoadError] = useState('');
+  const loadError = adminLoadErrorLine({ isError, error });
   const [rawBio, setRawBio] = useState('');
   const [rawSkills, setRawSkills] = useState('');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setLoadError(adminLoadErrorLine(queryClient, { isError, error }));
+    if (isError) {
+      handleAdminError(queryClient, error);
+    }
   }, [queryClient, isError, error]);
 
-  useEffect(() => {
-    if (loaded || aboutResult.data === undefined) {
-      return;
-    }
+  if (!loaded && aboutResult.data !== undefined) {
     setLoaded(true);
-    if (!aboutResult.data) {
-      return;
+    if (aboutResult.data) {
+      setRawBio(aboutResult.data.bio.join('\n\n'));
+      setRawSkills(aboutResult.data.skills.join('\n'));
     }
-    setRawBio(aboutResult.data.bio.join('\n\n'));
-    setRawSkills(aboutResult.data.skills.join('\n'));
-  }, [aboutResult.data, loaded]);
+  }
 
   const handleSave = async () => {
     const newData: AboutData = {
