@@ -72,9 +72,15 @@ const ContentEditor: React.FC = () => {
       )}
 
       {activeTab === 'PROJECTS' ? (
-        <ProjectsManager onStatus={showStatus} guard={guard} />
+        <ProjectsManager
+          onStatus={showStatus}
+          guard={guard}
+        />
       ) : (
-        <AboutManager onStatus={showStatus} guard={guard} />
+        <AboutManager
+          onStatus={showStatus}
+          guard={guard}
+        />
       )}
     </div>
   );
@@ -267,10 +273,16 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
               <span className="text-xs opacity-50 ml-2">[{p.year}]</span>
             </div>
             <div className="flex gap-2 text-xs">
-              <button onClick={() => handleEdit(p)} className="text-cyan-400 hover:underline">
+              <button
+                onClick={() => handleEdit(p)}
+                className="text-cyan-400 hover:underline"
+              >
                 [EDIT]
               </button>
-              <button onClick={() => handleDelete(p.id)} className="text-red-400 hover:underline">
+              <button
+                onClick={() => handleDelete(p.id)}
+                className="text-red-400 hover:underline"
+              >
                 [DELETE]
               </button>
             </div>
