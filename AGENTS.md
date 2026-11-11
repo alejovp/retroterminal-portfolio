@@ -64,6 +64,7 @@ No `src/` folder in the web app. In `apps/web`, the `@/` alias points at `apps/w
 ## Configuration
 
 - `apps/api/.env.local` and `apps/web/.env.local` (both gitignored) hold local environment values (the API needs `DATABASE_URL`, `SITE_ORIGIN=http://localhost:3000` and, for admin login, `ADMIN_PASSWORD_HASH` locally); never commit them or print their contents. Vite no longer reads a root `.env.local`. Names are listed in each app's `.env.example`
+- `apps/api/.env.production.local` and `apps/web/.env.production.local` (gitignored, optional) hold production values for local use: Bun loads the API one only with `NODE_ENV=production` (e.g. `NODE_ENV=production bun run db:seed`), overriding `.env.local`, so it must define every key; Vite loads the web one on `vite build`. Never run `bun run dev` with `NODE_ENV=production`, never commit or print them, and never write the real domain into tracked files (use `<domain>`)
 - The chatbot knowledge file `apps/api/knowledge/portfolio.md` is gitignored and never served; on Render it is a Secret File
 - `VITE_*` variables are public; secrets live only in the API's env
 - `DATABASE_URL` and `ADMIN_PASSWORD_HASH` are secrets and live only in the API's env
