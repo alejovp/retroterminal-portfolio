@@ -29,8 +29,9 @@ _Last updated: 2026-11-11_
 ## In progress / next
 
 - Specs 001, 002 and 003 verified locally by the owner (chat via OpenRouter, Neon `dev` branch, password login, editing, URLs, Back/Forward, chat across pages, offline and RETRY); not deployed yet
-- Copy: the chat greeting is real; the owner writes the Home text in `Home.tsx` and the About bio, skills and projects through Admin. `apps/api/src/content/sample-data.ts` stays placeholder seed data on purpose (owner's choice)
-- Before the first deploy: real `docker build -f apps/api/Dockerfile -t portfolio-api .` (never run), then the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
+- Copy: done by the owner on 2026-11-11 (chat greeting, Home text in `Home.tsx`, About bio, skills and projects through Admin). `apps/api/src/content/sample-data.ts` stays placeholder seed data on purpose (owner's choice)
+- Docker: `docker build -f apps/api/Dockerfile -t portfolio-api .` succeeded on 2026-11-11 (~500 MB); no `.env*` or private `portfolio.md` in the image; with no env it exits listing the missing variables. Not yet run with real env (health check against Neon)
+- Before the first deploy: the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
 - Without a domain the live admin login can't work (pages.dev and onrender.com are different sites); edit content locally against the Neon `main` branch until then, or add a Pages Function proxy for `/api`
 - After deploy: delete the Firebase project; revoke the old Gemini key if not done
 - Roadmap: no further specs planned
