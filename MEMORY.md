@@ -12,23 +12,24 @@ _Last updated: 2026-11-11_
 - Package manager: Bun (`bun.lock`); versions pinned (`.nvmrc`, exact deps, `bunfig.toml`)
 - Chat: web streams from `POST /api/chat` via `services/chat.ts`; API uses the `openai` SDK with configurable `baseURL` (OpenRouter default), per-IP rate limit, stateless; Gemini and `@google/genai` removed
 - Knowledge: gitignored `apps/api/knowledge/portfolio.md` (template `portfolio.example.md`); Render Secret File in production
-- Tests: `bun test` (all workspaces; filter e.g. `bun test apps/api`), `bun run typecheck`, `bun run build`
+- Tests: `bun test` (all workspaces; filter e.g. `bun test apps/api`), `bun run typecheck`, `bun run build`; `bun run lint` (0 warnings) and `bun run format:check` are clean on `main`
 - Env: `apps/api/.env.local` and `apps/web/.env.local`; Vite no longer reads a root `.env.local`
 - Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/content`, `src/auth`, `src/routes`, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`; Firebase removed
 - Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset; sessions store a fingerprint of the hash, so a new hash ends all sessions. In `.env.local` write every `$` as `\$` (Bun expands `$`; `admin:hash` prints that line on stderr), raw hash on Render. Passkeys were dropped on 2026-11-10 (owner has no suitable device)
 - Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `SITE_ORIGIN=http://localhost:3000`, `ADMIN_PASSWORD_HASH`; `bun run db:seed` loads sample content once
 - Web (spec 003): TanStack Router file-based routes (`/`, `/projects`, `/about`, `/chat`, `/admin`, not-found in the shell) and TanStack Query (registry in `services/queries.ts`, errors typed as `ApiError`, shared cache with admin edits, offline after a 90 s timeout without retries); chat conversation kept across navigation in memory; Admin is its own chunk
+- Home boot lines: `healthQuery` (`services/queries.ts`, `staleTime`/`gcTime` Infinity) is prefetched once in `__root.tsx`; `Home.tsx` shows the loading lines until it answers, then after a 2.5 s timer the completed lines and `STATUS: READY TO WORK`; on later visits they show at once. Kept deliberately simple (owner rejected a separate store and a phase hook)
 - Chat model: free OpenRouter models reason first (`LLM_MAX_TOKENS` default 1500, `LLM_REASONING_EFFORT=low`); the free Nemotron took 3-30 s to first token; a cheap paid model (e.g. `mistralai/mistral-small-24b-instruct-2501`, ~$0.0003/reply) is the faster option if wanted
 - Hosting plan: Cloudflare Pages (web), Render free container (api), owner's own domain
 
 ## Branches
 
-- `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
-- `feat/portfolio-chatbot`: specs 001, 002 and 003 merged (monorepo, chat API, content API, password admin, TanStack Router and Query); to be merged into `main` by the owner
+- `main`: the only branch; has specs 001-003, the real chat greeting, the Home boot lines, the lint fixes and a full Prettier pass (2026-11-11)
 
 ## In progress / next
 
 - Specs 001, 002 and 003 verified locally by the owner (chat via OpenRouter, Neon `dev` branch, password login, editing, URLs, Back/Forward, chat across pages, offline and RETRY); not deployed yet
+- Copy: the chat greeting is real; the owner writes the Home text in `Home.tsx` and the About bio, skills and projects through Admin. `apps/api/src/content/sample-data.ts` stays placeholder seed data on purpose (owner's choice)
 - Before the first deploy: real `docker build -f apps/api/Dockerfile -t portfolio-api .` (never run), then the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
 - Without a domain the live admin login can't work (pages.dev and onrender.com are different sites); edit content locally against the Neon `main` branch until then, or add a Pages Function proxy for `/api`
 - After deploy: delete the Firebase project; revoke the old Gemini key if not done
@@ -40,3 +41,4 @@ _Last updated: 2026-11-11_
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The JS entry chunk is still large (~1.2 MB, 346 kB gzip, mostly Three.js in the shell); routes are split, but the 3D scene is not
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
+- `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up
