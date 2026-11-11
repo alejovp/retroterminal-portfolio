@@ -1,7 +1,26 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { healthQuery } from '../services/queries';
+
+const READY_AFTER_MS = 2500;
 
 const Home: React.FC = () => {
+  const health = useQuery(healthQuery);
+  const [ready, setReady] = useState(
+    () => health.isSuccess && Date.now() - health.dataUpdatedAt >= READY_AFTER_MS,
+  );
+
+  useEffect(() => {
+    if (!health.isSuccess || ready) {
+      return;
+    }
+
+    const timer = setTimeout(() => setReady(true), READY_AFTER_MS);
+
+    return () => clearTimeout(timer);
+  }, [health.isSuccess, ready]);
+
   return (
     <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-8 min-h-[60vh]">
       <div className="relative p-4 md:p-8 border-2 md:border-4 border-[#ffb000] border-double bg-[#1a1815]/80 backdrop-blur-sm max-w-[90%] md:max-w-2xl">
@@ -9,12 +28,14 @@ const Home: React.FC = () => {
           HELLO_WORLD
         </h1>
         <h2 className="text-sm md:text-2xl font-prime border-t border-b border-[#ffb000] py-2 md:py-4 mb-4 md:mb-6">
-          FULL_STACK_DEVELOPER & DIGITAL_ARCHITECT
+          SENIOR_FRONTEND_ENGINEER // BARCELONA
         </h2>
         <p className="text-xs md:text-base font-mono mb-6 md:mb-8 opacity-80 leading-loose text-left md:text-center">
-          {'>'} INITIALIZING PORTFOLIO SEQUENCE... <br />
-          {'>'} LOADING SKILLS: [REACT, THREE.JS, AI]... <br />
-          {'>'} STATUS: READY_TO_WORK
+          {`> ${ready ? 'PORTFOLIO INITIALIZED' : 'INITIALIZING PORTFOLIO SEQUENCE...'}`} <br />
+          {`> ${ready ? 'SKILLS LOADED' : 'LOADING SKILLS...'}`} <br />
+          <span className={ready ? 'text-green-500' : 'invisible'}>
+            {'>'} STATUS: READY TO WORK
+          </span>
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">

@@ -5,19 +5,17 @@ export function useArchiveStatus(
   query: { isPending: boolean; isError: boolean; data: unknown },
   isEmpty: boolean,
 ): ArchiveState {
-  const [pendingSince, setPendingSince] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [overdue, setOverdue] = useState(false);
 
   useEffect(() => {
     if (!query.isPending) {
-      setPendingSince(null);
       return;
     }
-    const started = Date.now();
-    setPendingSince(started);
-    setNow(started);
-    const timer = setTimeout(() => setNow(Date.now()), WAKING_AFTER_MS);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => setOverdue(true), WAKING_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setOverdue(false);
+    };
   }, [query.isPending]);
 
   return archiveStatus({
@@ -25,6 +23,6 @@ export function useArchiveStatus(
     isError: query.isError,
     isEmpty,
     hasData: query.data !== undefined,
-    pendingForMs: pendingSince === null ? 0 : now - pendingSince,
+    pendingForMs: overdue ? WAKING_AFTER_MS : 0,
   });
 }

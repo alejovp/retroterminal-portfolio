@@ -122,6 +122,7 @@ describe('app', () => {
 
   test('provider fails before first chunk', async () => {
     const { post } = await setup(async function* () {
+      yield* [];
       throw new Error('boom');
     });
     const res = await post(valid);
@@ -219,6 +220,7 @@ describe('app', () => {
     expect(typeof limited.logs[10]!.latencyMs).toBe('number');
 
     const failing = await setup(async function* () {
+      yield* [];
       throw new Error('boom');
     });
     await failing.post(valid);

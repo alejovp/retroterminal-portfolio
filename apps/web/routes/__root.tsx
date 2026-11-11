@@ -4,7 +4,8 @@ import ThreeScene from '../components/ThreeScene';
 import Navigation from '../components/Navigation';
 import NotFound from '../components/NotFound';
 import { ChatSessionProvider } from '../components/chat/ChatSessionProvider';
-import { wakeApi } from '../services/content';
+import { useQueryClient } from '@tanstack/react-query';
+import { healthQuery } from '../services/queries';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -12,9 +13,11 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
+  const queryClient = useQueryClient();
+
   useEffect(() => {
-    wakeApi();
-  }, []);
+    queryClient.prefetchQuery(healthQuery);
+  }, [queryClient]);
 
   return (
     <div className="w-full h-screen bg-[#050505] flex items-center justify-center p-2 overflow-hidden">
@@ -48,7 +51,7 @@ function RootLayout() {
             </header>
 
             <main className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin scrollbar-thumb-[#ffb000] scrollbar-track-transparent">
-              <div className="container mx-auto pb-8">
+              <div className="container mx-auto h-full">
                 <ChatSessionProvider>
                   <Outlet />
                 </ChatSessionProvider>

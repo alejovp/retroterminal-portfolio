@@ -1,6 +1,7 @@
 import type { ChatMessage } from '../types';
 
-export const GREETING = 'SYSTEM_99 ONLINE. GREETINGS, USER. HOW MAY I ASSIST YOU TODAY?';
+export const GREETING =
+  'SYSTEM_99 ONLINE. ASK ME ABOUT ALEJANDRO: EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
 
 type Update = (messages: ChatMessage[]) => ChatMessage[];
 
