@@ -98,7 +98,11 @@ describe('timeouts', () => {
       attempts += 1;
       throw new ApiError('UPSTREAM_ERROR');
     };
-    const { projectsQuery } = createQueries({ getProjects: fail, getAbout: fail, getSession: fail });
+    const { projectsQuery } = createQueries({
+      getProjects: fail,
+      getAbout: fail,
+      getSession: fail,
+    });
     const qc = createQueryClient();
     qc.setDefaultOptions({ queries: { ...qc.getDefaultOptions().queries, retryDelay: 1 } });
     await expect(qc.fetchQuery(projectsQuery)).rejects.toBeInstanceOf(ApiError);

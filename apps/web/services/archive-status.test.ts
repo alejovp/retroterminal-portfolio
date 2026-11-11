@@ -14,7 +14,9 @@ describe('archiveStatus', () => {
 
   test('shows offline on error even while pending', () => {
     expect(archiveStatus({ ...base, isError: true })).toBe('offline');
-    expect(archiveStatus({ ...base, isError: true, isPending: true, pendingForMs: 5000 })).toBe('offline');
+    expect(archiveStatus({ ...base, isError: true, isPending: true, pendingForMs: 5000 })).toBe(
+      'offline',
+    );
   });
 
   test('keeps cached content visible when a background refetch fails', () => {

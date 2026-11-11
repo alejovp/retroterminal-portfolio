@@ -16,6 +16,9 @@
     "dev": "bun run --parallel --filter '*' dev",
     "build": "bun --filter @portfolio/web build",
     "typecheck": "bun --filter '*' typecheck",
+    "lint": "oxlint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,html}\"",
     "db:generate": "bun --filter @portfolio/api db:generate",
     "db:seed": "bun --filter @portfolio/api db:seed",
     "admin:hash": "bun run --cwd apps/api admin:hash"
@@ -23,6 +26,8 @@
   "devDependencies": {
     "@types/bun": "1.4.4",
     "@types/node": "24.19.2",
+    "oxlint": "1.93.0",
+    "prettier": "3.9.10",
     "typescript": "5.8.3"
   }
 }

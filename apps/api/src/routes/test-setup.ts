@@ -76,9 +76,6 @@ export async function setupApp(
   return { app, db, content, sessions, logs, request, cookieOf };
 }
 
-export async function sessionCookie(
-  ctx: Awaited<ReturnType<typeof setupApp>>,
-  name = 'session',
-) {
+export async function sessionCookie(ctx: Awaited<ReturnType<typeof setupApp>>, name = 'session') {
   return `${name}=${await ctx.sessions.create()}`;
 }

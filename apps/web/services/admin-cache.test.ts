@@ -38,10 +38,12 @@ describe('admin cache helpers', () => {
     await qc.fetchQuery({ queryKey: queryKeys.projects, queryFn: async () => server });
     expect(qc.getQueryData<Project[]>(queryKeys.projects)).toHaveLength(2);
     server = [project('a')];
-    qc.getQueryCache().find({ queryKey: queryKeys.projects })!.setOptions({
-      queryKey: queryKeys.projects,
-      queryFn: async () => server,
-    });
+    qc.getQueryCache()
+      .find({ queryKey: queryKeys.projects })!
+      .setOptions({
+        queryKey: queryKeys.projects,
+        queryFn: async () => server,
+      });
     await afterProjectWrite(qc);
     await qc.refetchQueries({ queryKey: queryKeys.projects });
     expect(qc.getQueryData<Project[]>(queryKeys.projects)?.map((p) => p.id)).toEqual(['a']);

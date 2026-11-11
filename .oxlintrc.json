@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "oxc", "typescript", "unicorn", "react"],
+  "ignorePatterns": ["apps/api/drizzle/meta/**", "apps/web/routeTree.gen.ts"],
+  "rules": {
+    "eslint/curly": ["error", "all"],
+    "react/exhaustive-deps": "error",
+    "react/rules-of-hooks": "error"
+  }
+}

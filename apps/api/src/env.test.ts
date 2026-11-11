@@ -75,11 +75,17 @@ describe('loadEnv', () => {
 
   test('treats missing or empty ADMIN_PASSWORD_HASH as unset', async () => {
     expect((await loadEnv(valid)).adminPasswordHash).toBeUndefined();
-    expect((await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: '' })).adminPasswordHash).toBeUndefined();
+    expect(
+      (await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: '' })).adminPasswordHash,
+    ).toBeUndefined();
   });
 
   test('rejects a malformed ADMIN_PASSWORD_HASH without printing it', async () => {
-    for (const value of ['plain-password-secret', '$argon2i$v=19$m=4096,t=2,p=1$abc$def', '$2b$10$abcdef']) {
+    for (const value of [
+      'plain-password-secret',
+      '$argon2i$v=19$m=4096,t=2,p=1$abc$def',
+      '$2b$10$abcdef',
+    ]) {
       const error = await loadEnv({ ...valid, ADMIN_PASSWORD_HASH: value }).catch((e: Error) => e);
       expect(error).toBeInstanceOf(Error);
       expect((error as Error).message).toContain('ADMIN_PASSWORD_HASH');

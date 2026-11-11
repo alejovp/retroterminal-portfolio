@@ -18,17 +18,14 @@ function RootLayout() {
 
   return (
     <div className="w-full h-screen bg-[#050505] flex items-center justify-center p-2 overflow-hidden">
-
       {/* MONITOR CHASSIS */}
       <div className="relative w-full h-full bg-[#222] rounded-[30px] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden">
-
         {/* Chassis Texture & Lighting */}
         <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('/noise.svg')] mix-blend-overlay"></div>
         <div className="absolute inset-0 pointer-events-none shadow-[inset_2px_2px_5px_rgba(255,255,255,0.1),inset_-2px_-2px_10px_rgba(0,0,0,0.5)] rounded-[inherit]"></div>
 
         {/* SCREEN APERTURE */}
         <div className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-hidden shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] border-[#151515]">
-
           {/* 3D Background */}
           <ThreeScene />
 
@@ -69,7 +66,9 @@ function RootLayout() {
           <div className="h-6 w-px bg-[#333]"></div>
           <div className="relative flex items-center gap-2">
             <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#ff3300] shadow-[0_0_8px_#ff3300] animate-pulse relative z-10 border border-[#800]"></div>
-            <span className="text-[8px] md:text-[10px] text-[#666] font-sans font-bold tracking-[0.2em] drop-shadow-[0_1px_0_rgba(255,255,255,0.1)]">PWR</span>
+            <span className="text-[8px] md:text-[10px] text-[#666] font-sans font-bold tracking-[0.2em] drop-shadow-[0_1px_0_rgba(255,255,255,0.1)]">
+              PWR
+            </span>
           </div>
         </div>
 
@@ -81,7 +80,6 @@ function RootLayout() {
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

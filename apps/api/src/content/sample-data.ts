@@ -1,4 +1,4 @@
-import type { AboutData, ProjectInput } from '@portfolio/shared/content-types'
+import type { AboutData, ProjectInput } from '@portfolio/shared/content-types';
 
 export const SAMPLE_PROJECTS: ProjectInput[] = [
   {
@@ -25,7 +25,7 @@ export const SAMPLE_PROJECTS: ProjectInput[] = [
     link: null,
     sortOrder: 2,
   },
-]
+];
 
 export const SAMPLE_ABOUT: AboutData = {
   bio: [
@@ -40,4 +40,4 @@ export const SAMPLE_ABOUT: AboutData = {
     'Generative AI Integration',
     'UI/UX Design',
   ],
-}
+};

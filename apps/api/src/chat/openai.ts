@@ -29,7 +29,9 @@ export function createOpenAIProvider(opts: {
 
       for await (const chunk of completion) {
         const text = chunk.choices[0]?.delta?.content;
-        if (text) yield text;
+        if (text) {
+          yield text;
+        }
         if (chunk.usage) {
           onUsage?.({
             inputTokens: chunk.usage.prompt_tokens,

@@ -112,8 +112,11 @@ export function createApp(deps: AppDeps) {
         let usage: ChatUsage | undefined;
         const controller = new AbortController();
         const clientSignal = c.req.raw.signal;
-        if (clientSignal.aborted) controller.abort();
-        else clientSignal.addEventListener('abort', () => controller.abort(), { once: true });
+        if (clientSignal.aborted) {
+          controller.abort();
+        } else {
+          clientSignal.addEventListener('abort', () => controller.abort(), { once: true });
+        }
         const iterator = provider
           .stream({ system, messages, onUsage: (u) => (usage = u) }, controller.signal)
           [Symbol.asyncIterator]();
@@ -129,7 +132,9 @@ export function createApp(deps: AppDeps) {
         let logged = false;
         let sentText = false;
         const finish = () => {
-          if (logged) return;
+          if (logged) {
+            return;
+          }
           logged = true;
           record(started, 200, usage, !sentText);
         };
@@ -142,7 +147,9 @@ export function createApp(deps: AppDeps) {
                 streamController.close();
                 finish();
               } else {
-                if (result.value) sentText = true;
+                if (result.value) {
+                  sentText = true;
+                }
                 streamController.enqueue(encoder.encode(result.value));
               }
             } catch {
@@ -171,7 +178,9 @@ export function createApp(deps: AppDeps) {
       }
       const tag = classifyError(err);
       c.set('errorTag', tag);
-      if (c.req.path === '/api/chat') record(now(), 500, undefined, false, tag);
+      if (c.req.path === '/api/chat') {
+        record(now(), 500, undefined, false, tag);
+      }
       return c.text('Internal Server Error', 500);
     });
 }

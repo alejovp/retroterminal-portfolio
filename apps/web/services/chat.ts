@@ -1,6 +1,7 @@
 import { hc } from 'hono/client';
 import type { AppType } from '@portfolio/api';
 import {
+  CHAT_ERROR_CODES,
   MAX_ASSISTANT_CHARS,
   MAX_MESSAGES,
   type ChatErrorCode,
@@ -27,7 +28,9 @@ export function toApiMessages(history: ChatMessage[]): ChatMessageInput[] {
         : { role: 'user', content: m.text },
     );
   const firstUser = mapped.findIndex((m) => m.role === 'user');
-  if (firstUser === -1) return [];
+  if (firstUser === -1) {
+    return [];
+  }
   let result = mapped.slice(firstUser);
   if (result.length > MAX_MESSAGES) {
     result = result.slice(result.length - MAX_MESSAGES);
@@ -37,12 +40,10 @@ export function toApiMessages(history: ChatMessage[]): ChatMessageInput[] {
   return result;
 }
 
-const ERROR_CODES: ChatErrorCode[] = ['INVALID_INPUT', 'RATE_LIMITED', 'UPSTREAM_ERROR'];
-
 async function readErrorCode(res: { json(): Promise<unknown> }): Promise<ChatErrorCode> {
   try {
     const body = (await res.json()) as { error?: unknown };
-    if (ERROR_CODES.includes(body.error as ChatErrorCode)) {
+    if (CHAT_ERROR_CODES.includes(body.error as ChatErrorCode)) {
       return body.error as ChatErrorCode;
     }
   } catch {
@@ -67,7 +68,9 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
           { init: { signal } },
         );
       } catch (error) {
-        if (isAbort(error)) throw error;
+        if (isAbort(error)) {
+          throw error;
+        }
         throw new ChatError('UPSTREAM_ERROR');
       }
 
@@ -82,19 +85,27 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
       const decoder = new TextDecoder();
       try {
         while (true) {
-          let chunk: ReadableStreamReadResult<Uint8Array>;
+          let chunk;
           try {
             chunk = await reader.read();
           } catch (error) {
-            if (isAbort(error) || signal.aborted) throw error;
+            if (isAbort(error) || signal.aborted) {
+              throw error;
+            }
             throw new ChatError('UPSTREAM_ERROR');
           }
-          if (chunk.done) break;
+          if (chunk.done) {
+            break;
+          }
           const text = decoder.decode(chunk.value, { stream: true });
-          if (text) yield text;
+          if (text) {
+            yield text;
+          }
         }
         const tail = decoder.decode();
-        if (tail) yield tail;
+        if (tail) {
+          yield tail;
+        }
       } finally {
         reader.releaseLock();
       }

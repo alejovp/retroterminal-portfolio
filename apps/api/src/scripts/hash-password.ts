@@ -36,15 +36,25 @@ function readHidden(label: string): Promise<string> {
       stdin.pause();
       stdin.off('data', onData);
       process.stderr.write('\n');
-      if (result instanceof Error) reject(result);
-      else resolve(result);
+      if (result instanceof Error) {
+        reject(result);
+      } else {
+        resolve(result);
+      }
     };
     const onData = (chunk: Buffer) => {
       for (const char of chunk.toString('utf8')) {
-        if (char === '\r' || char === '\n' || char === '\u0004') return done(value);
-        if (char === '\u0003') return done(new Error('Cancelled'));
-        if (char === '\u007f' || char === '\b') value = value.slice(0, -1);
-        else value += char;
+        if (char === '\r' || char === '\n' || char === '\u0004') {
+          return done(value);
+        }
+        if (char === '\u0003') {
+          return done(new Error('Cancelled'));
+        }
+        if (char === '\u007f' || char === '\b') {
+          value = value.slice(0, -1);
+        } else {
+          value += char;
+        }
       }
     };
     stdin.setRawMode(true);

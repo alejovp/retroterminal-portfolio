@@ -12,8 +12,7 @@ const msg = (role: 'user' | 'model', text: string, isError?: boolean): ChatMessa
 
 type Call = { url: string; init?: RequestInit };
 
-const urlOf = (input: RequestInfo | URL) =>
-  input instanceof Request ? input.url : String(input);
+const urlOf = (input: RequestInfo | URL) => (input instanceof Request ? input.url : String(input));
 
 const streamFetch = (chunks: Uint8Array[], failAfter = false) => {
   const calls: Call[] = [];
@@ -50,7 +49,9 @@ const enc = (s: string) => new TextEncoder().encode(s);
 
 const collect = async (it: AsyncIterable<string>) => {
   const out: string[] = [];
-  for await (const c of it) out.push(c);
+  for await (const c of it) {
+    out.push(c);
+  }
   return out;
 };
 
@@ -176,7 +177,9 @@ describe('errors', () => {
     const got: string[] = [];
     let err: unknown;
     try {
-      for await (const c of client.stream(history, new AbortController().signal)) got.push(c);
+      for await (const c of client.stream(history, new AbortController().signal)) {
+        got.push(c);
+      }
     } catch (e) {
       err = e;
     }

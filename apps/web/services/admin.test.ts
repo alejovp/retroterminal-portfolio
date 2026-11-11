@@ -34,7 +34,9 @@ const routedFetch = (routes: Record<string, { status: number; body?: unknown }>)
       body: await req.clone().text(),
     });
     const route = routes[`${req.method} ${path}`] ?? { status: 404, body: { error: 'NOT_FOUND' } };
-    if (route.status === 204) return new Response(null, { status: 204 });
+    if (route.status === 204) {
+      return new Response(null, { status: 204 });
+    }
     return new Response(JSON.stringify(route.body), {
       status: route.status,
       headers: { 'content-type': 'application/json' },
@@ -70,7 +72,9 @@ describe('credentials', () => {
     await client.saveAbout({ bio: [], skills: [] });
     await client.logout();
     expect(calls).toHaveLength(6);
-    for (const call of calls) expect(call.credentials).toBe('include');
+    for (const call of calls) {
+      expect(call.credentials).toBe('include');
+    }
   });
 });
 

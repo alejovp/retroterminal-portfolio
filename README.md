@@ -28,6 +28,9 @@ The API reads `apps/api/.env.local` only at startup: restart `bun run dev` after
 | Dev servers | `bun run dev` |
 | Build the web app | `bun run build` |
 | Typecheck | `bun run typecheck` |
+| Lint | `bun run lint` |
+| Format code | `bun run format` |
+| Check formatting | `bun run format:check` |
 | Generate a Drizzle migration | `bun run db:generate` |
 | Load sample content (once per database) | `bun run db:seed` |
 | Hash an admin password (prompts without echo; raw hash on stdout, escaped `.env.local` line on stderr) | `bun run admin:hash` |

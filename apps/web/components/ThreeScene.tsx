@@ -27,7 +27,11 @@ const CurvedGrid = () => {
     if (meshRef.current) {
       const { x, y } = state.pointer;
       // Gentle parallax rotation
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(meshRef.current.rotation.x, 0.2 + (-y * 0.05), 0.05);
+      meshRef.current.rotation.x = THREE.MathUtils.lerp(
+        meshRef.current.rotation.x,
+        0.2 + -y * 0.05,
+        0.05,
+      );
       meshRef.current.rotation.y = THREE.MathUtils.lerp(meshRef.current.rotation.y, x * 0.05, 0.05);
     }
   });

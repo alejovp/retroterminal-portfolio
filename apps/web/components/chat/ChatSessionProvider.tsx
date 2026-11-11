@@ -11,7 +11,9 @@ export const ChatSessionProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
 export function useChatMessages(): [ChatMessage[], ChatStore['set']] {
   const store = useContext(ChatStoreContext);
-  if (!store) throw new Error('useChatMessages must be used inside ChatSessionProvider');
+  if (!store) {
+    throw new Error('useChatMessages must be used inside ChatSessionProvider');
+  }
   const messages = useSyncExternalStore(store.subscribe, store.get, store.get);
   return [messages, store.set];
 }

@@ -4,8 +4,7 @@ import { createContentClient } from './content';
 
 type Call = { url: string; init?: RequestInit };
 
-const urlOf = (input: RequestInfo | URL) =>
-  input instanceof Request ? input.url : String(input);
+const urlOf = (input: RequestInfo | URL) => (input instanceof Request ? input.url : String(input));
 
 const jsonFetch = (status: number, body: unknown) => {
   const calls: Call[] = [];

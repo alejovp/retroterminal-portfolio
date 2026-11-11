@@ -27,7 +27,9 @@ const TerminalChat: React.FC = () => {
 
   useEffect(() => {
     return () => {
-      if (!abortRef.current || abortRef.current.signal.aborted) return;
+      if (!abortRef.current || abortRef.current.signal.aborted) {
+        return;
+      }
       abortRef.current.abort();
       setMessages(dropEmptyPlaceholder);
     };
@@ -35,7 +37,9 @@ const TerminalChat: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isLoading) {
+      return;
+    }
 
     const history = appendUser(messages, input, new Date());
     const controller = new AbortController();
@@ -55,7 +59,9 @@ const TerminalChat: React.FC = () => {
         throw new ChatError('UPSTREAM_ERROR');
       }
     } catch (error) {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted) {
+        return;
+      }
       let text = 'ERR: CONNECTION_LOST. PLEASE RETRY.';
       if (error instanceof ChatError && error.code === 'INVALID_INPUT') {
         text = 'ERR: INPUT_REJECTED.';
@@ -66,7 +72,9 @@ const TerminalChat: React.FC = () => {
       }
       setMessages((prev) => finishWithError(prev, text, new Date()));
     } finally {
-      if (!controller.signal.aborted) setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -83,22 +91,20 @@ const TerminalChat: React.FC = () => {
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'
-              }`}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${msg.role === 'user'
+              className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${
+                msg.role === 'user'
                   ? 'border-[#ffb000] text-[#ffb000] bg-[#ffb000]/10 rounded-tl-lg rounded-br-lg'
                   : 'border-green-500 text-green-500 bg-green-900/10 rounded-tr-lg rounded-bl-lg'
-                }`}
+              }`}
             >
               <div className="text-[10px] md:text-xs opacity-50 mb-1 border-b border-dashed border-current pb-1">
                 {msg.role === 'user' ? 'USER' : 'SYS_99'} [
                 {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]
               </div>
-              <div className="whitespace-pre-wrap leading-relaxed">
-                {msg.text}
-              </div>
+              <div className="whitespace-pre-wrap leading-relaxed">{msg.text}</div>
             </div>
           </div>
         ))}

@@ -23,8 +23,11 @@ export function createRateLimiter(
   function prune(current: number) {
     for (const [key, stamps] of hits) {
       const fresh = stamps.filter((ts) => current - ts < longest);
-      if (fresh.length === 0) hits.delete(key);
-      else if (fresh.length !== stamps.length) hits.set(key, fresh);
+      if (fresh.length === 0) {
+        hits.delete(key);
+      } else if (fresh.length !== stamps.length) {
+        hits.set(key, fresh);
+      }
     }
   }
 

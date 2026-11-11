@@ -29,7 +29,9 @@ export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEO
         try {
           return await runWithTimeout(signal, timeoutMs, deps.getAbout);
         } catch (error) {
-          if (error instanceof ApiError && error.code === 'NOT_FOUND') return null;
+          if (error instanceof ApiError && error.code === 'NOT_FOUND') {
+            return null;
+          }
           throw error;
         }
       },

@@ -200,8 +200,12 @@ describe('admin content routes', () => {
     expect(malformed.status).toBe(404);
     expect(await malformed.json()).toEqual({ error: 'NOT_FOUND' });
 
-    expect((await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status).toBe(204);
-    expect((await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status).toBe(404);
+    expect(
+      (await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status,
+    ).toBe(204);
+    expect(
+      (await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status,
+    ).toBe(404);
   });
 
   test('about upsert', async () => {
@@ -243,7 +247,11 @@ describe('admin content routes', () => {
     const headers = { Cookie: await sessionCookie(ctx) };
     const out = await ctx.request('/api/admin/logout', { method: 'POST', headers });
     expect(out.status).toBe(204);
-    const res = await ctx.request('/api/admin/projects', { method: 'POST', body: project, headers });
+    const res = await ctx.request('/api/admin/projects', {
+      method: 'POST',
+      body: project,
+      headers,
+    });
     expect(res.status).toBe(401);
   });
 });
@@ -284,7 +292,11 @@ describe('logging', () => {
     const cookie = await sessionCookie(ctx);
     const ok = await login(ctx, PASSWORD);
     await login(ctx, 'wrong password');
-    await ctx.request('/api/admin/projects', { method: 'POST', body: project, headers: { Cookie: cookie } });
+    await ctx.request('/api/admin/projects', {
+      method: 'POST',
+      body: project,
+      headers: { Cookie: cookie },
+    });
     expect(ctx.logs.length).toBeGreaterThan(0);
     const json = JSON.stringify(ctx.logs);
     expect(json).not.toContain(cookie.split('=')[1]!);

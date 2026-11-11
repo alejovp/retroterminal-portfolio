@@ -11,9 +11,13 @@ function fakeClient(chunks: unknown[], failWith?: Error) {
       completions: {
         create: async (body: unknown, options: unknown) => {
           calls.push({ body, options });
-          if (failWith) throw failWith;
+          if (failWith) {
+            throw failWith;
+          }
           return (async function* () {
-            for (const c of chunks) yield c;
+            for (const c of chunks) {
+              yield c;
+            }
           })();
         },
       },
@@ -26,7 +30,9 @@ const delta = (content: string | undefined) => ({ choices: [{ delta: { content }
 
 async function collect(it: AsyncIterable<string>) {
   const out: string[] = [];
-  for await (const s of it) out.push(s);
+  for await (const s of it) {
+    out.push(s);
+  }
   return out;
 }
 

@@ -39,7 +39,9 @@ const loginSchema = z.object({ password: z.string().min(1).max(256) });
 function body<T extends z.ZodType>(schema: T) {
   return validator('json', (value, c) => {
     const parsed = schema.safeParse(value);
-    if (!parsed.success) return c.json(invalid, 400);
+    if (!parsed.success) {
+      return c.json(invalid, 400);
+    }
     return parsed.data as z.output<T>;
   });
 }
@@ -82,17 +84,16 @@ export function createAdminRoutes(deps: AdminDeps) {
   });
 
   const loginOpen = createMiddleware(async (c, next) => {
-    if (!adminPasswordHash) return c.json(notFound, 404);
+    if (!adminPasswordHash) {
+      return c.json(notFound, 404);
+    }
     await next();
   });
 
   const session = requireSession(sessions, sessionName);
 
   return new Hono()
-    .use(
-      '*',
-      createRequestLogger(log, now),
-    )
+    .use('*', createRequestLogger(log, now))
     .use('*', requireSameOrigin(allowedOrigins), limitBody, requireJson)
     .get('/session', async (c) => {
       const token = getCookie(c, sessionName);
@@ -108,7 +109,9 @@ export function createAdminRoutes(deps: AdminDeps) {
     })
     .post('/logout', async (c) => {
       const token = getCookie(c, sessionName);
-      if (token) await sessions.destroy(token);
+      if (token) {
+        await sessions.destroy(token);
+      }
       deleteCookie(c, sessionName, { path: '/', secure });
       return c.body(null, 204);
     })
@@ -117,11 +120,15 @@ export function createAdminRoutes(deps: AdminDeps) {
     )
     .put('/projects/:id', session, body(projectInputSchema), async (c) => {
       const project = await content.updateProject(c.req.param('id'), c.req.valid('json'));
-      if (!project) return c.json(notFound, 404);
+      if (!project) {
+        return c.json(notFound, 404);
+      }
       return c.json(project, 200);
     })
     .delete('/projects/:id', session, async (c) => {
-      if (!(await content.deleteProject(c.req.param('id')))) return c.json(notFound, 404);
+      if (!(await content.deleteProject(c.req.param('id')))) {
+        return c.json(notFound, 404);
+      }
       return c.body(null, 204);
     })
     .put('/about', session, body(aboutSchema), async (c) =>

@@ -14,7 +14,9 @@ export function appendPlaceholder(messages: ChatMessage[], now: Date): ChatMessa
 
 export function appendChunk(messages: ChatMessage[], chunk: string): ChatMessage[] {
   const last = messages.at(-1);
-  if (!last || last.role !== 'model') return messages;
+  if (!last || last.role !== 'model') {
+    return messages;
+  }
   return [...messages.slice(0, -1), { ...last, text: last.text + chunk }];
 }
 
@@ -45,7 +47,9 @@ export function createChatStore(
     get: () => messages,
     set(update) {
       messages = update(messages);
-      for (const listener of listeners) listener();
+      for (const listener of listeners) {
+        listener();
+      }
     },
     subscribe(listener) {
       listeners.add(listener);

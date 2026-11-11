@@ -17,11 +17,14 @@ Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`). Run from 
 | Dev servers (web on 3000, API on 8080; Vite proxies `/api`) | `bun run dev` |
 | Production build (web) | `bun run build` |
 | Typecheck all workspaces | `bun run typecheck` |
+| Lint all workspaces | `bun run lint` |
+| Format code | `bun run format` |
+| Check formatting | `bun run format:check` |
 | Generate a Drizzle migration after schema changes | `bun run db:generate` |
 | Load the sample content into an empty database (once) | `bun run db:seed` |
 | Tests (all workspaces) | `bun test`; filter with e.g. `bun test apps/api` |
 
-There is no linter configured yet.
+Oxlint checks control-flow braces and React hook rules; Prettier formats TypeScript, TSX, JavaScript, JSON, CSS, and HTML.
 
 ## Stack
 

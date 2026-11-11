@@ -32,7 +32,9 @@ export function createSessionStore(
 
   return {
     async create() {
-      if (!fingerprint) throw new Error('No admin credential configured');
+      if (!fingerprint) {
+        throw new Error('No admin credential configured');
+      }
       const token = generateToken();
       const current = now();
       await db.insert(sessions).values({
@@ -46,7 +48,9 @@ export function createSessionStore(
     async isValid(token) {
       const idHash = hashToken(token);
       const [row] = await db.select().from(sessions).where(eq(sessions.idHash, idHash));
-      if (!row) return false;
+      if (!row) {
+        return false;
+      }
       if (!fingerprint || row.credentialFp !== fingerprint || row.expiresAt.getTime() < now()) {
         await db.delete(sessions).where(eq(sessions.idHash, idHash));
         return false;

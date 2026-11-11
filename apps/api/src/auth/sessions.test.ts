@@ -34,7 +34,10 @@ describe('session store', () => {
     expect(await store.isValid(token)).toBe(true);
     t += 1;
     expect(await store.isValid(token)).toBe(false);
-    const rows = await db.select().from(sessions).where(eq(sessions.idHash, hashToken(token)));
+    const rows = await db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.idHash, hashToken(token)));
     expect(rows).toHaveLength(0);
   });
 

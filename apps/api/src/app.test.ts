@@ -102,7 +102,9 @@ describe('app', () => {
   test('rate limits', async () => {
     const { post } = await setup();
     const h = { 'X-Forwarded-For': '9.9.9.9' };
-    for (let i = 0; i < 10; i++) await (await post(valid, h)).text();
+    for (let i = 0; i < 10; i++) {
+      await (await post(valid, h)).text();
+    }
     const res = await post(valid, h);
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'RATE_LIMITED' });
@@ -210,7 +212,9 @@ describe('app', () => {
 
     const limited = await setup();
     const h = { 'X-Forwarded-For': '9.9.9.9' };
-    for (let i = 0; i < 11; i++) await (await limited.post(valid, h)).text();
+    for (let i = 0; i < 11; i++) {
+      await (await limited.post(valid, h)).text();
+    }
     expect(limited.logs[10]!.status).toBe(429);
     expect(typeof limited.logs[10]!.latencyMs).toBe('number');
 

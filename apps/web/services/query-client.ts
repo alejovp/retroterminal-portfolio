@@ -43,7 +43,9 @@ export async function runWithTimeout<T>(
   try {
     return await run(AbortSignal.any([signal, timeout]));
   } catch (error) {
-    if (timeout.aborted && !signal.aborted) throw new RequestTimeoutError();
+    if (timeout.aborted && !signal.aborted) {
+      throw new RequestTimeoutError();
+    }
     throw error;
   }
 }

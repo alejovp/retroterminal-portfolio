@@ -26,9 +26,16 @@ describe('chat message functions', () => {
   });
 
   test('finishWithError replaces an empty placeholder', () => {
-    const messages = finishWithError([user('hi'), model('')], 'ERR: CONNECTION_LOST. PLEASE RETRY.', at);
+    const messages = finishWithError(
+      [user('hi'), model('')],
+      'ERR: CONNECTION_LOST. PLEASE RETRY.',
+      at,
+    );
     expect(messages).toHaveLength(2);
-    expect(messages.at(-1)).toMatchObject({ text: 'ERR: CONNECTION_LOST. PLEASE RETRY.', isError: true });
+    expect(messages.at(-1)).toMatchObject({
+      text: 'ERR: CONNECTION_LOST. PLEASE RETRY.',
+      isError: true,
+    });
   });
 
   test('finishWithError keeps partial text and appends the error', () => {

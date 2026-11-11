@@ -23,8 +23,12 @@ const Navigation: React.FC = () => {
             border border-[#ffb000]
             ${item.to === '/admin' ? 'opacity-50 hover:opacity-100 border-dashed' : ''}
           `}
-          activeProps={{ className: 'bg-[#ffb000] text-[#1a1815] font-bold shadow-[0_0_10px_#ffb000]' }}
-          inactiveProps={{ className: 'bg-transparent text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815]' }}
+          activeProps={{
+            className: 'bg-[#ffb000] text-[#1a1815] font-bold shadow-[0_0_10px_#ffb000]',
+          }}
+          inactiveProps={{
+            className: 'bg-transparent text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815]',
+          }}
         >
           [{item.label}]
         </Link>

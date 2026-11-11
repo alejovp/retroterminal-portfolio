@@ -16,10 +16,7 @@ async function parse<T>(res: { json(): Promise<unknown> }): Promise<T> {
   }
 }
 
-export function createAdminClient(opts: {
-  baseUrl: string;
-  fetch?: typeof fetch;
-}) {
+export function createAdminClient(opts: { baseUrl: string; fetch?: typeof fetch }) {
   const client = hc<AppType>(opts.baseUrl, {
     ...(opts.fetch ? { fetch: opts.fetch } : {}),
     init: { credentials: 'include' },

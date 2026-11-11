@@ -15,7 +15,9 @@ export function createContentRoutes(
     .get('/projects', async (c) => c.json(await content.listProjects()))
     .get('/about', async (c) => {
       const about = await content.getAbout();
-      if (!about) return c.json(notFound, 404);
+      if (!about) {
+        return c.json(notFound, 404);
+      }
       return c.json(about);
     });
 }

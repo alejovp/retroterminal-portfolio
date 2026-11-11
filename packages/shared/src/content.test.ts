@@ -24,7 +24,9 @@ describe('projectInputSchema', () => {
   });
   test('trims link and rejects blank title', () => {
     expect(projectInputSchema.parse({ ...base, link: '   ' }).link).toBeNull();
-    expect(projectInputSchema.parse({ ...base, link: ' https://a.dev/x ' }).link).toBe('https://a.dev/x');
+    expect(projectInputSchema.parse({ ...base, link: ' https://a.dev/x ' }).link).toBe(
+      'https://a.dev/x',
+    );
     expect(projectInputSchema.safeParse({ ...base, title: '   ' }).success).toBe(false);
   });
   test('limits', () => {
