@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import {
-  MAX_ASSISTANT_CHARS,
-  MAX_MESSAGES,
-  MAX_USER_CHARS,
-  type ChatErrorCode,
-} from './limits';
+import { MAX_ASSISTANT_CHARS, MAX_MESSAGES, MAX_USER_CHARS, type ChatErrorCode } from './limits';
 
 export * from './limits';
 
