@@ -33,7 +33,9 @@ const Home: React.FC = () => {
         <p className="text-xs md:text-base font-mono mb-6 md:mb-8 opacity-80 leading-loose text-left md:text-center">
           {`> ${ready ? 'PORTFOLIO INITIALIZED' : 'INITIALIZING PORTFOLIO SEQUENCE...'}`} <br />
           {`> ${ready ? 'SKILLS LOADED' : 'LOADING SKILLS...'}`} <br />
-          <span className={ready ? 'text-green-500' : 'invisible'}>{'>'} STATUS: READY TO WORK</span>
+          <span className={ready ? 'text-green-500' : 'invisible'}>
+            {'>'} STATUS: READY TO WORK
+          </span>
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">

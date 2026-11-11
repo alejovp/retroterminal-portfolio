@@ -96,10 +96,11 @@ const TerminalChat: React.FC = () => {
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${msg.role === 'user'
-                    ? 'border-[#ffb000] text-[#ffb000] bg-[#ffb000]/10 rounded-tl-lg rounded-br-lg'
-                    : 'border-green-500 text-green-500 bg-green-900/10 rounded-tr-lg rounded-bl-lg'
-                    }`}
+                  className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${
+                    msg.role === 'user'
+                      ? 'border-[#ffb000] text-[#ffb000] bg-[#ffb000]/10 rounded-tl-lg rounded-br-lg'
+                      : 'border-green-500 text-green-500 bg-green-900/10 rounded-tr-lg rounded-bl-lg'
+                  }`}
                 >
                   <div className="text-[10px] md:text-xs opacity-50 mb-1 border-b border-dashed border-current pb-1">
                     {msg.role === 'user' ? 'USER' : 'SYS_99'} [
@@ -108,7 +109,7 @@ const TerminalChat: React.FC = () => {
                   <div className="whitespace-pre-wrap leading-relaxed">{msg.text}</div>
                 </div>
               </div>
-            )
+            );
           }
           return null;
         })}
