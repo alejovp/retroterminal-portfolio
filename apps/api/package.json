@@ -1,0 +1,28 @@
+{
+  "name": "@portfolio/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "bun src/scripts/seed.ts",
+    "admin:hash": "bun src/scripts/hash-password.ts"
+  },
+  "dependencies": {
+    "@portfolio/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.17",
+    "openai": "7.54.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "drizzle-kit": "0.31.11"
+  }
+}
