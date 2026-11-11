@@ -1,7 +1,16 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
+import { visibleLines } from '../services/boot-sequence';
+import { useBootPhase } from '../services/use-boot-phase';
+
+const BOOT_LINES = [
+  'INITIALIZING PORTFOLIO SEQUENCE...',
+  'LOADING SKILLS...',
+  'STATUS: READY_TO_WORK',
+];
 
 const Home: React.FC = () => {
+  const shown = visibleLines(useBootPhase());
   return (
     <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-8 min-h-[60vh]">
       <div className="relative p-4 md:p-8 border-2 md:border-4 border-[#ffb000] border-double bg-[#1a1815]/80 backdrop-blur-sm max-w-[90%] md:max-w-2xl">
@@ -9,12 +18,17 @@ const Home: React.FC = () => {
           HELLO_WORLD
         </h1>
         <h2 className="text-sm md:text-2xl font-prime border-t border-b border-[#ffb000] py-2 md:py-4 mb-4 md:mb-6">
-          FULL_STACK_DEVELOPER & DIGITAL_ARCHITECT
+          SENIOR_FRONTEND_ENGINEER // BARCELONA
         </h2>
         <p className="text-xs md:text-base font-mono mb-6 md:mb-8 opacity-80 leading-loose text-left md:text-center">
-          {'>'} INITIALIZING PORTFOLIO SEQUENCE... <br />
-          {'>'} LOADING SKILLS: [REACT, THREE.JS, AI]... <br />
-          {'>'} STATUS: READY_TO_WORK
+          {BOOT_LINES.map((line, idx) => (
+            <span
+              key={line}
+              className={`block ${idx < shown ? '' : 'invisible'}`}
+            >
+              {'>'} {line}
+            </span>
+          ))}
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">

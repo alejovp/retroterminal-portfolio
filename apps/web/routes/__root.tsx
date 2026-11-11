@@ -4,7 +4,7 @@ import ThreeScene from '../components/ThreeScene';
 import Navigation from '../components/Navigation';
 import NotFound from '../components/NotFound';
 import { ChatSessionProvider } from '../components/chat/ChatSessionProvider';
-import { wakeApi } from '../services/content';
+import { bootSequence } from '../services/boot-sequence';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -13,7 +13,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   useEffect(() => {
-    wakeApi();
+    bootSequence.start();
   }, []);
 
   return (
