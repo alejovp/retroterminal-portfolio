@@ -27,10 +27,16 @@ const PasswordLogin: React.FC = () => {
     <div className="flex flex-col items-center justify-center h-[50vh] font-terminal">
       <div className="border-2 border-red-500 p-8 bg-black/90 text-red-500 shadow-[0_0_20px_rgba(255,0,0,0.3)] min-w-[300px] max-w-md w-full">
         <h2 className="text-3xl mb-4 animate-pulse text-center">RESTRICTED_AREA</h2>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+        >
           {error && <ErrorBox message={error} />}
           <div>
-            <label htmlFor="admin-password" className="block text-sm mb-1 opacity-70">
+            <label
+              htmlFor="admin-password"
+              className="block text-sm mb-1 opacity-70"
+            >
               SECURITY_KEY (PASSWORD)
             </label>
             <input

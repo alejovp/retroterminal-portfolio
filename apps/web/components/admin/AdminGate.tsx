@@ -23,7 +23,12 @@ const AdminGate: React.FC = () => {
   });
 
   if (status === 'waking' || status === 'offline') {
-    return <ArchiveStatus status={status} onRetry={() => session.refetch()} />;
+    return (
+      <ArchiveStatus
+        status={status}
+        onRetry={() => session.refetch()}
+      />
+    );
   }
 
   if (session.isPending) {

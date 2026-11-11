@@ -38,9 +38,16 @@ const CurvedGrid = () => {
 
   return (
     // @ts-ignore
-    <mesh ref={meshRef} position={[0, -2, -5]} rotation={[0.2, 0, 0]}>
+    <mesh
+      ref={meshRef}
+      position={[0, -2, -5]}
+      rotation={[0.2, 0, 0]}
+    >
       {/* @ts-ignore */}
-      <planeGeometry ref={geomRef} args={[50, 40, 40, 40]} />
+      <planeGeometry
+        ref={geomRef}
+        args={[50, 40, 40, 40]}
+      />
       {/* @ts-ignore */}
       <meshBasicMaterial
         color="#ffaa00"
@@ -59,9 +66,15 @@ const ThreeScene: React.FC = () => {
     <div className="absolute inset-0 z-0 opacity-80">
       <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
         {/* @ts-ignore */}
-        <color attach="background" args={['#110f0d']} />
+        <color
+          attach="background"
+          args={['#110f0d']}
+        />
         {/* @ts-ignore */}
-        <fog attach="fog" args={['#110f0d', 5, 20]} />
+        <fog
+          attach="fog"
+          args={['#110f0d', 5, 20]}
+        />
         <ambientLight intensity={0.5} />
         <CurvedGrid />
       </Canvas>

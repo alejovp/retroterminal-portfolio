@@ -10,7 +10,12 @@ const About: React.FC = () => {
   const status = useArchiveStatus(query, query.data === null);
 
   if (status === 'waking' || status === 'offline') {
-    return <ArchiveStatus status={status} onRetry={() => query.refetch()} />;
+    return (
+      <ArchiveStatus
+        status={status}
+        onRetry={() => query.refetch()}
+      />
+    );
   }
 
   if (query.isPending) {
@@ -39,7 +44,10 @@ const About: React.FC = () => {
           <h3 className="font-bold mb-2 text-lg md:text-xl font-terminal">SKILL_MATRIX:</h3>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs md:text-sm">
             {data.skills.map((skill, idx) => (
-              <li key={idx} className="flex items-center">
+              <li
+                key={idx}
+                className="flex items-center"
+              >
                 <span className="mr-2 text-[#ffb000]">{'>'}</span>
                 {skill}
               </li>

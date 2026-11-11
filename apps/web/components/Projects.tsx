@@ -10,7 +10,12 @@ const Projects: React.FC = () => {
   const status = useArchiveStatus(query, query.data !== undefined && projects.length === 0);
 
   if (status === 'waking' || status === 'offline') {
-    return <ArchiveStatus status={status} onRetry={() => query.refetch()} />;
+    return (
+      <ArchiveStatus
+        status={status}
+        onRetry={() => query.refetch()}
+      />
+    );
   }
 
   if (query.isPending) {
