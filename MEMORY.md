@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-10_
+_Last updated: 2026-11-11_
 
 ## Status
 
@@ -17,20 +17,21 @@ _Last updated: 2026-11-10_
 - Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/content`, `src/auth`, `src/routes`, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`; Firebase removed
 - Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset; sessions store a fingerprint of the hash, so a new hash ends all sessions. In `.env.local` write every `$` as `\$` (Bun expands `$`; `admin:hash` prints that line on stderr), raw hash on Render. Passkeys were dropped on 2026-11-10 (owner has no suitable device)
 - Local dev: `apps/api/.env.local` needs `DATABASE_URL` (Neon dev branch), `SITE_ORIGIN=http://localhost:3000`, `ADMIN_PASSWORD_HASH`; `bun run db:seed` loads sample content once
+- Web (spec 003): TanStack Router file-based routes (`/`, `/projects`, `/about`, `/chat`, `/admin`, not-found in the shell) and TanStack Query (registry in `services/queries.ts`, errors typed as `ApiError`, shared cache with admin edits, offline after a 90 s timeout without retries); chat conversation kept across navigation in memory; Admin is its own chunk
+- Chat model: free OpenRouter models reason first (`LLM_MAX_TOKENS` default 1500, `LLM_REASONING_EFFORT=low`); the free Nemotron took 3-30 s to first token; a cheap paid model (e.g. `mistralai/mistral-small-24b-instruct-2501`, ~$0.0003/reply) is the faster option if wanted
 - Hosting plan: Cloudflare Pages (web), Render free container (api), owner's own domain
 
 ## Branches
 
 - `main`: everything merged up to self-hosted fonts, favicon and monitor frame fix
-- `feat/portfolio-chatbot`: specs 001 and 002 merged (monorepo, chat API, content API, password admin); to be merged into `main` by the owner
+- `feat/portfolio-chatbot`: specs 001, 002 and 003 merged (monorepo, chat API, content API, password admin, TanStack Router and Query); to be merged into `main` by the owner
 
 ## In progress / next
 
-- Specs 001 and 002 verified locally by the owner (chat via OpenRouter, Neon `dev` branch, password login, editing); not deployed yet
+- Specs 001, 002 and 003 verified locally by the owner (chat via OpenRouter, Neon `dev` branch, password login, editing, URLs, Back/Forward, chat across pages, offline and RETRY); not deployed yet
 - Before the first deploy: real `docker build -f apps/api/Dockerfile -t portfolio-api .` (never run), then the README owner checklist (domain, Render in Frankfurt with the Neon `main` string and raw hash, Cloudflare Pages, DNS)
 - Without a domain the live admin login can't work (pages.dev and onrender.com are different sites); edit content locally against the Neon `main` branch until then, or add a Pages Function proxy for `/api`
 - After deploy: delete the Firebase project; revoke the old Gemini key if not done
-- Spec 003 (TanStack Router + Query) implemented on `feat/tanstack`: URLs `/`, `/projects`, `/about`, `/chat`, `/admin`; shared query cache; chat kept across navigation; Admin is its own chunk
 - Roadmap: no further specs planned
 - Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
