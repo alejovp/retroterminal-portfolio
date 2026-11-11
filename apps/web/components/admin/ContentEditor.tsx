@@ -39,7 +39,7 @@ const ContentEditor: React.FC = () => {
   };
 
   return (
-    <div className="font-mono text-sm pt-4">
+    <div className="font-mono text-sm pt-4 pb-8">
       <div className="flex justify-between items-center mb-6 border-b border-[#ffb000] pb-2">
         <h2 className="text-2xl font-terminal text-[#ffb000]">SYS.ADMIN_PANEL</h2>
       </div>
@@ -91,14 +91,14 @@ const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const projects = projectsResult.data ?? [];
   const { isError, error } = projectsResult;
   const [loadError, setLoadError] = useState('');
-
-  useEffect(() => {
-    setLoadError(adminLoadErrorLine(queryClient, { isError, error }));
-  }, [queryClient, isError, error]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Project>>({});
   const [orderText, setOrderText] = useState('0');
   const [tagsText, setTagsText] = useState('');
+
+  useEffect(() => {
+    setLoadError(adminLoadErrorLine(queryClient, { isError, error }));
+  }, [queryClient, isError, error]);
 
   const handleEdit = (project: Project) => {
     setEditingId(project.id);
@@ -284,13 +284,13 @@ const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const aboutResult = useQuery(aboutQuery);
   const { isError, error } = aboutResult;
   const [loadError, setLoadError] = useState('');
+  const [rawBio, setRawBio] = useState('');
+  const [rawSkills, setRawSkills] = useState('');
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setLoadError(adminLoadErrorLine(queryClient, { isError, error }));
   }, [queryClient, isError, error]);
-  const [rawBio, setRawBio] = useState('');
-  const [rawSkills, setRawSkills] = useState('');
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (loaded || aboutResult.data === undefined) {

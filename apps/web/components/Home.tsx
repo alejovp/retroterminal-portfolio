@@ -15,7 +15,9 @@ const Home: React.FC = () => {
     if (!health.isSuccess || ready) {
       return;
     }
+
     const timer = setTimeout(() => setReady(true), READY_AFTER_MS);
+
     return () => clearTimeout(timer);
   }, [health.isSuccess, ready]);
 
@@ -29,9 +31,9 @@ const Home: React.FC = () => {
           SENIOR_FRONTEND_ENGINEER // BARCELONA
         </h2>
         <p className="text-xs md:text-base font-mono mb-6 md:mb-8 opacity-80 leading-loose text-left md:text-center">
-          {'>'} INITIALIZING PORTFOLIO SEQUENCE... <br />
-          {'>'} LOADING SKILLS... <br />
-          <span className={ready ? '' : 'invisible'}>{'>'} STATUS: READY_TO_WORK</span>
+          {`> ${ready ? 'PORTFOLIO INITIALIZED' : 'INITIALIZING PORTFOLIO SEQUENCE...'}`} <br />
+          {`> ${ready ? 'SKILLS LOADED' : 'LOADING SKILLS...'}`} <br />
+          <span className={ready ? 'text-green-500' : 'invisible'}>{'>'} STATUS: READY TO WORK</span>
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">

@@ -88,26 +88,30 @@ const TerminalChat: React.FC = () => {
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 font-mono text-xs md:text-base scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-transparent">
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${
-                msg.role === 'user'
-                  ? 'border-[#ffb000] text-[#ffb000] bg-[#ffb000]/10 rounded-tl-lg rounded-br-lg'
-                  : 'border-green-500 text-green-500 bg-green-900/10 rounded-tr-lg rounded-bl-lg'
-              }`}
-            >
-              <div className="text-[10px] md:text-xs opacity-50 mb-1 border-b border-dashed border-current pb-1">
-                {msg.role === 'user' ? 'USER' : 'SYS_99'} [
-                {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]
+        {messages.map((msg, idx) => {
+          if (msg.text) {
+            return (
+              <div
+                key={idx}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${msg.role === 'user'
+                    ? 'border-[#ffb000] text-[#ffb000] bg-[#ffb000]/10 rounded-tl-lg rounded-br-lg'
+                    : 'border-green-500 text-green-500 bg-green-900/10 rounded-tr-lg rounded-bl-lg'
+                    }`}
+                >
+                  <div className="text-[10px] md:text-xs opacity-50 mb-1 border-b border-dashed border-current pb-1">
+                    {msg.role === 'user' ? 'USER' : 'SYS_99'} [
+                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]
+                  </div>
+                  <div className="whitespace-pre-wrap leading-relaxed">{msg.text}</div>
+                </div>
               </div>
-              <div className="whitespace-pre-wrap leading-relaxed">{msg.text}</div>
-            </div>
-          </div>
-        ))}
+            )
+          }
+          return null;
+        })}
         {isLoading && messages[messages.length - 1]?.text === '' && (
           <div className="flex justify-start">
             <div className="text-green-500 animate-pulse text-xs md:text-sm">
