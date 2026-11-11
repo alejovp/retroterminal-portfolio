@@ -4,7 +4,8 @@ import ThreeScene from '../components/ThreeScene';
 import Navigation from '../components/Navigation';
 import NotFound from '../components/NotFound';
 import { ChatSessionProvider } from '../components/chat/ChatSessionProvider';
-import { bootSequence } from '../services/boot-sequence';
+import { useQueryClient } from '@tanstack/react-query';
+import { healthQuery } from '../services/queries';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -12,9 +13,11 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
+  const queryClient = useQueryClient();
+
   useEffect(() => {
-    bootSequence.start();
-  }, []);
+    queryClient.prefetchQuery(healthQuery);
+  }, [queryClient]);
 
   return (
     <div className="w-full h-screen bg-[#050505] flex items-center justify-center p-2 overflow-hidden">

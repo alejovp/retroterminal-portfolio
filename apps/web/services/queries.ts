@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { AboutData, Project, SessionState } from '@portfolio/shared/content-types';
 import { ApiError } from './api-error';
-import { getAbout, getProjects } from './content';
+import { getAbout, getProjects, wakeApi } from './content';
 import { getSession } from './admin';
 import { REQUEST_TIMEOUT_MS, runWithTimeout } from './query-client';
 
@@ -9,7 +9,19 @@ export const queryKeys = {
   projects: ['projects'],
   about: ['about'],
   session: ['admin', 'session'],
+  health: ['health'],
 } as const;
+
+export const healthQuery = queryOptions({
+  queryKey: queryKeys.health,
+  queryFn: async () => {
+    await wakeApi();
+    return true;
+  },
+  staleTime: Infinity,
+  gcTime: Infinity,
+  retry: false,
+});
 
 export type QueryDeps = {
   getProjects: (signal?: AbortSignal) => Promise<Project[]>;

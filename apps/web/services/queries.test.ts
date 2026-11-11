@@ -17,6 +17,7 @@ describe('queryKeys', () => {
       projects: ['projects'],
       about: ['about'],
       session: ['admin', 'session'],
+      health: ['health'],
     });
   });
 
