@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { Outlet, createRootRoute } from '@tanstack/react-router';
-import Navigation from '../components/Navigation';
-import NotFound from '../components/NotFound';
-import { ChatSessionProvider } from '../components/chat/ChatSessionProvider';
+import { Navigation } from '@/components/shared/Navigation/Navigation';
+import { NotFound } from '@/components/shared/NotFound/NotFound';
+import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { healthQuery } from '../services/queries';
-import { MonitorChasis } from '@/components/shared/MonitorChasis';
+import { MonitorChasis } from '@/components/shared/MonitorChasis/MonitorChasis';
 
 export const Route = createRootRoute({
   component: RootLayout,

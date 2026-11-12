@@ -1,8 +1,8 @@
 import React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import TerminalChat from '../components/TerminalChat';
-import ArchiveStatus from '../components/ArchiveStatus';
+import { Chat } from '@/components/pages/Chat/Chat';
+import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
 import { healthQuery } from '../services/queries';
 import { useArchiveStatus } from '../services/use-archive-status';
 import { useTitle } from '../services/use-title';
@@ -29,5 +29,5 @@ function ChatPage() {
     return <div className="h-64" />;
   }
 
-  return <TerminalChat />;
+  return <Chat />;
 }

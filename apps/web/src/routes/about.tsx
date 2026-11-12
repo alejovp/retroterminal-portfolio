@@ -1,6 +1,6 @@
 import React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
-import About from '../components/About';
+import { About } from '@/components/pages/About/About';
 import { useTitle } from '../services/use-title';
 
 export const Route = createFileRoute('/about')({
