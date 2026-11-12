@@ -12,16 +12,23 @@ export const queryKeys = {
   health: ['health'],
 } as const;
 
-export const healthQuery = queryOptions({
-  queryKey: queryKeys.health,
-  queryFn: async () => {
-    await wakeApi();
-    return true;
-  },
-  staleTime: Infinity,
-  gcTime: Infinity,
-  retry: false,
-});
+export function createHealthQuery(
+  wake: (signal: AbortSignal) => Promise<void>,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
+) {
+  return queryOptions({
+    queryKey: queryKeys.health,
+    queryFn: async ({ signal }) => {
+      await runWithTimeout(signal, timeoutMs, wake);
+      return true;
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  });
+}
+
+export const healthQuery = createHealthQuery(wakeApi);
 
 export type QueryDeps = {
   getProjects: (signal?: AbortSignal) => Promise<Project[]>;
