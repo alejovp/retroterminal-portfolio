@@ -27,9 +27,9 @@ _Last updated: 2026-11-12_
 ## In progress / next
 
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
-- Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test, then delete the Firebase project and revoke the old Gemini key
+- Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
 - Roadmap: no further specs planned
-- Rejected: Firebase AI Logic (Google lock-in), Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
+- Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
 ## Known issues and follow-ups
 
