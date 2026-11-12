@@ -1,4 +1,4 @@
-import { render, screen } from '../../../../tests/test-utils';
+import { render, screen } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
 import { GREETING } from '@/services/chat-session';
 import { Chat } from './Chat';

@@ -1,10 +1,4 @@
-import {
-  createTestQueryClient,
-  jsonResponse,
-  render,
-  screen,
-  stubFetch,
-} from '../../../../tests/test-utils';
+import { createTestQueryClient, jsonResponse, render, screen, stubFetch } from '@tests/test-utils';
 import { describe, expect, mock, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { AboutData } from '@/types';

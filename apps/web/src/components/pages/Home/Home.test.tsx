@@ -1,4 +1,4 @@
-import { createTestQueryClient, render, screen } from '../../../../tests/test-utils';
+import { createTestQueryClient, render, screen } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import { Home } from './Home';

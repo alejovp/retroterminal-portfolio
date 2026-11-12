@@ -1,4 +1,4 @@
-import { render, screen } from '../../../../tests/test-utils';
+import { render, screen } from '@tests/test-utils';
 import { describe, expect, mock, test } from 'bun:test';
 import { ArchiveStatus } from './ArchiveStatus';
 

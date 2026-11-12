@@ -80,7 +80,7 @@
 - Create: `<Name>.test.tsx` next to each component except `ThreeScene`, `CurvedGrid` and `MonitorChassis`
 
 - [x] **Step 1:** Write the tests listed in the spec's coverage table, using `screen` and the returned `user`; stub requests with `stubFetch` and seed data with `createTestQueryClient().setQueryData`.
-- [x] **Step 2:** Run `bun run test` — 277 pass (48 component tests).
+- [x] **Step 2:** Run `bun run test` — 277 pass (48 component tests); 280 (51) after Task 7.
 
 ### Task 6: Labels, rename and docs
 
@@ -91,3 +91,15 @@
 - [x] **Step 2:** Rename `MonitorChasis` to `MonitorChassis` and update every reference.
 - [x] **Step 3:** Update the docs listed in the spec.
 - [x] **Step 4:** Run `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` — PASS.
+
+### Task 7: Final review fixes
+
+**Files:**
+- Modify: `apps/web/tests/testing-library.ts`, `scripts/root-test-guard.ts`, `apps/web/tsconfig.json`, every component test (import path), `ContentEditor.test.tsx`, `ProjectsManager.test.tsx`, `AGENTS.md`, this spec
+
+- [x] **Step 1:** Before each web test, spy on `fetch` with a default that throws `Unstubbed fetch: <url>`; `stubFetch` replaces it.
+- [x] **Step 2:** The root guard prints its message once and exits 1 instead of throwing in every file.
+- [x] **Step 3:** Add the `@tests/*` alias and import `@tests/test-utils` in every component test.
+- [x] **Step 4:** Add tests for a write the server rejects (`RATE_LIMITED` line; `UNAUTHORIZED` logs out) and for saving an edited project (PUT).
+- [x] **Step 5:** Correct the spec's note on file history for files whose content changed a lot.
+- [x] **Step 6:** Run `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` — PASS (280 tests).

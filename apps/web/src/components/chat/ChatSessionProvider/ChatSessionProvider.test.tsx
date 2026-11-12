@@ -1,4 +1,4 @@
-import { render, screen } from '../../../../tests/test-utils';
+import { render, screen } from '@tests/test-utils';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { render as renderWithoutProviders } from '@testing-library/react';
 import { appendUser } from '@/services/chat-session';

@@ -1,10 +1,4 @@
-import {
-  createTestQueryClient,
-  jsonResponse,
-  render,
-  screen,
-  stubFetch,
-} from '../../../../tests/test-utils';
+import { createTestQueryClient, jsonResponse, render, screen, stubFetch } from '@tests/test-utils';
 import { describe, expect, mock, spyOn, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { Project } from '@/types';
@@ -69,6 +63,32 @@ describe('ProjectsManager', () => {
     await user.click(screen.getByRole('button', { name: 'CANCEL' }));
 
     expect(screen.getByText('First Project')).toBeInTheDocument();
+  });
+
+  test('saves an edited project and reports it', async () => {
+    const calls = stubFetch(({ method }) =>
+      method === 'PUT'
+        ? jsonResponse({ ...project, title: 'Renamed Project' })
+        : jsonResponse([project]),
+    );
+    const { user, onStatus } = renderManager();
+
+    await user.click(screen.getByRole('button', { name: '[EDIT]' }));
+    await user.clear(screen.getByLabelText('TITLE'));
+    await user.type(screen.getByLabelText('TITLE'), 'Renamed Project');
+    await user.click(screen.getByRole('button', { name: 'SAVE_CHANGES' }));
+
+    const put = calls.find((call) => call.method === 'PUT');
+    expect(put?.url).toEndWith('/api/admin/projects/project-one');
+    expect(JSON.parse(put?.body ?? '')).toEqual({
+      title: 'Renamed Project',
+      description: 'One.',
+      year: '2025',
+      tags: ['React', 'Three.js'],
+      link: null,
+      sortOrder: 3,
+    });
+    expect(onStatus).toHaveBeenCalledWith('PROJECT_WRITTEN_TO_DISK');
   });
 
   test('creates a new project and reports it', async () => {

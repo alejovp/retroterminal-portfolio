@@ -53,7 +53,10 @@ stay as they are.
 - Imports use the `@/` alias (`@/components/shared/Navigation/Navigation`).
 - Route files import the named page components; `routeTree.gen.ts` is unchanged.
 - `admin/tags.ts`, `admin/error-line.ts` and their tests move to `services/`.
-- Files move with `git mv` so they keep their history. Markup, classes and copy stay the same.
+- Files move with `git mv`, so plain moves keep their history. Files whose content changed a
+  lot (the `ContentEditor` and `ThreeScene` splits, and `Projects` and `Admin`) show in git as
+  new files, and their history stays on the original path. Markup, classes and copy stay the
+  same.
 
 ## Accessibility fix
 
@@ -90,7 +93,10 @@ by its label.
   - returns Testing Library's result plus `user` (`userEvent.setup()`) and `queryClient`.
 - Also exports `createTestQueryClient()`, `stubFetch(handler)` (spies on `fetch` and returns
   the recorded calls) and `jsonResponse(body, status)`.
-- Tests query with `screen` and interact through the returned `user`.
+- Tests import it as `@tests/test-utils` (a path alias in `apps/web/tsconfig.json`), query
+  with `screen` and interact through the returned `user`.
+- The Testing Library preload replaces `fetch` before each test with a spy that throws
+  `Unstubbed fetch: <url>`, so a test that forgets `stubFetch` never reaches the network.
 
 ### Coverage
 
@@ -139,10 +145,10 @@ principle 4 of the constitution names them as approved test-only packages.
 1. Every component is a named export in `components/<group>/<Name>/<Name>.tsx`, one component
    per file, and no default exports remain.
 2. Every component except `ThreeScene`, `CurvedGrid` and `MonitorChassis` has a
-   `<Name>.test.tsx` next to it (18 of 21 components, 48 tests).
+   `<Name>.test.tsx` next to it (18 of 21 components, 51 tests).
 3. `services/` no longer imports from `components/`.
 4. The site looks and behaves as before.
-5. `bun run test` passes (277 tests), and a failing test in any workspace makes it fail.
+5. `bun run test` passes (280 tests), and a failing test in any workspace makes it fail.
 6. A plain `bun test` at the root exits with the guard message.
 7. `bun run typecheck`, `bun run lint`, `bun run format:check` and `bun run build` pass.
 

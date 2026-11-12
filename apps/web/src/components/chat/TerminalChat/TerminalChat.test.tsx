@@ -1,4 +1,4 @@
-import { jsonResponse, render, screen, stubFetch } from '../../../../tests/test-utils';
+import { jsonResponse, render, screen, stubFetch } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
 import { TerminalChat } from './TerminalChat';
 
