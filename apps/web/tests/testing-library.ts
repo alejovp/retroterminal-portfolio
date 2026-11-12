@@ -1,0 +1,19 @@
+import { afterEach, beforeEach, expect, mock, spyOn } from 'bun:test';
+import { cleanup } from '@testing-library/react';
+import * as matchers from '@testing-library/jest-dom/matchers';
+
+expect.extend(matchers);
+
+beforeEach(() => {
+  spyOn(globalThis, 'fetch').mockImplementation((async (
+    input: RequestInfo | URL,
+  ): Promise<Response> => {
+    const url = input instanceof Request ? input.url : String(input);
+    throw new Error(`Unstubbed fetch: ${url}. Use stubFetch() from tests/test-utils.`);
+  }) as typeof fetch);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});

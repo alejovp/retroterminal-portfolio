@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { AboutData, SessionState } from '@portfolio/shared/content-types';
-import { errorLine, isUnauthorized } from '../components/admin/error-line';
+import { errorLine, isUnauthorized } from './error-line';
 import { queryKeys } from './queries';
 
 export function markLoggedIn(qc: QueryClient): void {

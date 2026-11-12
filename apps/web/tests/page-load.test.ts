@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const monitorChassisSource = readFileSync(
-  join(root, 'src', 'components', 'shared', 'MonitorChasis.tsx'),
+  join(root, 'src', 'components', 'shared', 'MonitorChassis', 'MonitorChassis.tsx'),
   'utf8',
 );
 
