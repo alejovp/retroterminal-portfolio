@@ -20,7 +20,8 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
    called and tested without React.
 4. **Tests with what's installed.** `bun test`, `bun run typecheck` and `bun run build` pass
    with the locked dependencies only: no network, no API keys, no new packages.
-5. **User data stays protected.** Secrets come only from gitignored env files and are never
+5. **User data stays protected.** Secrets come only from gitignored env files locally and from
+   the hosts' environment settings in production, and are never
    logged, shown, committed or shipped to the browser; `VITE_*` variables are public and never
    hold secrets. Secrets include `DATABASE_URL` and `ADMIN_PASSWORD_HASH`; the plain admin password is never
    stored, logged or returned. Write access to

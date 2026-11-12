@@ -5,7 +5,7 @@ Retro CRT-styled personal portfolio: a React app with a Three.js background, a P
 Bun workspaces monorepo:
 
 - `apps/web`: Vite + React 19 + Tailwind v4 site
-- `apps/api`: Bun + Hono chat API (Docker)
+- `apps/api`: Bun + Hono API for chat, content and admin (Docker)
 - `packages/shared`: zod schema, limits and error codes shared by both
 
 ## Run locally
@@ -45,36 +45,51 @@ Two gitignored files let you run commands with production values from your machi
 
 ## Deploy
 
-- **Cloudflare Pages (web):** build from the repo root, build command `bun run build`, output `apps/web/dist`, env `VITE_API_URL=https://api.<domain>`.
-- **Render (API):** create the service from `render.yaml`, set the secret env values (including `DATABASE_URL` and `ADMIN_PASSWORD_HASH`) and the site's `SITE_ORIGIN` (not a secret) in the dashboard and add `portfolio.md` as a Secret File (`CHAT_KNOWLEDGE_PATH=/etc/secrets/portfolio.md`).
-- **DNS:** `<domain>` to Cloudflare Pages, `api.<domain>` to Render. The `api.<domain>` record must be DNS-only (Cloudflare grey cloud, not proxied) so Render's proxy is the only hop.
+Production runs on Cloudflare Pages (web, `<domain>`), Render (API, `api.<domain>`) and Neon (Postgres, `main` branch). Pages and Render redeploy on every push to `main`.
 
-The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.
+### 1. Prepare
 
-`ALLOWED_ORIGINS` is a comma-separated list of exact origins: scheme + host + optional port, no trailing slash and no path (for example `https://example.com,http://localhost:3000`).
+1. OpenRouter: create an API key with a monthly spending limit and pick a model.
+2. Neon: a free project in AWS `eu-central-1` (next to Render's Frankfurt region) with a `dev` branch for local work; the `main` branch is production.
+3. Admin password: at least 12 characters, hashed with `bun run admin:hash`. Render takes the raw `$argon2id$...` value from stdout; local env files take the escaped line from stderr. Never store the plain password.
+4. Production content: if Neon `main` is empty, seed it once with `NODE_ENV=production bun run db:seed` (needs `apps/api/.env.production.local`), then replace the sample content through Admin. The API applies migrations at startup either way.
+5. Optional: check the image builds with `docker build -f apps/api/Dockerfile -t portfolio-api .`.
 
-The OpenAI-compatible adapter sends `stream_options: { include_usage: true }`; a few older OpenAI-compatible servers may reject it.
+### 2. Render (API)
 
-Reasoning models spend part of the output budget thinking before they answer. `LLM_MAX_TOKENS` (default `1500`) sets that budget, and `LLM_REASONING_EFFORT` (`none`, `minimal`, `low`, `medium` or `high`) sends OpenRouter's `reasoning: { effort }`; leave it empty for providers that don't support it. If the API logs `"empty":true`, the model used the whole budget without answering: lower the effort or raise `LLM_MAX_TOKENS`.
+1. **New > Blueprint**, connect the repo, branch `main`. `render.yaml` defines `portfolio-api`: a free Docker web service in Frankfurt (Render can't change the region later) with the `/api/health` check and the non-secret env values.
+2. Render asks for the `sync: false` values once, while creating the Blueprint; later, edit them in the service's **Environment** tab: `LLM_API_KEY`, `LLM_MODEL`, `DATABASE_URL` (Neon `main`), `ADMIN_PASSWORD_HASH` (the raw hash; the dashboard doesn't expand `$`), `SITE_ORIGIN=https://<domain>` and `ALLOWED_ORIGINS=https://<domain>`.
+3. **Environment > Secret Files**: add `portfolio.md` with the contents of `apps/api/knowledge/portfolio.md`; it is mounted at `/etc/secrets/portfolio.md`, which `CHAT_KNOWLEDGE_PATH` points to. Until it exists, startup fails with `CHAT_KNOWLEDGE_PATH does not point to a readable file`.
+4. Check that `https://<service>.onrender.com/api/health` returns `{"ok":true}`. If startup fails, the **Logs** tab names the missing or invalid variable.
+5. **Settings > Custom Domains**: add `api.<domain>` and note the CNAME target Render shows.
 
-### Owner checklist
+### 3. Cloudflare Pages (web)
 
-1. Create an OpenRouter API key with a monthly spending limit.
-2. Revoke the old Gemini key in Google AI Studio and delete the old value from the root `.env.local`.
-3. Buy the domain.
-4. Build the image to check it before deploying: `docker build -f apps/api/Dockerfile -t portfolio-api .`.
-5. Create the Render service from `render.yaml` (region `frankfurt`, which Render can't change after creation), set the env values and add `portfolio.md` as a Secret File.
-6. Create the Cloudflare Pages project and set `VITE_API_URL`.
-7. Point DNS for the domain and the `api.` subdomain.
-8. Check the chat manually with the real key.
-9. Check the rate limiter sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
+1. **Workers & Pages > Create**, choose **Pages** (the Workers flow expects a `wrangler` config this repo doesn't have) and import the Git repo.
+2. Production branch `main`, framework preset None, build command `bun run build`, build output directory `apps/web/dist`, root directory empty.
+3. Environment variables: `VITE_API_URL=https://api.<domain>` (baked in at build time, so set it before the first build) and `BUN_VERSION` matching `packageManager` in `package.json`. Node comes from `.nvmrc`.
+4. **Custom domains**: add `<domain>`. With the zone in the same Cloudflare account, Pages creates the DNS record and the certificate.
 
-### Owner checklist: content API and password admin
+The build has no `404.html`, so Pages serves the app for every path and reloading a route such as `/projects` works.
 
-1. Create a Neon project (free plan) and a `dev` branch; put the `dev` connection string in `apps/api/.env.local` and the main branch's in Render's `DATABASE_URL`.
-2. Run the seed once against each empty database: `bun run db:seed` for `dev`, `NODE_ENV=production bun run db:seed` for `main` (reads `apps/api/.env.production.local`). Skip it for a database that already has content.
-3. Set `SITE_ORIGIN` on Render to the site's origin (it must also be in `ALLOWED_ORIGINS`).
-4. Choose an admin password of at least 12 characters, run `bun run admin:hash`, and set the raw `$argon2id$...` value from stdout as `ADMIN_PASSWORD_HASH` on Render (secret; the dashboard does not expand `$`). Locally use the escaped line from stderr instead. Never store the plain password anywhere.
-5. Recovery or rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` and redeploy; all existing sessions end. Unsetting it disables admin login.
-6. Delete the Firebase project when the new admin works.
-7. Manual check: log in with the password, try a wrong one (`ACCESS_DENIED.`), log out, log in, create, edit and delete a project, edit About and confirm Projects and About show the changes.
+### 4. DNS (Cloudflare)
+
+1. Add a `CNAME` record named `api` that points to Render's target, with proxy status **DNS only** (grey cloud), then click **Verify** in Render's Custom Domains.
+2. Keep it DNS only after the certificate is issued: the rate limit needs Render to be the only proxy in front of the API.
+3. `www` is optional: leave it out, or redirect it to `https://<domain>` with a Redirect Rule. Either way, `ALLOWED_ORIGINS` only needs `https://<domain>`.
+
+### 5. Check it live
+
+1. `https://api.<domain>/api/health` returns `{"ok":true}`, the site loads and reloading `/projects`, `/about` and `/chat` works.
+2. The chat answers with the real key.
+3. Admin: a wrong password shows `ACCESS_DENIED.`; log in, create, edit and delete a project, edit About, confirm Projects and About show the changes, log out.
+4. The rate limit sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
+
+### Operating notes
+
+- Admin password rotation: run `bun run admin:hash` with a new password, replace `ADMIN_PASSWORD_HASH` on Render (and in your local env files) and redeploy; all existing sessions end. Unsetting it disables admin login.
+- The free Render service spins down when idle, so the first request after a pause is slow; the Home boot lines and the archive "waking" state cover that wait.
+- The API rate limit keys on the last `X-Forwarded-For` entry, which assumes a proxy that appends it (Render does). Do not expose the container directly.
+- `ALLOWED_ORIGINS` is a comma-separated list of exact origins: scheme + host + optional port, no trailing slash and no path (for example `https://example.com,http://localhost:3000`). `SITE_ORIGIN` must be one of them.
+- The OpenAI-compatible adapter sends `stream_options: { include_usage: true }`; a few older OpenAI-compatible servers may reject it.
+- Reasoning models spend part of the output budget thinking before they answer. `LLM_MAX_TOKENS` (default `1500`) sets that budget, and `LLM_REASONING_EFFORT` (`none`, `minimal`, `low`, `medium` or `high`) sends OpenRouter's `reasoning: { effort }`; leave it empty for providers that don't support it. If the API logs `"empty":true`, the model used the whole budget without answering: lower the effort or raise `LLM_MAX_TOKENS`.
