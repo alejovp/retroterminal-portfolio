@@ -4,6 +4,7 @@ import {
   CHAT_ERROR_CODES,
   MAX_ASSISTANT_CHARS,
   MAX_MESSAGES,
+  STREAM_HEARTBEAT,
   type ChatErrorCode,
 } from '@portfolio/shared/limits';
 import type { ChatMessageInput } from '@portfolio/shared';
@@ -97,12 +98,14 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
           if (chunk.done) {
             break;
           }
-          const text = decoder.decode(chunk.value, { stream: true });
+          const text = decoder
+            .decode(chunk.value, { stream: true })
+            .replaceAll(STREAM_HEARTBEAT, '');
           if (text) {
             yield text;
           }
         }
-        const tail = decoder.decode();
+        const tail = decoder.decode().replaceAll(STREAM_HEARTBEAT, '');
         if (tail) {
           yield tail;
         }

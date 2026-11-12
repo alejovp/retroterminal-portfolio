@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { createApp, type LogEntry } from './app';
 import { createRateLimiter } from './chat/rate-limit';
 import type { ChatProvider } from './chat/provider';
@@ -18,11 +19,16 @@ async function contentDeps() {
 
 type Input = Parameters<ChatProvider['stream']>[0];
 
+const stripHeartbeats = (text: string) => text.replaceAll(STREAM_HEARTBEAT, '');
+
+const countHeartbeats = (text: string) => text.length - stripHeartbeats(text).length;
+
 async function setup(
   behavior: (input: Input) => AsyncIterable<string> = async function* () {
     yield 'Hel';
     yield 'lo';
   },
+  chatHeartbeatMs?: number,
 ) {
   const inputs: Input[] = [];
   const logs: LogEntry[] = [];
@@ -39,6 +45,7 @@ async function setup(
     allowedOrigins: ['https://site.dev'],
     limiter: createRateLimiter(),
     log: (e) => logs.push(e),
+    ...(chatHeartbeatMs ? { chatHeartbeatMs } : {}),
   });
   const post = (body: unknown, headers: Record<string, string> = {}) =>
     app.request('/api/chat', {
@@ -64,7 +71,39 @@ describe('app', () => {
     const res = await post(valid);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toStartWith('text/plain');
-    expect(await res.text()).toBe('Hello');
+    expect(stripHeartbeats(await res.text())).toBe('Hello');
+  });
+
+  test('responds with a heartbeat before the provider sends anything', async () => {
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    const { post } = await setup(async function* () {
+      await released;
+      yield 'late';
+    });
+    const res = await post(valid);
+    expect(res.status).toBe(200);
+    const reader = res.body!.getReader();
+    const first = await reader.read();
+    expect(new TextDecoder().decode(first.value)).toBe(STREAM_HEARTBEAT);
+    release();
+    let rest = '';
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      rest += new TextDecoder().decode(chunk.value);
+    }
+    expect(stripHeartbeats(rest)).toBe('late');
+  });
+
+  test('keeps sending heartbeats while the provider is silent', async () => {
+    const { post, logs } = await setup(async function* () {
+      await new Promise((r) => setTimeout(r, 60));
+      yield 'done';
+    }, 10);
+    const text = await (await post(valid)).text();
+    expect(countHeartbeats(text)).toBeGreaterThanOrEqual(3);
+    expect(stripHeartbeats(text)).toBe('done');
+    expect(logs[0]!.status).toBe(200);
+    expect('empty' in logs[0]!).toBe(false);
   });
 
   test('a reply with text is not flagged empty', async () => {
@@ -78,7 +117,7 @@ describe('app', () => {
     const { post, logs } = await setup(async function* () {});
     const res = await post(valid);
     expect(res.status).toBe(200);
-    expect(await res.text()).toBe('');
+    expect(stripHeartbeats(await res.text())).toBe('');
     expect(logs.length).toBe(1);
     expect(logs[0]!.status).toBe(200);
     expect(logs[0]!.empty).toBe(true);
@@ -121,13 +160,20 @@ describe('app', () => {
   });
 
   test('provider fails before first chunk', async () => {
-    const { post } = await setup(async function* () {
+    const { post, logs } = await setup(async function* () {
       yield* [];
       throw new Error('boom');
     });
     const res = await post(valid);
-    expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ error: 'UPSTREAM_ERROR' });
+    expect(res.status).toBe(200);
+    const failure = await res.text().then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(Error);
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(502);
+    expect('empty' in logs[0]!).toBe(false);
   });
 
   test('provider fails mid-stream', async () => {
@@ -138,6 +184,7 @@ describe('app', () => {
     const res = await post(valid);
     expect(res.status).toBe(200);
     const reader = res.body!.getReader();
+    await reader.read();
     const first = await reader.read();
     expect(new TextDecoder().decode(first.value)).toBe('Hel');
     const failure = await reader.read().then(
@@ -223,7 +270,7 @@ describe('app', () => {
       yield* [];
       throw new Error('boom');
     });
-    await failing.post(valid);
+    await (await failing.post(valid)).text().catch(() => undefined);
     expect(failing.logs[0]!.status).toBe(502);
     expect(typeof failing.logs[0]!.latencyMs).toBe('number');
   });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ApiError } from './api-error';
-import { createQueries, queryKeys } from './queries';
-import { createQueryClient } from './query-client';
+import { createHealthQuery, createQueries, queryKeys } from './queries';
+import { createQueryClient, RequestTimeoutError } from './query-client';
 
 const about = { bio: ['Hello'], skills: ['TS'] };
 
@@ -129,5 +129,24 @@ describe('request signals', () => {
     expect(received).toBeDefined();
     await Bun.sleep(40);
     expect(received!.aborted).toBe(true);
+  });
+});
+
+describe('healthQuery', () => {
+  test('resolves once the API answers', async () => {
+    const query = createHealthQuery(async () => undefined, 20);
+    expect(await createQueryClient().fetchQuery(query)).toBe(true);
+  });
+
+  test('fails with a timeout when the API never answers', async () => {
+    let attempts = 0;
+    const hang = (signal: AbortSignal) =>
+      new Promise<void>((_, reject) => {
+        attempts += 1;
+        signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      });
+    const query = createHealthQuery(hang, 20);
+    await expect(createQueryClient().fetchQuery(query)).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(attempts).toBe(1);
   });
 });

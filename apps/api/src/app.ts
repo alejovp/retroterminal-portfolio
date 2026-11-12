@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { validator } from 'hono/validator';
 import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
+import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { buildSystemPrompt } from './chat/prompt';
 import type { RateLimiter } from './chat/rate-limit';
 import type { ChatProvider, ChatUsage } from './chat/provider';
@@ -29,15 +30,38 @@ export type AppDeps = {
   siteOrigin: string;
   log?: (e: LogEntry) => void;
   now?: () => number;
+  chatHeartbeatMs?: number;
 };
 
+export const CHAT_HEARTBEAT_MS = 10_000;
+
+const TIMED_OUT = Symbol('timed out');
+
+function waitAtMost<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => resolve(TIMED_OUT), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function ignoreFailureUntilAwaited() {
+  return undefined;
+}
+
 export function createApp(deps: AppDeps) {
-  const { provider, allowedOrigins, limiter, log, now = Date.now } = deps;
+  const {
+    provider,
+    allowedOrigins,
+    limiter,
+    log,
+    now = Date.now,
+    chatHeartbeatMs: heartbeatMs = CHAT_HEARTBEAT_MS,
+  } = deps;
   const system = buildSystemPrompt(deps.knowledge);
 
   const invalid: ChatErrorBody = { error: 'INVALID_INPUT' };
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
-  const upstream: ChatErrorBody = { error: 'UPSTREAM_ERROR' };
 
   const record = (
     started: number,
@@ -120,29 +144,42 @@ export function createApp(deps: AppDeps) {
         const iterator = provider
           .stream({ system, messages, onUsage: (u) => (usage = u) }, controller.signal)
           [Symbol.asyncIterator]();
-        let first: IteratorResult<string>;
-        try {
-          first = await iterator.next();
-        } catch {
-          record(started, 502);
-          return c.json(upstream, 502);
-        }
         const encoder = new TextEncoder();
-        let pending: IteratorResult<string> | undefined = first;
+        const heartbeat = encoder.encode(STREAM_HEARTBEAT);
+        const askModelForNextChunk = () => {
+          const request = iterator.next();
+          request.catch(ignoreFailureUntilAwaited);
+          return request;
+        };
+        let nextChunk: Promise<IteratorResult<string>> | undefined = askModelForNextChunk();
+        let sentFirstHeartbeat = false;
         let logged = false;
         let sentText = false;
-        const finish = () => {
+        const finish = (status = 200) => {
           if (logged) {
             return;
           }
           logged = true;
-          record(started, 200, usage, !sentText);
+          const replyWasEmpty = status === 200 && !sentText;
+          record(started, status, usage, replyWasEmpty);
         };
         const readable = new ReadableStream<Uint8Array>({
           async pull(streamController) {
+            if (!sentFirstHeartbeat) {
+              sentFirstHeartbeat = true;
+              streamController.enqueue(heartbeat);
+              return;
+            }
             try {
-              const result = pending ?? (await iterator.next());
-              pending = undefined;
+              if (nextChunk === undefined) {
+                nextChunk = askModelForNextChunk();
+              }
+              const result = await waitAtMost(nextChunk, heartbeatMs);
+              if (result === TIMED_OUT) {
+                streamController.enqueue(heartbeat);
+                return;
+              }
+              nextChunk = undefined;
               if (result.done) {
                 streamController.close();
                 finish();
@@ -154,7 +191,11 @@ export function createApp(deps: AppDeps) {
               }
             } catch {
               streamController.error(new Error('UPSTREAM_ERROR'));
-              finish();
+              if (sentText) {
+                finish(200);
+              } else {
+                finish(502);
+              }
             }
           },
           cancel() {

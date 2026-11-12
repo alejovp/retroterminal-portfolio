@@ -94,4 +94,26 @@ describe('wakeApi', () => {
     const client = createContentClient({ baseUrl: 'http://test', fetch: failingFetch });
     await expect(client.wakeApi()).resolves.toBeUndefined();
   });
+
+  test('passes the signal to fetch', async () => {
+    const { fn, calls } = jsonFetch(200, { ok: true });
+    const client = createContentClient({ baseUrl: 'http://test', fetch: fn });
+    const controller = new AbortController();
+    await client.wakeApi(controller.signal);
+    expect(calls[0]!.init?.signal).toBeDefined();
+  });
+
+  test('rejects when the signal aborts', async () => {
+    const hanging = ((_: RequestInfo | URL, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () =>
+          reject(new DOMException('aborted', 'AbortError')),
+        );
+      })) as unknown as typeof fetch;
+    const client = createContentClient({ baseUrl: 'http://test', fetch: hanging });
+    const controller = new AbortController();
+    const pending = client.wakeApi(controller.signal);
+    controller.abort();
+    await expect(pending).rejects.toBeDefined();
+  });
 });

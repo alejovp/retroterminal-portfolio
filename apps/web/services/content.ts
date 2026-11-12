@@ -15,11 +15,13 @@ export function createContentClient(opts: { baseUrl: string; fetch?: typeof fetc
   const client = hc<AppType>(opts.baseUrl, opts.fetch ? { fetch: opts.fetch } : undefined);
 
   return {
-    async wakeApi(): Promise<void> {
+    async wakeApi(signal?: AbortSignal): Promise<void> {
       try {
-        await client.api.health.$get();
-      } catch {
-        return;
+        await client.api.health.$get(undefined, { init: { signal } });
+      } catch (error) {
+        if (signal?.aborted) {
+          throw error;
+        }
       }
     },
 
@@ -44,8 +46,8 @@ function getDefaultClient() {
   return defaultClient;
 }
 
-export function wakeApi(): Promise<void> {
-  return getDefaultClient().wakeApi();
+export function wakeApi(signal?: AbortSignal): Promise<void> {
+  return getDefaultClient().wakeApi(signal);
 }
 
 export function getProjects(signal?: AbortSignal): Promise<Project[]> {
