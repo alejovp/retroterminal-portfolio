@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const css = readFileSync(join(root, 'index.css'), 'utf8');
+const css = readFileSync(join(root, 'src', 'index.css'), 'utf8');
 
 const preloaded = [...html.matchAll(/<link[^>]*rel="preload"[^>]*>/g)]
   .map((m) => m[0])

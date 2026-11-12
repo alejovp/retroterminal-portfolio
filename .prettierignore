@@ -1,2 +1,2 @@
 apps/api/drizzle/meta/**
-apps/web/routeTree.gen.ts
+apps/web/src/routeTree.gen.ts
