@@ -7,7 +7,7 @@ export type ApiEnv = {
   knowledge: string;
   allowedOrigins: string[];
   port: number;
-  llmMaxTokens: number;
+  llmMaxTokens?: number;
   llmReasoningEffort?: ReasoningEffort;
   databaseUrl: string;
   adminPasswordHash?: string;
@@ -32,7 +32,7 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.string()).min(1)),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
-  LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(32000).default(1500),
+  LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(32000).optional(),
   LLM_REASONING_EFFORT: z.enum(reasoningEfforts).optional(),
   DATABASE_URL: z.string().min(1),
   ADMIN_PASSWORD_HASH: z.string().startsWith('$argon2id$').optional(),
@@ -88,7 +88,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     knowledge,
     allowedOrigins: env.ALLOWED_ORIGINS,
     port: env.PORT,
-    llmMaxTokens: env.LLM_MAX_TOKENS,
+    ...(env.LLM_MAX_TOKENS ? { llmMaxTokens: env.LLM_MAX_TOKENS } : {}),
     ...(env.LLM_REASONING_EFFORT ? { llmReasoningEffort: env.LLM_REASONING_EFFORT } : {}),
     databaseUrl: env.DATABASE_URL,
     ...(env.ADMIN_PASSWORD_HASH ? { adminPasswordHash: env.ADMIN_PASSWORD_HASH } : {}),

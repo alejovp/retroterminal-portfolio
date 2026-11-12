@@ -29,7 +29,7 @@ describe('loadEnv', () => {
     expect(env.port).toBe(8080);
     expect(env.allowedOrigins).toEqual(['https://a.dev', 'http://localhost:3000']);
     expect(env.knowledge).toBe(knowledgeText);
-    expect(env.llmMaxTokens).toBe(1500);
+    expect(env.llmMaxTokens).toBeUndefined();
     expect(env.llmReasoningEffort).toBeUndefined();
   });
 
@@ -41,7 +41,7 @@ describe('loadEnv', () => {
 
   test('treats empty LLM_MAX_TOKENS and LLM_REASONING_EFFORT as unset', async () => {
     const env = await loadEnv({ ...valid, LLM_MAX_TOKENS: '', LLM_REASONING_EFFORT: '' });
-    expect(env.llmMaxTokens).toBe(1500);
+    expect(env.llmMaxTokens).toBeUndefined();
     expect(env.llmReasoningEffort).toBeUndefined();
   });
 

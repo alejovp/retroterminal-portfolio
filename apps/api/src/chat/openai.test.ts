@@ -36,7 +36,7 @@ async function collect(it: AsyncIterable<string>) {
   return out;
 }
 
-const base = { baseURL: 'http://x', apiKey: 'k', model: 'm', maxTokens: 1500 };
+const base = { baseURL: 'http://x', apiKey: 'k', model: 'm' };
 
 describe('createOpenAIProvider', () => {
   test('sends the expected request body and signal', async () => {
@@ -61,7 +61,7 @@ describe('createOpenAIProvider', () => {
     expect(body.model).toBe('m');
     expect(body.stream).toBe(true);
     expect(body.temperature).toBe(0.4);
-    expect(body.max_tokens).toBe(1500);
+    expect('max_tokens' in body).toBe(false);
     expect(body.stream_options).toEqual({ include_usage: true });
     expect('reasoning' in body).toBe(false);
     expect(body.messages).toEqual([
@@ -71,6 +71,13 @@ describe('createOpenAIProvider', () => {
       { role: 'user', content: 'c' },
     ]);
     expect(options.signal).toBe(signal);
+  });
+
+  test('sends max_tokens when configured', async () => {
+    const { client, calls } = fakeClient([]);
+    const provider = createOpenAIProvider({ ...base, maxTokens: 800, client });
+    await collect(provider.stream({ system: 'S', messages: [] }, new AbortController().signal));
+    expect(calls[0]!.body.max_tokens).toBe(800);
   });
 
   test('sends the reasoning effort when configured', async () => {

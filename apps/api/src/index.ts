@@ -29,7 +29,7 @@ const app = createApp({
     baseURL: env.llmBaseUrl,
     apiKey: env.llmApiKey,
     model: env.llmModel,
-    maxTokens: env.llmMaxTokens,
+    ...(env.llmMaxTokens ? { maxTokens: env.llmMaxTokens } : {}),
     reasoningEffort: env.llmReasoningEffort,
   }),
   knowledge: env.knowledge,
