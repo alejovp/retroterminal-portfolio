@@ -1,5 +1,6 @@
 import { jsonResponse, render, screen, stubFetch } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
+import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { TerminalChat } from './TerminalChat';
 
 const input = () => screen.getByPlaceholderText('ENTER COMMAND...');
@@ -18,6 +19,24 @@ describe('TerminalChat', () => {
       messages: [{ role: 'user', content: 'who are you?' }],
     });
     expect(input()).toHaveValue('');
+  });
+
+  test('shows the thinking line while the reply has no text yet', async () => {
+    stubFetch(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode(STREAM_HEARTBEAT));
+            },
+          }),
+        ),
+    );
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+
+    expect(await screen.findByText('> THINKING...')).toBeInTheDocument();
   });
 
   test('shows the rate limit line when the API refuses', async () => {
