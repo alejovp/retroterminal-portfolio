@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { MAX_ASSISTANT_CHARS, MAX_MESSAGES } from '@portfolio/shared/limits';
+import { MAX_ASSISTANT_CHARS, MAX_MESSAGES, STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import type { ChatMessage } from '@/types';
 import { ChatError, createChatClient, toApiMessages } from './chat';
 
@@ -127,6 +127,16 @@ describe('stream', () => {
     const out = await collect(client.stream(history, new AbortController().signal));
     expect(out.join('')).toBe('é');
   });
+
+  test('drops heartbeats and yields only text', async () => {
+    const hb = STREAM_HEARTBEAT;
+    const { fn } = streamFetch([enc(hb), enc(hb + hb), enc(`Hel${hb}`), enc('lo')]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    expect(await collect(client.stream(history, new AbortController().signal))).toEqual([
+      'Hel',
+      'lo',
+    ]);
+  });
 });
 
 describe('errors', () => {
@@ -184,6 +194,23 @@ describe('errors', () => {
       err = e;
     }
     expect(got).toEqual(['part']);
+    expect(err).toBeInstanceOf(ChatError);
+    expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
+  });
+
+  test('body error after only heartbeats throws without yielding', async () => {
+    const { fn } = streamFetch([enc(STREAM_HEARTBEAT)], true);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    const got: string[] = [];
+    let err: unknown;
+    try {
+      for await (const c of client.stream(history, new AbortController().signal)) {
+        got.push(c);
+      }
+    } catch (e) {
+      err = e;
+    }
+    expect(got).toEqual([]);
     expect(err).toBeInstanceOf(ChatError);
     expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
   });

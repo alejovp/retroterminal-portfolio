@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { validator } from 'hono/validator';
 import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
+import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { buildSystemPrompt } from './chat/prompt';
 import type { RateLimiter } from './chat/rate-limit';
 import type { ChatProvider, ChatUsage } from './chat/provider';
@@ -29,15 +30,32 @@ export type AppDeps = {
   siteOrigin: string;
   log?: (e: LogEntry) => void;
   now?: () => number;
+  chatHeartbeatMs?: number;
 };
 
+export const CHAT_HEARTBEAT_MS = 10_000;
+
+function raceTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 export function createApp(deps: AppDeps) {
-  const { provider, allowedOrigins, limiter, log, now = Date.now } = deps;
+  const {
+    provider,
+    allowedOrigins,
+    limiter,
+    log,
+    now = Date.now,
+    chatHeartbeatMs: heartbeatMs = CHAT_HEARTBEAT_MS,
+  } = deps;
   const system = buildSystemPrompt(deps.knowledge);
 
   const invalid: ChatErrorBody = { error: 'INVALID_INPUT' };
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
-  const upstream: ChatErrorBody = { error: 'UPSTREAM_ERROR' };
 
   const record = (
     started: number,
@@ -120,28 +138,34 @@ export function createApp(deps: AppDeps) {
         const iterator = provider
           .stream({ system, messages, onUsage: (u) => (usage = u) }, controller.signal)
           [Symbol.asyncIterator]();
-        let first: IteratorResult<string>;
-        try {
-          first = await iterator.next();
-        } catch {
-          record(started, 502);
-          return c.json(upstream, 502);
-        }
         const encoder = new TextEncoder();
-        let pending: IteratorResult<string> | undefined = first;
+        const heartbeat = encoder.encode(STREAM_HEARTBEAT);
+        let pending: Promise<IteratorResult<string>> | undefined = iterator.next();
+        pending.catch(() => undefined);
+        let greeted = false;
         let logged = false;
         let sentText = false;
-        const finish = () => {
+        const finish = (status = 200) => {
           if (logged) {
             return;
           }
           logged = true;
-          record(started, 200, usage, !sentText);
+          record(started, status, usage, status === 200 && !sentText);
         };
         const readable = new ReadableStream<Uint8Array>({
           async pull(streamController) {
+            if (!greeted) {
+              greeted = true;
+              streamController.enqueue(heartbeat);
+              return;
+            }
             try {
-              const result = pending ?? (await iterator.next());
+              pending ??= iterator.next();
+              const result = await raceTimeout(pending, heartbeatMs);
+              if (result === undefined) {
+                streamController.enqueue(heartbeat);
+                return;
+              }
               pending = undefined;
               if (result.done) {
                 streamController.close();
@@ -154,7 +178,7 @@ export function createApp(deps: AppDeps) {
               }
             } catch {
               streamController.error(new Error('UPSTREAM_ERROR'));
-              finish();
+              finish(sentText ? 200 : 502);
             }
           },
           cancel() {
