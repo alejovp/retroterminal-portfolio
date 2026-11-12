@@ -102,9 +102,7 @@ export const TerminalChat: React.FC = () => {
         })}
         {isLoading && messages[messages.length - 1]?.text === '' && (
           <div className="flex justify-start">
-            <div className="text-green-500 animate-pulse text-xs md:text-sm">
-              {'>'} PROCESSING...
-            </div>
+            <div className="text-green-500 animate-pulse text-xs md:text-sm">{'>'} THINKING...</div>
           </div>
         )}
         <div ref={messagesEndRef} />
