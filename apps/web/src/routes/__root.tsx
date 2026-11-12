@@ -5,7 +5,7 @@ import { NotFound } from '@/components/shared/NotFound/NotFound';
 import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { healthQuery } from '../services/queries';
-import { MonitorChasis } from '@/components/shared/MonitorChasis/MonitorChasis';
+import { MonitorChassis } from '@/components/shared/MonitorChassis/MonitorChassis';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -20,7 +20,7 @@ function RootLayout() {
   }, [queryClient]);
 
   return (
-    <MonitorChasis>
+    <MonitorChassis>
       <header className="shrink-0 px-4 pt-4 pb-2 md:px-6 md:pt-6">
         <div className="flex justify-between items-center text-[#ffb000]/60 font-mono text-[10px] md:text-xs mb-2 border-b border-[#ffb000]/20 pb-1">
           <span>/// SYSTEM_READY</span>
@@ -36,6 +36,6 @@ function RootLayout() {
           </ChatSessionProvider>
         </div>
       </main>
-    </MonitorChasis>
+    </MonitorChassis>
   );
 }

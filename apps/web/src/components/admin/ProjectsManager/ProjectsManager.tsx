@@ -96,26 +96,42 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
         </h3>
         <div className="grid gap-4">
           <div>
-            <label className="block text-xs mb-1 opacity-70">TITLE</label>
+            <label
+              htmlFor="project-title"
+              className="block text-xs mb-1 opacity-70"
+            >
+              TITLE
+            </label>
             <input
+              id="project-title"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
               value={editForm.title || ''}
               onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-xs mb-1 opacity-70">YEAR</label>
+            <label
+              htmlFor="project-year"
+              className="block text-xs mb-1 opacity-70"
+            >
+              YEAR
+            </label>
             <input
+              id="project-year"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
               value={editForm.year || ''}
               onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-xs mb-1 opacity-70">
+            <label
+              htmlFor="project-order"
+              className="block text-xs mb-1 opacity-70"
+            >
               ORDER <span className="opacity-60">(-1000…1000)</span>
             </label>
             <input
+              id="project-order"
               type="number"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
               step={1}
@@ -124,26 +140,42 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
             />
           </div>
           <div>
-            <label className="block text-xs mb-1 opacity-70">DESCRIPTION</label>
+            <label
+              htmlFor="project-description"
+              className="block text-xs mb-1 opacity-70"
+            >
+              DESCRIPTION
+            </label>
             <textarea
+              id="project-description"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000] h-24"
               value={editForm.description || ''}
               onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
             />
           </div>
           <div>
-            <label className="block text-xs mb-1 opacity-70">TAGS (Comma Separated)</label>
+            <label
+              htmlFor="project-tags"
+              className="block text-xs mb-1 opacity-70"
+            >
+              TAGS (Comma Separated)
+            </label>
             <input
+              id="project-tags"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
               value={tagsText}
               onChange={(e) => setTagsText(e.target.value)}
             />
           </div>
           <div>
-            <label className="block text-xs mb-1 opacity-70">
+            <label
+              htmlFor="project-link"
+              className="block text-xs mb-1 opacity-70"
+            >
               LINK URL <span className="opacity-60">(https://…, optional)</span>
             </label>
             <input
+              id="project-link"
               className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
               value={editForm.link || ''}
               onChange={(e) => setEditForm({ ...editForm, link: e.target.value })}

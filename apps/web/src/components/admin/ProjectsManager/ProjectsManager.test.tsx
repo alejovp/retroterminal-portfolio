@@ -57,9 +57,9 @@ describe('ProjectsManager', () => {
     await user.click(screen.getByRole('button', { name: '[EDIT]' }));
 
     expect(screen.getByText(/EDIT_ENTRY/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue('First Project')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('React, Three.js')).toBeInTheDocument();
-    expect(screen.getByRole('spinbutton')).toHaveValue(3);
+    expect(screen.getByLabelText('TITLE')).toHaveValue('First Project');
+    expect(screen.getByLabelText(/TAGS/)).toHaveValue('React, Three.js');
+    expect(screen.getByLabelText(/ORDER/)).toHaveValue(3);
   });
 
   test('cancel closes the form', async () => {
@@ -78,13 +78,12 @@ describe('ProjectsManager', () => {
     const { user, onStatus } = renderManager();
 
     await user.click(screen.getByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' }));
-    const [title, year, description, tags, link] = screen.getAllByRole('textbox');
-    await user.type(title, 'New Project');
-    await user.clear(year);
-    await user.type(year, '2026');
-    await user.type(description, 'Fresh.');
-    await user.type(tags, 'Bun, Hono');
-    await user.type(link, ' https://example.com ');
+    await user.type(screen.getByLabelText('TITLE'), 'New Project');
+    await user.clear(screen.getByLabelText('YEAR'));
+    await user.type(screen.getByLabelText('YEAR'), '2026');
+    await user.type(screen.getByLabelText('DESCRIPTION'), 'Fresh.');
+    await user.type(screen.getByLabelText(/TAGS/), 'Bun, Hono');
+    await user.type(screen.getByLabelText(/LINK URL/), ' https://example.com ');
     await user.click(screen.getByRole('button', { name: 'SAVE_CHANGES' }));
 
     const post = calls.find((call) => call.method === 'POST');

@@ -1,6 +1,6 @@
 import { ThreeScene } from '@/components/shared/ThreeScene/ThreeScene';
 
-export const MonitorChasis: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="w-full h-dvh bg-[#050505] flex items-center justify-center md:p-2 overflow-hidden">
       {/* MONITOR CHASSIS */}

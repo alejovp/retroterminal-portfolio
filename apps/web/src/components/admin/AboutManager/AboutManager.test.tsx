@@ -36,18 +36,16 @@ function renderManager(about: AboutData | null) {
 describe('AboutManager', () => {
   test('fills the fields from the saved about content', () => {
     renderManager({ bio: ['First.', 'Second.'], skills: ['React', 'Bun'] });
-    const [bio, skills] = screen.getAllByRole('textbox');
 
-    expect(bio).toHaveValue('First.\n\nSecond.');
-    expect(skills).toHaveValue('React\nBun');
+    expect(screen.getByLabelText(/BIO_DATA/)).toHaveValue('First.\n\nSecond.');
+    expect(screen.getByLabelText(/SKILLS_MATRIX/)).toHaveValue('React\nBun');
   });
 
   test('starts empty when there is no about content yet', () => {
     renderManager(null);
-    const [bio, skills] = screen.getAllByRole('textbox');
 
-    expect(bio).toHaveValue('');
-    expect(skills).toHaveValue('');
+    expect(screen.getByLabelText(/BIO_DATA/)).toHaveValue('');
+    expect(screen.getByLabelText(/SKILLS_MATRIX/)).toHaveValue('');
     expect(screen.getByRole('button', { name: 'EXECUTE_UPDATE' })).toBeEnabled();
   });
 
@@ -55,7 +53,7 @@ describe('AboutManager', () => {
     const saved = { bio: ['First.'], skills: ['Go'] };
     const calls = stubFetch(() => jsonResponse(saved));
     const { user, onStatus } = renderManager({ bio: ['First.'], skills: ['React'] });
-    const [, skills] = screen.getAllByRole('textbox');
+    const skills = screen.getByLabelText(/SKILLS_MATRIX/);
 
     await user.clear(skills);
     await user.type(skills, 'Go');

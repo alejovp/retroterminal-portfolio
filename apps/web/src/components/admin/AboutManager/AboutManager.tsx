@@ -52,18 +52,28 @@ export const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
     <div className="grid gap-6">
       {loadError && <ErrorBox message={loadError} />}
       <div>
-        <label className="block text-[#ffb000] mb-2 font-bold">
+        <label
+          htmlFor="about-bio"
+          className="block text-[#ffb000] mb-2 font-bold"
+        >
           BIO_DATA (Separate paragraphs with double newlines)
         </label>
         <textarea
+          id="about-bio"
           className="w-full h-64 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
           value={rawBio}
           onChange={(e) => setRawBio(e.target.value)}
         />
       </div>
       <div>
-        <label className="block text-[#ffb000] mb-2 font-bold">SKILLS_MATRIX (One per line)</label>
+        <label
+          htmlFor="about-skills"
+          className="block text-[#ffb000] mb-2 font-bold"
+        >
+          SKILLS_MATRIX (One per line)
+        </label>
         <textarea
+          id="about-skills"
           className="w-full h-48 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
           value={rawSkills}
           onChange={(e) => setRawSkills(e.target.value)}
