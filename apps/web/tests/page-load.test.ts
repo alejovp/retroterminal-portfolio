@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const app = readFileSync(join(root, 'routes', '__root.tsx'), 'utf8');
+const app = readFileSync(join(root, 'src', 'routes', '__root.tsx'), 'utf8');
 
 describe('page load', () => {
   test('uses AVP-2026 as the title before a route sets one', () => {

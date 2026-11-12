@@ -16,8 +16,8 @@ export default defineConfig(() => {
     plugins: [
       tanstackRouter({
         target: 'react',
-        routesDirectory: './routes',
-        generatedRouteTree: './routeTree.gen.ts',
+        routesDirectory: './src/routes',
+        generatedRouteTree: './src/routeTree.gen.ts',
         autoCodeSplitting: true,
       }),
       react(),
@@ -25,7 +25,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(__dirname, 'src'),
       },
     },
   };
