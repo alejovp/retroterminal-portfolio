@@ -1,74 +1,51 @@
-import { setupDom } from '../../../../tests/dom';
-import { afterEach, describe, expect, test } from 'bun:test';
-import { render } from '@testing-library/react';
-import { jsonResponse, setupUser, stubFetch } from '../../../../tests/render';
-import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
+import { jsonResponse, render, screen, stubFetch } from '../../../../tests/test-utils';
+import { describe, expect, test } from 'bun:test';
 import { TerminalChat } from './TerminalChat';
 
-setupDom();
-
-let restoreFetch = () => {};
-
-afterEach(() => {
-  restoreFetch();
-});
-
-function renderChat() {
-  return render(
-    <ChatSessionProvider>
-      <TerminalChat />
-    </ChatSessionProvider>,
-  );
-}
-
-async function send(getByPlaceholderText: (text: string) => HTMLElement, text: string) {
-  const user = setupUser();
-  await user.type(getByPlaceholderText('ENTER COMMAND...'), text);
-  await user.keyboard('{Enter}');
-}
+const input = () => screen.getByPlaceholderText('ENTER COMMAND...');
 
 describe('TerminalChat', () => {
   test('sends the message and shows the streamed reply', async () => {
-    const stub = stubFetch(() => new Response('Hello from SYS_99'));
-    restoreFetch = stub.restore;
-    const { getByPlaceholderText, findByText, getByText } = renderChat();
+    const calls = stubFetch(() => new Response('Hello from SYS_99'));
+    const { user } = render(<TerminalChat />);
 
-    await send(getByPlaceholderText, 'who are you?');
+    await user.type(input(), 'who are you?{Enter}');
 
-    expect(await findByText('Hello from SYS_99')).toBeInTheDocument();
-    expect(getByText('who are you?')).toBeInTheDocument();
-    expect(stub.calls[0].url).toEndWith('/api/chat');
-    expect(JSON.parse(stub.calls[0].body)).toEqual({
+    expect(await screen.findByText('Hello from SYS_99')).toBeInTheDocument();
+    expect(screen.getByText('who are you?')).toBeInTheDocument();
+    expect(calls[0].url).toEndWith('/api/chat');
+    expect(JSON.parse(calls[0].body)).toEqual({
       messages: [{ role: 'user', content: 'who are you?' }],
     });
-    expect(getByPlaceholderText('ENTER COMMAND...')).toHaveValue('');
+    expect(input()).toHaveValue('');
   });
 
   test('shows the rate limit line when the API refuses', async () => {
-    restoreFetch = stubFetch(() => jsonResponse({ error: 'RATE_LIMITED' }, 429)).restore;
-    const { getByPlaceholderText, findByText } = renderChat();
+    stubFetch(() => jsonResponse({ error: 'RATE_LIMITED' }, 429));
+    const { user } = render(<TerminalChat />);
 
-    await send(getByPlaceholderText, 'hello');
+    await user.type(input(), 'hello{Enter}');
 
-    expect(await findByText('ERR: RATE_LIMIT_EXCEEDED. TRY AGAIN SHORTLY.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('ERR: RATE_LIMIT_EXCEEDED. TRY AGAIN SHORTLY.'),
+    ).toBeInTheDocument();
   });
 
   test('shows the rejected input line for invalid input', async () => {
-    restoreFetch = stubFetch(() => jsonResponse({ error: 'INVALID_INPUT' }, 400)).restore;
-    const { getByPlaceholderText, findByText } = renderChat();
+    stubFetch(() => jsonResponse({ error: 'INVALID_INPUT' }, 400));
+    const { user } = render(<TerminalChat />);
 
-    await send(getByPlaceholderText, 'hello');
+    await user.type(input(), 'hello{Enter}');
 
-    expect(await findByText('ERR: INPUT_REJECTED.')).toBeInTheDocument();
+    expect(await screen.findByText('ERR: INPUT_REJECTED.')).toBeInTheDocument();
   });
 
   test('does not send a blank message', async () => {
-    const stub = stubFetch(() => new Response('unused'));
-    restoreFetch = stub.restore;
-    const { getByPlaceholderText } = renderChat();
+    const calls = stubFetch(() => new Response('unused'));
+    const { user } = render(<TerminalChat />);
 
-    await send(getByPlaceholderText, '   ');
+    await user.type(input(), '   {Enter}');
 
-    expect(stub.calls).toHaveLength(0);
+    expect(calls).toHaveLength(0);
   });
 });

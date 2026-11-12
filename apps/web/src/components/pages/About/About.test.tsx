@@ -1,21 +1,13 @@
-import { setupDom } from '../../../../tests/dom';
-import { afterEach, describe, expect, test } from 'bun:test';
 import {
   createTestQueryClient,
   jsonResponse,
-  renderWithQuery,
+  render,
+  screen,
   stubFetch,
-} from '../../../../tests/render';
+} from '../../../../tests/test-utils';
+import { describe, expect, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import { About } from './About';
-
-setupDom();
-
-let restoreFetch = () => {};
-
-afterEach(() => {
-  restoreFetch();
-});
 
 describe('About', () => {
   test('shows the bio and the skill matrix', () => {
@@ -24,26 +16,26 @@ describe('About', () => {
       bio: ['First paragraph.', 'Second paragraph.'],
       skills: ['React', 'TypeScript'],
     });
-    const { getByText } = renderWithQuery(<About />, queryClient);
+    render(<About />, { queryClient });
 
-    expect(getByText('First paragraph.')).toBeInTheDocument();
-    expect(getByText('Second paragraph.')).toBeInTheDocument();
-    expect(getByText('React')).toBeInTheDocument();
-    expect(getByText('TypeScript')).toBeInTheDocument();
+    expect(screen.getByText('First paragraph.')).toBeInTheDocument();
+    expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
+    expect(screen.getByText('React')).toBeInTheDocument();
+    expect(screen.getByText('TypeScript')).toBeInTheDocument();
   });
 
   test('shows no records when there is no about content', () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.about, null);
-    const { getByText } = renderWithQuery(<About />, queryClient);
+    render(<About />, { queryClient });
 
-    expect(getByText('NO_RECORDS_FOUND.')).toBeInTheDocument();
+    expect(screen.getByText('NO_RECORDS_FOUND.')).toBeInTheDocument();
   });
 
   test('shows the offline state when the request fails', async () => {
-    restoreFetch = stubFetch(() => jsonResponse({ error: 'UPSTREAM_ERROR' }, 502)).restore;
-    const { findByText } = renderWithQuery(<About />);
+    stubFetch(() => jsonResponse({ error: 'UPSTREAM_ERROR' }, 502));
+    render(<About />);
 
-    expect(await findByText('ERR: ARCHIVE_OFFLINE.')).toBeInTheDocument();
+    expect(await screen.findByText('ERR: ARCHIVE_OFFLINE.')).toBeInTheDocument();
   });
 });

@@ -1,11 +1,8 @@
-import { setupDom } from '../../../../tests/dom';
+import { render, screen } from '../../../../tests/test-utils';
 import { describe, expect, spyOn, test } from 'bun:test';
-import { render } from '@testing-library/react';
-import { setupUser } from '../../../../tests/render';
+import { render as renderWithoutProviders } from '@testing-library/react';
 import { appendUser } from '@/services/chat-session';
 import { ChatSessionProvider, useChatMessages } from './ChatSessionProvider';
-
-setupDom();
 
 function MessageCount() {
   const [messages] = useChatMessages();
@@ -26,25 +23,23 @@ function AddMessage() {
 
 describe('ChatSessionProvider', () => {
   test('shares one conversation between its children', async () => {
-    const { getByText, getByRole } = render(
+    const { user } = render(
       <ChatSessionProvider>
         <MessageCount />
         <AddMessage />
       </ChatSessionProvider>,
     );
 
-    expect(getByText('COUNT: 1')).toBeInTheDocument();
-    await setupUser().click(getByRole('button', { name: 'ADD' }));
-    expect(getByText('COUNT: 2')).toBeInTheDocument();
+    expect(screen.getByText('COUNT: 1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'ADD' }));
+    expect(screen.getByText('COUNT: 2')).toBeInTheDocument();
   });
 
   test('useChatMessages throws outside the provider', () => {
-    const consoleError = spyOn(console, 'error').mockImplementation(() => {});
+    spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => render(<MessageCount />)).toThrow(
+    expect(() => renderWithoutProviders(<MessageCount />)).toThrow(
       'useChatMessages must be used inside ChatSessionProvider',
     );
-
-    consoleError.mockRestore();
   });
 });

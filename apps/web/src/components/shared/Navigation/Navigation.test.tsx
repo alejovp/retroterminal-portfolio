@@ -1,25 +1,25 @@
-import { setupDom } from '../../../../tests/dom';
+import { render, screen } from '../../../../tests/test-utils';
 import { describe, expect, test } from 'bun:test';
-import { renderWithRouter } from '../../../../tests/render';
 import { Navigation } from './Navigation';
-
-setupDom();
 
 describe('Navigation', () => {
   test('links to every section', async () => {
-    const { findByRole, getByRole } = renderWithRouter(<Navigation />);
+    render(<Navigation />, { route: '/' });
 
-    expect(await findByRole('link', { name: /SYS\.ROOT/ })).toHaveAttribute('href', '/');
-    expect(getByRole('link', { name: /DIR\.PROJ/ })).toHaveAttribute('href', '/projects');
-    expect(getByRole('link', { name: /READ\.ME/ })).toHaveAttribute('href', '/about');
-    expect(getByRole('link', { name: /EXEC\.AI/ })).toHaveAttribute('href', '/chat');
-    expect(getByRole('link', { name: /SYS\.CONFIG/ })).toHaveAttribute('href', '/admin');
+    expect(await screen.findByRole('link', { name: /SYS\.ROOT/ })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /DIR\.PROJ/ })).toHaveAttribute('href', '/projects');
+    expect(screen.getByRole('link', { name: /READ\.ME/ })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: /EXEC\.AI/ })).toHaveAttribute('href', '/chat');
+    expect(screen.getByRole('link', { name: /SYS\.CONFIG/ })).toHaveAttribute('href', '/admin');
   });
 
   test('marks only the current section as active', async () => {
-    const { findByRole, getByRole } = renderWithRouter(<Navigation />, { path: '/projects' });
+    render(<Navigation />, { route: '/projects' });
 
-    expect(await findByRole('link', { name: /DIR\.PROJ/ })).toHaveAttribute('aria-current', 'page');
-    expect(getByRole('link', { name: /SYS\.ROOT/ })).not.toHaveAttribute('aria-current');
+    expect(await screen.findByRole('link', { name: /DIR\.PROJ/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: /SYS\.ROOT/ })).not.toHaveAttribute('aria-current');
   });
 });

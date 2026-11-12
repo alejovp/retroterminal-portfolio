@@ -1,6 +1,6 @@
 import React from 'react';
 import { spyOn } from 'bun:test';
-import { render } from '@testing-library/react';
+import { render, type RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -11,6 +11,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
+import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 
 const APP_PATHS = ['/', '/projects', '/about', '/chat', '/admin'];
 
@@ -23,17 +24,17 @@ export function createTestQueryClient(): QueryClient {
   });
 }
 
-export function renderWithQuery(ui: React.ReactElement, queryClient = createTestQueryClient()) {
-  const result = render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
-  return { ...result, queryClient };
+function createProviders(queryClient: QueryClient) {
+  return function Providers({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ChatSessionProvider>{children}</ChatSessionProvider>
+      </QueryClientProvider>
+    );
+  };
 }
 
-export function renderWithRouter(
-  ui: React.ReactElement,
-  options: { path?: string; queryClient?: QueryClient } = {},
-) {
-  const path = options.path ?? '/';
-  const queryClient = options.queryClient ?? createTestQueryClient();
+function createTestRouter(ui: React.ReactElement, route: string) {
   const rootRoute = createRootRoute({
     component: () => (
       <>
@@ -42,23 +43,36 @@ export function renderWithRouter(
       </>
     ),
   });
-  const childRoutes = APP_PATHS.map((routePath) =>
-    createRoute({ getParentRoute: () => rootRoute, path: routePath, component: () => null }),
+  const childRoutes = APP_PATHS.map((path) =>
+    createRoute({ getParentRoute: () => rootRoute, path, component: () => null }),
   );
-  const router = createRouter({
+  return createRouter({
     routeTree: rootRoute.addChildren(childRoutes),
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history: createMemoryHistory({ initialEntries: [route] }),
   });
-  const result = render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-  return { ...result, queryClient, router };
 }
 
-export function setupUser() {
-  return userEvent.setup({ document });
+interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
+  queryClient?: QueryClient;
+  route?: string;
+}
+
+function customRender(ui: React.ReactElement, options: CustomRenderOptions = {}) {
+  const { queryClient = createTestQueryClient(), route, ...renderOptions } = options;
+  const wrapper = createProviders(queryClient);
+  const user = userEvent.setup();
+
+  if (route === undefined) {
+    return { user, queryClient, ...render(ui, { wrapper, ...renderOptions }) };
+  }
+
+  const router = createTestRouter(ui, route);
+  return {
+    user,
+    queryClient,
+    router,
+    ...render(<RouterProvider router={router} />, { wrapper, ...renderOptions }),
+  };
 }
 
 export function jsonResponse(body: unknown, status = 200): Response {
@@ -72,7 +86,7 @@ export type FetchCall = { url: string; method: string; body: string };
 
 export function stubFetch(handler: (call: FetchCall) => Response | Promise<Response>) {
   const calls: FetchCall[] = [];
-  const spy = spyOn(globalThis, 'fetch').mockImplementation((async (
+  spyOn(globalThis, 'fetch').mockImplementation((async (
     input: RequestInfo | URL,
     init?: RequestInit,
   ) => {
@@ -83,5 +97,8 @@ export function stubFetch(handler: (call: FetchCall) => Response | Promise<Respo
     calls.push(call);
     return handler(call);
   }) as typeof fetch);
-  return { calls, restore: () => spy.mockRestore() };
+  return calls;
 }
+
+export * from '@testing-library/react';
+export { customRender as render };

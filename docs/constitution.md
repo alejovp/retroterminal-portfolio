@@ -18,7 +18,7 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
    they never call `fetch` or talk to an AI provider. Data access and
    external calls live in `services/` in the web app or in `apps/api` as functions that can be
    called and tested without React.
-4. **Tests with what's installed.** `bun test`, `bun run typecheck` and `bun run build` pass
+4. **Tests with what's installed.** `bun run test`, `bun run typecheck` and `bun run build` pass
    with the locked dependencies only: no network, no API keys, no new packages.
 5. **User data stays protected.** Secrets come only from gitignored env files locally and from
    the hosts' environment settings in production, and are never

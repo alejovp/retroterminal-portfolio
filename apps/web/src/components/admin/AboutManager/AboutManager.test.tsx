@@ -1,24 +1,15 @@
-import { setupDom } from '../../../../tests/dom';
-import { afterEach, describe, expect, mock, test } from 'bun:test';
 import {
   createTestQueryClient,
   jsonResponse,
-  renderWithQuery,
-  setupUser,
+  render,
+  screen,
   stubFetch,
-} from '../../../../tests/render';
+} from '../../../../tests/test-utils';
+import { describe, expect, mock, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { AboutData } from '@/types';
 import type { Guard } from '@/components/admin/types';
 import { AboutManager } from './AboutManager';
-
-setupDom();
-
-let restoreFetch = () => {};
-
-afterEach(() => {
-  restoreFetch();
-});
 
 const guard: Guard = async (action) => {
   try {
@@ -32,55 +23,47 @@ function renderManager(about: AboutData | null) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(queryKeys.about, about);
   const onStatus = mock((_msg: string) => {});
-  const result = renderWithQuery(
+  const result = render(
     <AboutManager
       onStatus={onStatus}
       guard={guard}
     />,
-    queryClient,
+    { queryClient },
   );
   return { ...result, onStatus };
 }
 
 describe('AboutManager', () => {
   test('fills the fields from the saved about content', () => {
-    const { getAllByRole } = renderManager({
-      bio: ['First.', 'Second.'],
-      skills: ['React', 'Bun'],
-    });
-    const [bio, skills] = getAllByRole('textbox');
+    renderManager({ bio: ['First.', 'Second.'], skills: ['React', 'Bun'] });
+    const [bio, skills] = screen.getAllByRole('textbox');
 
     expect(bio).toHaveValue('First.\n\nSecond.');
     expect(skills).toHaveValue('React\nBun');
   });
 
   test('starts empty when there is no about content yet', () => {
-    const { getAllByRole, getByRole } = renderManager(null);
-    const [bio, skills] = getAllByRole('textbox');
+    renderManager(null);
+    const [bio, skills] = screen.getAllByRole('textbox');
 
     expect(bio).toHaveValue('');
     expect(skills).toHaveValue('');
-    expect(getByRole('button', { name: 'EXECUTE_UPDATE' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'EXECUTE_UPDATE' })).toBeEnabled();
   });
 
   test('saves the edited content and reports it', async () => {
     const saved = { bio: ['First.'], skills: ['Go'] };
-    const stub = stubFetch(() => jsonResponse(saved));
-    restoreFetch = stub.restore;
-    const user = setupUser();
-    const { getAllByRole, getByRole, onStatus } = renderManager({
-      bio: ['First.'],
-      skills: ['React'],
-    });
-    const [, skills] = getAllByRole('textbox');
+    const calls = stubFetch(() => jsonResponse(saved));
+    const { user, onStatus } = renderManager({ bio: ['First.'], skills: ['React'] });
+    const [, skills] = screen.getAllByRole('textbox');
 
     await user.clear(skills);
     await user.type(skills, 'Go');
-    await user.click(getByRole('button', { name: 'EXECUTE_UPDATE' }));
+    await user.click(screen.getByRole('button', { name: 'EXECUTE_UPDATE' }));
 
-    expect(stub.calls[0].url).toEndWith('/api/admin/about');
-    expect(stub.calls[0].method).toBe('PUT');
-    expect(JSON.parse(stub.calls[0].body)).toEqual(saved);
+    expect(calls[0].url).toEndWith('/api/admin/about');
+    expect(calls[0].method).toBe('PUT');
+    expect(JSON.parse(calls[0].body)).toEqual(saved);
     expect(onStatus).toHaveBeenCalledWith('BIO_CONFIG_UPDATED');
   });
 });

@@ -1,10 +1,7 @@
-import { setupDom } from '../../../../tests/dom';
+import { render, screen } from '../../../../tests/test-utils';
 import { describe, expect, test } from 'bun:test';
-import { render } from '@testing-library/react';
 import type { Project } from '@/types';
 import { ProjectCard } from './ProjectCard';
-
-setupDom();
 
 const project: Project = {
   id: 'a1b2c3d4e5f6',
@@ -18,28 +15,28 @@ const project: Project = {
 
 describe('ProjectCard', () => {
   test('shows the title, description, tags and short id', () => {
-    const { getByText } = render(<ProjectCard project={project} />);
+    render(<ProjectCard project={project} />);
 
-    expect(getByText('CRT Portfolio')).toBeInTheDocument();
-    expect(getByText('A retro terminal portfolio.')).toBeInTheDocument();
-    expect(getByText('React')).toBeInTheDocument();
-    expect(getByText('Three.js')).toBeInTheDocument();
-    expect(getByText('ID: 2026-a1b2c3d4')).toBeInTheDocument();
+    expect(screen.getByText('CRT Portfolio')).toBeInTheDocument();
+    expect(screen.getByText('A retro terminal portfolio.')).toBeInTheDocument();
+    expect(screen.getByText('React')).toBeInTheDocument();
+    expect(screen.getByText('Three.js')).toBeInTheDocument();
+    expect(screen.getByText('ID: 2026-a1b2c3d4')).toBeInTheDocument();
   });
 
   test('links to the source when there is a link', () => {
-    const { getByRole } = render(<ProjectCard project={project} />);
+    render(<ProjectCard project={project} />);
 
-    expect(getByRole('link', { name: /ACCESS_SOURCE/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /ACCESS_SOURCE/ })).toHaveAttribute(
       'href',
       'https://example.com/source',
     );
   });
 
   test('shows a disabled source line when there is no link', () => {
-    const { getByText, queryByRole } = render(<ProjectCard project={{ ...project, link: null }} />);
+    render(<ProjectCard project={{ ...project, link: null }} />);
 
-    expect(queryByRole('link')).not.toBeInTheDocument();
-    expect(getByText(/ACCESS_SOURCE/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText(/ACCESS_SOURCE/)).toBeInTheDocument();
   });
 });

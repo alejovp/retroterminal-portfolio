@@ -1,24 +1,15 @@
-import { setupDom } from '../../../../tests/dom';
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import {
   createTestQueryClient,
   jsonResponse,
-  renderWithQuery,
-  setupUser,
+  render,
+  screen,
   stubFetch,
-} from '../../../../tests/render';
+} from '../../../../tests/test-utils';
+import { describe, expect, mock, spyOn, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { Project } from '@/types';
 import type { Guard } from '@/components/admin/types';
 import { ProjectsManager } from './ProjectsManager';
-
-setupDom();
-
-let restoreFetch = () => {};
-
-afterEach(() => {
-  restoreFetch();
-});
 
 const project: Project = {
   id: 'project-one',
@@ -42,64 +33,61 @@ function renderManager() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(queryKeys.projects, [project]);
   const onStatus = mock((_msg: string) => {});
-  const result = renderWithQuery(
+  const result = render(
     <ProjectsManager
       onStatus={onStatus}
       guard={guard}
     />,
-    queryClient,
+    { queryClient },
   );
   return { ...result, onStatus };
 }
 
 describe('ProjectsManager', () => {
   test('lists the projects with their year', () => {
-    const { getByText } = renderManager();
+    renderManager();
 
-    expect(getByText('First Project')).toBeInTheDocument();
-    expect(getByText('[2025]')).toBeInTheDocument();
+    expect(screen.getByText('First Project')).toBeInTheDocument();
+    expect(screen.getByText('[2025]')).toBeInTheDocument();
   });
 
   test('edit opens the form filled with the project', async () => {
-    const { getByRole, getByText, getByDisplayValue } = renderManager();
+    const { user } = renderManager();
 
-    await setupUser().click(getByRole('button', { name: '[EDIT]' }));
+    await user.click(screen.getByRole('button', { name: '[EDIT]' }));
 
-    expect(getByText(/EDIT_ENTRY/)).toBeInTheDocument();
-    expect(getByDisplayValue('First Project')).toBeInTheDocument();
-    expect(getByDisplayValue('React, Three.js')).toBeInTheDocument();
-    expect(getByRole('spinbutton')).toHaveValue(3);
+    expect(screen.getByText(/EDIT_ENTRY/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue('First Project')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('React, Three.js')).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton')).toHaveValue(3);
   });
 
   test('cancel closes the form', async () => {
-    const user = setupUser();
-    const { getByRole, getByText } = renderManager();
+    const { user } = renderManager();
 
-    await user.click(getByRole('button', { name: '[EDIT]' }));
-    await user.click(getByRole('button', { name: 'CANCEL' }));
+    await user.click(screen.getByRole('button', { name: '[EDIT]' }));
+    await user.click(screen.getByRole('button', { name: 'CANCEL' }));
 
-    expect(getByText('First Project')).toBeInTheDocument();
+    expect(screen.getByText('First Project')).toBeInTheDocument();
   });
 
   test('creates a new project and reports it', async () => {
-    const stub = stubFetch(({ method }) =>
+    const calls = stubFetch(({ method }) =>
       method === 'POST' ? jsonResponse({ ...project, id: 'new-id' }) : jsonResponse([project]),
     );
-    restoreFetch = stub.restore;
-    const user = setupUser();
-    const { getByRole, getAllByRole, onStatus } = renderManager();
+    const { user, onStatus } = renderManager();
 
-    await user.click(getByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' }));
-    const [title, year, description, tags, link] = getAllByRole('textbox');
+    await user.click(screen.getByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' }));
+    const [title, year, description, tags, link] = screen.getAllByRole('textbox');
     await user.type(title, 'New Project');
     await user.clear(year);
     await user.type(year, '2026');
     await user.type(description, 'Fresh.');
     await user.type(tags, 'Bun, Hono');
     await user.type(link, ' https://example.com ');
-    await user.click(getByRole('button', { name: 'SAVE_CHANGES' }));
+    await user.click(screen.getByRole('button', { name: 'SAVE_CHANGES' }));
 
-    const post = stub.calls.find((call) => call.method === 'POST');
+    const post = calls.find((call) => call.method === 'POST');
     expect(post?.url).toEndWith('/api/admin/projects');
     expect(JSON.parse(post?.body ?? '')).toEqual({
       title: 'New Project',
@@ -113,18 +101,16 @@ describe('ProjectsManager', () => {
   });
 
   test('deletes a project after confirmation', async () => {
-    const confirmSpy = spyOn(window, 'confirm').mockImplementation(() => true);
-    const stub = stubFetch(({ method }) =>
+    spyOn(window, 'confirm').mockImplementation(() => true);
+    const calls = stubFetch(({ method }) =>
       method === 'DELETE' ? jsonResponse({ ok: true }) : jsonResponse([]),
     );
-    restoreFetch = stub.restore;
-    const { getByRole, onStatus } = renderManager();
+    const { user, onStatus } = renderManager();
 
-    await setupUser().click(getByRole('button', { name: '[DELETE]' }));
+    await user.click(screen.getByRole('button', { name: '[DELETE]' }));
 
-    const deleteCall = stub.calls.find((call) => call.method === 'DELETE');
+    const deleteCall = calls.find((call) => call.method === 'DELETE');
     expect(deleteCall?.url).toEndWith('/api/admin/projects/project-one');
     expect(onStatus).toHaveBeenCalledWith('PROJECT_ERASED');
-    confirmSpy.mockRestore();
   });
 });

@@ -1,22 +1,14 @@
-import { setupDom } from '../../../../tests/dom';
-import { afterEach, describe, expect, test } from 'bun:test';
 import {
   createTestQueryClient,
   jsonResponse,
-  renderWithQuery,
+  render,
+  screen,
   stubFetch,
-} from '../../../../tests/render';
+} from '../../../../tests/test-utils';
+import { describe, expect, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { Project } from '@/types';
 import { Projects } from './Projects';
-
-setupDom();
-
-let restoreFetch = () => {};
-
-afterEach(() => {
-  restoreFetch();
-});
 
 const projects: Project[] = [
   {
@@ -43,24 +35,24 @@ describe('Projects', () => {
   test('shows a card per project', () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.projects, projects);
-    const { getByText } = renderWithQuery(<Projects />, queryClient);
+    render(<Projects />, { queryClient });
 
-    expect(getByText('First Project')).toBeInTheDocument();
-    expect(getByText('Second Project')).toBeInTheDocument();
+    expect(screen.getByText('First Project')).toBeInTheDocument();
+    expect(screen.getByText('Second Project')).toBeInTheDocument();
   });
 
   test('shows no records when there are no projects', () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.projects, []);
-    const { getByText } = renderWithQuery(<Projects />, queryClient);
+    render(<Projects />, { queryClient });
 
-    expect(getByText('NO_RECORDS_FOUND.')).toBeInTheDocument();
+    expect(screen.getByText('NO_RECORDS_FOUND.')).toBeInTheDocument();
   });
 
   test('shows the offline state when the request fails', async () => {
-    restoreFetch = stubFetch(() => jsonResponse({ error: 'UPSTREAM_ERROR' }, 502)).restore;
-    const { findByText } = renderWithQuery(<Projects />);
+    stubFetch(() => jsonResponse({ error: 'UPSTREAM_ERROR' }, 502));
+    render(<Projects />);
 
-    expect(await findByText('ERR: ARCHIVE_OFFLINE.')).toBeInTheDocument();
+    expect(await screen.findByText('ERR: ARCHIVE_OFFLINE.')).toBeInTheDocument();
   });
 });

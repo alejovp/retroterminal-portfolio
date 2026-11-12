@@ -1,10 +1,7 @@
-import { setupDom } from '../../../../tests/dom';
+import { createTestQueryClient, render, screen } from '../../../../tests/test-utils';
 import { describe, expect, test } from 'bun:test';
-import { createTestQueryClient, renderWithQuery, setupUser } from '../../../../tests/render';
 import { queryKeys } from '@/services/queries';
 import { ContentEditor } from './ContentEditor';
-
-setupDom();
 
 function queryClientWithContent() {
   const queryClient = createTestQueryClient();
@@ -13,32 +10,30 @@ function queryClientWithContent() {
   return queryClient;
 }
 
+const newProjectButton = { name: '+ INITIALIZE_NEW_PROJECT' };
+
 describe('ContentEditor', () => {
   test('starts on the projects tab', () => {
-    const { getByRole } = renderWithQuery(<ContentEditor />, queryClientWithContent());
+    render(<ContentEditor />, { queryClient: queryClientWithContent() });
 
-    expect(getByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' })).toBeInTheDocument();
+    expect(screen.getByRole('button', newProjectButton)).toBeInTheDocument();
   });
 
   test('switches to the bio tab', async () => {
-    const { getByRole, getByText, queryByRole } = renderWithQuery(
-      <ContentEditor />,
-      queryClientWithContent(),
-    );
+    const { user } = render(<ContentEditor />, { queryClient: queryClientWithContent() });
 
-    await setupUser().click(getByRole('button', { name: 'DB.BIO' }));
+    await user.click(screen.getByRole('button', { name: 'DB.BIO' }));
 
-    expect(getByText(/BIO_DATA/)).toBeInTheDocument();
-    expect(queryByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' })).not.toBeInTheDocument();
+    expect(screen.getByText(/BIO_DATA/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', newProjectButton)).not.toBeInTheDocument();
   });
 
   test('shows the error line when a write is rejected', async () => {
-    const user = setupUser();
-    const { getByRole, findByText } = renderWithQuery(<ContentEditor />, queryClientWithContent());
+    const { user } = render(<ContentEditor />, { queryClient: queryClientWithContent() });
 
-    await user.click(getByRole('button', { name: '+ INITIALIZE_NEW_PROJECT' }));
-    await user.click(getByRole('button', { name: 'SAVE_CHANGES' }));
+    await user.click(screen.getByRole('button', newProjectButton));
+    await user.click(screen.getByRole('button', { name: 'SAVE_CHANGES' }));
 
-    expect(await findByText('ERR: INVALID_INPUT')).toBeInTheDocument();
+    expect(await screen.findByText('ERR: INVALID_INPUT')).toBeInTheDocument();
   });
 });
