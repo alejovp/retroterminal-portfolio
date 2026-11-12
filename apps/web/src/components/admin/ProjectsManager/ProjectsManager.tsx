@@ -8,7 +8,7 @@ import { projectsQuery } from '@/services/queries';
 import { ApiError } from '@/services/api-error';
 import { formatTags, parseTags } from '@/services/tags';
 import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
-import type { ManagerProps } from '@/components/admin/manager-props';
+import type { ManagerProps } from '@/components/admin/types';
 
 export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const queryClient = useQueryClient();

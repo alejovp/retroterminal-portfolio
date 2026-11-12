@@ -4,7 +4,7 @@ import { handleAdminError } from '@/services/admin-cache';
 import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
 import { ProjectsManager } from '@/components/admin/ProjectsManager/ProjectsManager';
 import { AboutManager } from '@/components/admin/AboutManager/AboutManager';
-import type { Guard } from '@/components/admin/manager-props';
+import type { Guard } from '@/components/admin/types';
 
 export const ContentEditor: React.FC = () => {
   const queryClient = useQueryClient();

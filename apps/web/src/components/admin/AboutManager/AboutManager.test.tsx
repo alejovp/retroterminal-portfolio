@@ -9,7 +9,7 @@ import {
 } from '../../../../tests/render';
 import { queryKeys } from '@/services/queries';
 import type { AboutData } from '@/types';
-import type { Guard } from '@/components/admin/manager-props';
+import type { Guard } from '@/components/admin/types';
 import { AboutManager } from './AboutManager';
 
 setupDom();

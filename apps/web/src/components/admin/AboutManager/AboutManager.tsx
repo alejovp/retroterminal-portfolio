@@ -10,7 +10,7 @@ import {
 } from '@/services/admin-cache';
 import { aboutQuery } from '@/services/queries';
 import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
-import type { ManagerProps } from '@/components/admin/manager-props';
+import type { ManagerProps } from '@/components/admin/types';
 
 export const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const queryClient = useQueryClient();
