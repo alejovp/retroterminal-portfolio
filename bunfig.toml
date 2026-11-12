@@ -2,4 +2,4 @@
 exact = true
 
 [test]
-preload = ["./apps/web/tests/happy-dom.ts", "./apps/web/tests/testing-library.ts"]
+preload = ["./scripts/root-test-guard.ts"]
