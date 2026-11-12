@@ -20,7 +20,7 @@ function RootLayout() {
   }, [queryClient]);
 
   return (
-    <div className="w-full h-screen bg-[#050505] flex items-center justify-center p-2 overflow-hidden">
+    <div className="w-full h-dvh bg-[#050505] flex items-center justify-center p-2 overflow-hidden">
       {/* MONITOR CHASSIS */}
       <div className="relative w-full h-full bg-[#222] rounded-[30px] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden">
         {/* Chassis Texture & Lighting */}
