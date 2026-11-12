@@ -4,7 +4,10 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const app = readFileSync(join(root, 'src', 'routes', '__root.tsx'), 'utf8');
+const monitorChassisSource = readFileSync(
+  join(root, 'src', 'components', 'shared', 'MonitorChasis.tsx'),
+  'utf8',
+);
 
 describe('page load', () => {
   test('uses AVP-2026 as the title before a route sets one', () => {
@@ -19,13 +22,15 @@ describe('page load', () => {
   });
 
   test('monitor chassis has no max width so the frame gap stays even', () => {
-    const chassis = app.match(/{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/)?.[1];
+    const chassis = monitorChassisSource.match(
+      /{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/,
+    )?.[1];
     expect(chassis).toBeDefined();
     expect(chassis).not.toMatch(/max-w-/);
   });
 
   test('uses the local noise texture', () => {
-    const urls = [...app.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
+    const urls = [...monitorChassisSource.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls) {
       expect(url).toBe('/noise.svg');
