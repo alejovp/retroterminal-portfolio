@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
-import { routeTree } from '../routeTree.gen';
+import { routeTree } from '../src/routeTree.gen';
 
 const webRoot = join(import.meta.dir, '..');
 
@@ -38,7 +38,7 @@ describe('route tree', () => {
   });
 
   test('App.tsx and the Section enum are gone', () => {
-    expect(existsSync(join(webRoot, 'App.tsx'))).toBe(false);
-    expect(readFileSync(join(webRoot, 'types.ts'), 'utf8')).not.toContain('Section');
+    expect(existsSync(join(webRoot, 'src', 'App.tsx'))).toBe(false);
+    expect(readFileSync(join(webRoot, 'src', 'types.ts'), 'utf8')).not.toContain('Section');
   });
 });
