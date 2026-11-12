@@ -7,7 +7,8 @@
 
 ## Goal
 
-Every web component lives in its own folder as a named export, grouped by domain, with a React
+Every web component lives in its own folder as a named export, with pages apart from the
+other components and those grouped by domain, with a React
 Testing Library test next to it. Tests run per workspace, so the web tests get a browser DOM
 while the API and shared tests keep running on plain Bun. The UI, routes, data flow and API
 stay as they are.
@@ -28,7 +29,7 @@ stay as they are.
 | --- | --- | --- |
 | Files | One component per file, named export, file name equal to the component name | Predictable imports and search |
 | Folders | Each component in a folder of the same name, next to its test: `Navigation/Navigation.tsx` + `Navigation.test.tsx` | Component and test move together |
-| Groups | `pages/`, `content/`, `chat/`, `admin/` (following the API domains) and `shared/` | Clear ownership |
+| Groups | `src/pages/` for the components the routes render; `src/components/` grouped into `content/`, `chat/`, `admin/` (following the API domains) and `shared/` | Pages stand apart from reusable components; clear ownership |
 | Pages | The components the routes render; titles and the chat health check stay in `routes/*.tsx` | Route files keep route concerns |
 | Helpers | Non-UI helpers go to `services/` | Constitution principle 3: logic apart from the UI |
 | Shared types | A group's shared types go in its `types.ts` (e.g. `admin/types.ts`) | Matches `src/types.ts` |
@@ -36,11 +37,11 @@ stay as they are.
 | Test helpers | One `tests/test-utils.tsx` that re-exports Testing Library with a custom `render` | Testing Library's recommended setup |
 | Test runs | Per workspace: `bun test` inside each workspace, `bun run test` at the root runs them all | Only the web tests get a DOM |
 
-## Component layout (`apps/web/src/components/`)
+## Component layout (`apps/web/src/pages/` and `apps/web/src/components/`)
 
 | Group | Component | Source |
 | --- | --- | --- |
-| `pages/` | `Home`, `About`, `Projects`, `Admin` | Moved from the flat files |
+| `pages/` (in `src/`) | `Home`, `About`, `Projects`, `Admin` | Moved from the flat files |
 | | `Chat` | New thin page that renders `TerminalChat` (like `Admin` renders `AdminGate`) |
 | `content/` | `ProjectCard` | Extracted from the card markup in `Projects` |
 | `chat/` | `TerminalChat`, `ChatSessionProvider` | Moved; the provider keeps its `useChatMessages` hook |
@@ -50,7 +51,7 @@ stay as they are.
 | `shared/` | `MonitorChassis`, `Navigation`, `NotFound`, `ArchiveStatus`, `ThreeScene` | Moved; `MonitorChasis` is renamed to `MonitorChassis` |
 | | `CurvedGrid` | Split out of `ThreeScene.tsx` |
 
-- Imports use the `@/` alias (`@/components/shared/Navigation/Navigation`).
+- Imports use the `@/` alias (`@/components/shared/Navigation/Navigation`, `@/pages/Home/Home`).
 - Route files import the named page components; `routeTree.gen.ts` is unchanged.
 - `admin/tags.ts`, `admin/error-line.ts` and their tests move to `services/`.
 - Files move with `git mv`, so plain moves keep their history. Files whose content changed a
@@ -123,7 +124,7 @@ covered by the existing page-load check, so these three have no component test.
 ## Dependencies
 
 All web dev dependencies, pinned exactly. This spec is the principle 1 approval for them, and
-principle 4 of the constitution names them as approved test-only packages.
+principle 1 of the constitution lists them.
 
 | Package | Why |
 | --- | --- |
@@ -138,12 +139,13 @@ principle 4 of the constitution names them as approved test-only packages.
 - `AGENTS.md`: component conventions and groups, test helpers, the test commands.
 - `MEMORY.md`: component structure and why tests run per workspace.
 - `README.md`: the test command.
-- `docs/constitution.md` principle 4: `bun run test`, and the approved test-only packages.
+- `docs/constitution.md`: principle 1 ("Controlled stack") lists the approved test-only packages;
+  principle 3 covers `pages/`; principle 4 uses `bun run test` and points to principle 1.
 
 ## Acceptance criteria
 
-1. Every component is a named export in `components/<group>/<Name>/<Name>.tsx`, one component
-   per file, and no default exports remain.
+1. Every page is a named export in `pages/<Name>/<Name>.tsx` and every other component in
+   `components/<group>/<Name>/<Name>.tsx`, one component per file, and no default exports remain.
 2. Every component except `ThreeScene`, `CurvedGrid` and `MonitorChassis` has a
    `<Name>.test.tsx` next to it (18 of 21 components, 51 tests).
 3. `services/` no longer imports from `components/`.

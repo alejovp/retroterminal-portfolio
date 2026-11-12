@@ -4,7 +4,7 @@
 
 **Goal:** Put every web component in its own folder as a named export, grouped by domain, with a React Testing Library test next to it, and run tests per workspace so only the web tests get a DOM.
 
-**Architecture:** `apps/web/src/components/` is split into `pages/`, `content/`, `chat/`, `admin/` and `shared/`, one folder per component. Non-UI helpers live in `services/`. Component tests import everything from `apps/web/tests/test-utils.tsx`, which re-exports Testing Library with a provider-wrapped `render`. `apps/web/bunfig.toml` preloads happy-dom and Testing Library; the other workspaces run on plain Bun.
+**Architecture:** Pages live in `apps/web/src/pages/`; `apps/web/src/components/` is split into `content/`, `chat/`, `admin/` and `shared/`; one folder per component. Non-UI helpers live in `services/`. Component tests import everything from `apps/web/tests/test-utils.tsx`, which re-exports Testing Library with a provider-wrapped `render`. `apps/web/bunfig.toml` preloads happy-dom and Testing Library; the other workspaces run on plain Bun.
 
 **Tech Stack:** React 19, TanStack Router and Query, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `@happy-dom/global-registrator`, `bun test`.
 
@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - One component per file, named export, file and folder named after the component; no default exports.
-- Groups exactly `pages/`, `content/`, `chat/`, `admin/`, `shared/`; imports through the `@/` alias.
+- Pages in `src/pages/`; component groups exactly `content/`, `chat/`, `admin/`, `shared/`; imports through the `@/` alias.
 - Route titles and the chat health check stay in `routes/*.tsx`; `routeTree.gen.ts` unchanged.
 - No visual, copy or behaviour changes; move files with `git mv`.
 - New packages only the five web dev dependencies in the spec, pinned exactly.
@@ -103,3 +103,13 @@
 - [x] **Step 4:** Add tests for a write the server rejects (`RATE_LIMITED` line; `UNAUTHORIZED` logs out) and for saving an edited project (PUT).
 - [x] **Step 5:** Correct the spec's note on file history for files whose content changed a lot.
 - [x] **Step 6:** Run `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` — PASS (280 tests).
+
+### Task 8: Pages outside components
+
+**Files:**
+- Move: `apps/web/src/components/pages/` → `apps/web/src/pages/`
+- Modify: `apps/web/src/routes/*.tsx`, `docs/constitution.md`, `AGENTS.md`, `MEMORY.md`, this spec
+
+- [x] **Step 1:** `git mv` the pages folder to `src/pages/`; routes import `@/pages/<Name>/<Name>`.
+- [x] **Step 2:** Constitution: principle 1 becomes "Controlled stack" and lists spec 004's test packages; principle 3 covers `pages/`; principle 4 points to principle 1 for approved packages.
+- [x] **Step 3:** Run `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` — PASS.

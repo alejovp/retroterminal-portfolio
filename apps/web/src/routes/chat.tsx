@@ -1,7 +1,7 @@
 import React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Chat } from '@/components/pages/Chat/Chat';
+import { Chat } from '@/pages/Chat/Chat';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
 import { healthQuery } from '../services/queries';
 import { useArchiveStatus } from '../services/use-archive-status';
