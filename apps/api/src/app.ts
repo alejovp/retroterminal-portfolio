@@ -35,12 +35,18 @@ export type AppDeps = {
 
 export const CHAT_HEARTBEAT_MS = 10_000;
 
-function raceTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+const TIMED_OUT = Symbol('timed out');
+
+function waitAtMost<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms);
+  const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => resolve(TIMED_OUT), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function ignoreFailureUntilAwaited() {
+  return undefined;
 }
 
 export function createApp(deps: AppDeps) {
@@ -140,9 +146,13 @@ export function createApp(deps: AppDeps) {
           [Symbol.asyncIterator]();
         const encoder = new TextEncoder();
         const heartbeat = encoder.encode(STREAM_HEARTBEAT);
-        let pending: Promise<IteratorResult<string>> | undefined = iterator.next();
-        pending.catch(() => undefined);
-        let greeted = false;
+        const askModelForNextChunk = () => {
+          const request = iterator.next();
+          request.catch(ignoreFailureUntilAwaited);
+          return request;
+        };
+        let nextChunk: Promise<IteratorResult<string>> | undefined = askModelForNextChunk();
+        let sentFirstHeartbeat = false;
         let logged = false;
         let sentText = false;
         const finish = (status = 200) => {
@@ -150,23 +160,26 @@ export function createApp(deps: AppDeps) {
             return;
           }
           logged = true;
-          record(started, status, usage, status === 200 && !sentText);
+          const replyWasEmpty = status === 200 && !sentText;
+          record(started, status, usage, replyWasEmpty);
         };
         const readable = new ReadableStream<Uint8Array>({
           async pull(streamController) {
-            if (!greeted) {
-              greeted = true;
+            if (!sentFirstHeartbeat) {
+              sentFirstHeartbeat = true;
               streamController.enqueue(heartbeat);
               return;
             }
             try {
-              pending ??= iterator.next();
-              const result = await raceTimeout(pending, heartbeatMs);
-              if (result === undefined) {
+              if (nextChunk === undefined) {
+                nextChunk = askModelForNextChunk();
+              }
+              const result = await waitAtMost(nextChunk, heartbeatMs);
+              if (result === TIMED_OUT) {
                 streamController.enqueue(heartbeat);
                 return;
               }
-              pending = undefined;
+              nextChunk = undefined;
               if (result.done) {
                 streamController.close();
                 finish();
@@ -178,7 +191,11 @@ export function createApp(deps: AppDeps) {
               }
             } catch {
               streamController.error(new Error('UPSTREAM_ERROR'));
-              finish(sentText ? 200 : 502);
+              if (sentText) {
+                finish(200);
+              } else {
+                finish(502);
+              }
             }
           },
           cancel() {

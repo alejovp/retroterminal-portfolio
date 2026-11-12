@@ -21,6 +21,8 @@ type Input = Parameters<ChatProvider['stream']>[0];
 
 const stripHeartbeats = (text: string) => text.replaceAll(STREAM_HEARTBEAT, '');
 
+const countHeartbeats = (text: string) => text.length - stripHeartbeats(text).length;
+
 async function setup(
   behavior: (input: Input) => AsyncIterable<string> = async function* () {
     yield 'Hel';
@@ -98,7 +100,7 @@ describe('app', () => {
       yield 'done';
     }, 10);
     const text = await (await post(valid)).text();
-    expect(text.split(STREAM_HEARTBEAT).length - 1).toBeGreaterThanOrEqual(3);
+    expect(countHeartbeats(text)).toBeGreaterThanOrEqual(3);
     expect(stripHeartbeats(text)).toBe('done');
     expect(logs[0]!.status).toBe(200);
     expect('empty' in logs[0]!).toBe(false);

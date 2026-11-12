@@ -7,22 +7,21 @@ const READY_AFTER_MS = 2500;
 
 const Home: React.FC = () => {
   const health = useQuery(healthQuery);
-  const settled = health.isSuccess || health.isError;
+  const healthCheckFinished = health.isSuccess || health.isError;
+  const healthCheckFinishedAt = Math.max(health.dataUpdatedAt, health.errorUpdatedAt);
   const [ready, setReady] = useState(
-    () =>
-      settled &&
-      Date.now() - Math.max(health.dataUpdatedAt, health.errorUpdatedAt) >= READY_AFTER_MS,
+    () => healthCheckFinished && Date.now() - healthCheckFinishedAt >= READY_AFTER_MS,
   );
 
   useEffect(() => {
-    if (!settled || ready) {
+    if (!healthCheckFinished || ready) {
       return;
     }
 
     const timer = setTimeout(() => setReady(true), READY_AFTER_MS);
 
     return () => clearTimeout(timer);
-  }, [settled, ready]);
+  }, [healthCheckFinished, ready]);
 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-8 min-h-[60vh]">
