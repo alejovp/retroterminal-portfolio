@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-12_
+_Last updated: 2026-11-13_
 
 ## Status
 
@@ -14,9 +14,9 @@ _Last updated: 2026-11-12_
 - Tests: `bun run test` (`bun test` in each workspace; one workspace: `cd apps/api && bun test`), `bun run typecheck`, `bun run build`; `bun run lint` (0 warnings) and `bun run format:check` are clean on `main`
 - Env: `apps/api/.env.local` (Neon `dev`, `SITE_ORIGIN=http://localhost:3000`, escaped hash) and `apps/web/.env.local` for dev; gitignored `apps/{api,web}/.env.production.local` hold production values (API file loads only with `NODE_ENV=production`, defines every key; web file on `vite build`); both filled by the owner
 - Content (spec 002): Neon Postgres via Drizzle in `apps/api` (`src/db`, `src/config`, `src/shared`, `src/modules/{chat,content,auth}` with `*.routes.ts` / `*.service.ts` / `*.repository.ts` files per spec 005, migrations in `drizzle/` run at startup); web uses `services/content.ts` and `services/admin.ts`
-- Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset; sessions store a fingerprint of the hash, so a new hash ends all sessions. In `.env.local` write every `$` as `\$` (Bun expands `$`; `admin:hash` prints that line on stderr), raw hash on Render
+- Admin: single password checked against argon2id `ADMIN_PASSWORD_HASH` (`bun run admin:hash`), session cookie; login is 404 while the hash is unset; sessions store a fingerprint of the hash, so a new hash ends all sessions
 - Web (spec 003): TanStack Router file-based routes (`/`, `/projects`, `/about`, `/chat`, `/admin`, not-found in the shell) and TanStack Query (registry in `services/queries.ts`, errors typed as `ApiError`, shared cache with admin edits, offline after a 90 s timeout without retries); chat conversation kept across navigation in memory; Admin is its own chunk
-- Home boot lines: `healthQuery` (`services/queries.ts`, `staleTime`/`gcTime` Infinity) is prefetched once in `__root.tsx`; `Home.tsx` shows the loading lines until it answers, then after a 2.5 s timer the completed lines and `STATUS: READY TO WORK`; on later visits they show at once. Kept deliberately simple (owner rejected a separate store and a phase hook)
+- Home boot lines: `healthQuery` (`services/queries.ts`, `staleTime`/`gcTime` Infinity) is prefetched once in `__root.tsx`; `Home.tsx` shows the loading lines until it answers, then after a 2.5 s timer the completed lines and `STATUS: READY TO WORK`; on later visits they show at once
 - Components (spec 004, 2026-11-12): one named-export component per folder with its RTL test, pages in `src/pages/` and the rest grouped in `src/components/{content,chat,admin,shared}`; Testing Library + happy-dom are dev deps, set up by the `apps/web/bunfig.toml` preloads `tests/happy-dom.ts` + `tests/testing-library.ts` (two files: Testing Library must load after happy-dom registers). Tests run per workspace because a DOM in the API tests replaces `fetch`/`Request`/`Response` and breaks them; Bun reads only the `bunfig.toml` of the folder it runs in, so a plain root `bun test` is refused by `scripts/root-test-guard.ts`. Tests import from `tests/test-utils.tsx` (RTL re-export + providers render)
 - Chat model: free Nemotron 3.5 Lightning reasoning is on/off only: `low` and `minimal` still reasoned for 2.5-4 min on long questions (and a 1500 `LLM_MAX_TOKENS` cap was all spent on reasoning, giving empty replies), `none` answers in under 1 s but the answers were too poor, so `LLM_REASONING_EFFORT=low` is used and slow replies are accepted (measured 2026-11-13); `LLM_MAX_TOKENS` is unset by default so no output limit is sent; a cheap paid model (e.g. `mistralai/mistral-small-24b-instruct-2501`, ~$0.0003/reply) is the faster option if wanted
 - Hosting: Cloudflare Pages (web, custom domain), Render free Docker service from the Blueprint (api, Frankfurt, `api.` subdomain as DNS-only CNAME), Neon `main` (prod DB)
@@ -29,7 +29,10 @@ _Last updated: 2026-11-12_
 
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
-- Roadmap: no further specs planned
+- Roadmap:
+  - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
+  - spec 006 (chat stream events and token usage): draft on `feat/chat-token-usage`, to be revised for spec 005's layout and the 2026-11-13 brainstorm decisions
+  - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
 - Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
 ## Known issues and follow-ups

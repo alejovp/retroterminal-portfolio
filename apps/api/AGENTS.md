@@ -1,0 +1,44 @@
+# apps/api
+
+The Bun + Hono API for chat, content and admin. Repo-wide commands, configuration, code style and working rules are in the root [AGENTS.md](../../AGENTS.md).
+
+## Layout
+
+- `src/`, `drizzle/` (SQL migrations), `knowledge/`, `Dockerfile`
+- `src/index.ts` (boot: config, database, app, server options) and `src/app.ts` (`createApp` only assembles middleware and routers; exports `AppType` for the web's typed client)
+- `src/config/`: `env.ts` (environment loading) and `server-options.ts`
+- `src/db/`: schema, client with startup migrations, PGlite test DB
+- `src/shared/`: cross-module helpers
+  - `http/`: error classes and the single error handler, body limit, JSON body, require JSON, same-origin, client IP
+  - `logging/`: request log
+  - `rate-limit/`: limiter and per-IP middleware
+- `src/modules/`: one folder per feature
+  - `chat/`: routes, service, request log, response stream, provider interface and OpenAI provider, system prompt
+  - `content/`: public and admin routes, service, repository, sample data, seed
+  - `auth/`: session, login and logout routes, service, session repository, session cookie, session guard, login rate limit
+- `src/scripts/`: `seed.ts`, `hash-password.ts`
+- `src/test/setup-app.ts`: shared test helper that builds the app with a test database
+- Routes: `GET /api/health`, `POST /api/chat`, public content reads and session-protected admin routes
+- `knowledge/portfolio.md` is the private chatbot knowledge (gitignored); `portfolio.example.md` is the template
+
+## Module file roles
+
+| File | Does | Never does |
+| --- | --- | --- |
+| `<module>.routes.ts` | Declares routes, applies middleware and validation, calls the service, returns the response | Talks to the database or the LLM |
+| `<module>.service.ts` | The feature's logic; throws an `AppError` for expected failures | Reads the request, cookies or headers |
+| `<thing>.repository.ts` | Database reads and writes through Drizzle | Holds business rules |
+| `*-provider.ts` | An external service behind an interface | Knows about HTTP |
+
+- Every refusal (guards and services alike) throws an `AppError` subclass from `shared/http/api-errors.ts`; the one `onError` (`shared/http/error-handler.ts`) turns it into `{ error: CODE }` with its status
+- `shared/` never imports from `modules/`
+- Keep routes chained (`.get().post().route()`) so `AppType` describes every route
+- Middleware and helpers are named functions, so their names show in stack traces
+- Tests sit next to the file they test, with the same base name
+
+## Data
+
+- Postgres tables (Neon): projects, about content and admin sessions; schema in `src/db/schema.ts`, migrations in `drizzle/` run at API startup
+- Visitors read content through the public API routes; the Admin panel writes through admin routes after password login (HttpOnly session cookie, same-origin check on writes)
+- `POST /api/admin/login` checks the password against `ADMIN_PASSWORD_HASH` (argon2id, made with `bun run admin:hash`); while it is unset, login returns 404. `SITE_ORIGIN` decides the session cookie name and `Secure`
+- Write protection is enforced by API sessions and covered by tests
