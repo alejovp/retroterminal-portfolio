@@ -63,4 +63,23 @@ describe('no client secrets', () => {
       true,
     );
   });
+
+  test('the 3D scene is a separate chunk from the entry', () => {
+    expect(buildExitCode).toBe(0);
+
+    const html = readFileSync(join(tmpDir, 'index.html'), 'utf8');
+    const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
+
+    expect(entry).toBeDefined();
+
+    const entryCode = readFileSync(join(tmpDir, entry!), 'utf8');
+
+    expect(entryCode).not.toContain('WebGLRenderer');
+
+    const chunks = walk(tmpDir, () => false).filter(
+      (file) => file.endsWith('.js') && !file.endsWith(entry!),
+    );
+
+    expect(chunks.some((file) => readFileSync(file, 'utf8').includes('WebGLRenderer'))).toBe(true);
+  });
 });

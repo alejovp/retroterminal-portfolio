@@ -86,4 +86,56 @@ describe('Modal', () => {
 
     expect(opener).toHaveFocus();
   });
+
+  test('Tab and Shift+Tab keep focus inside the modal', async () => {
+    const { user } = render(
+      <>
+        <button type="button">BEHIND</button>
+        <Modal
+          title="TITLE"
+          onDismiss={() => {}}
+        >
+          <button type="button">FIRST</button>
+          <button type="button">LAST</button>
+        </Modal>
+      </>,
+    );
+
+    const first = screen.getByRole('button', { name: 'FIRST' });
+    const last = screen.getByRole('button', { name: 'LAST' });
+
+    await user.tab();
+
+    expect(first).toHaveFocus();
+
+    await user.tab();
+
+    expect(last).toHaveFocus();
+
+    await user.tab();
+
+    expect(first).toHaveFocus();
+
+    await user.tab({ shift: true });
+
+    expect(last).toHaveFocus();
+  });
+
+  test('Tab keeps focus on the dialog when it has nothing focusable', async () => {
+    const { user } = render(
+      <>
+        <button type="button">BEHIND</button>
+        <Modal
+          title="TITLE"
+          onDismiss={() => {}}
+        >
+          Only text
+        </Modal>
+      </>,
+    );
+
+    await user.tab();
+
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
 });

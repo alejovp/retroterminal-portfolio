@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@tests/test-utils';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'bun:test';
 import { Modal } from './Modal';
-import { openModal, type ModalControlProps } from './open-modal';
+import { ModalClosedError, closeAllModals, openModal, type ModalControlProps } from './open-modal';
 
 interface ColourPickerProps extends ModalControlProps<string> {
   title: string;
@@ -135,5 +135,46 @@ describe('openModal', () => {
     await user.click(await screen.findByRole('button', { name: 'CYAN' }));
 
     expect(await outer).toBe('outer got cyan');
+  });
+
+  test('closeAllModals rejects every open modal with ModalClosedError and removes them', async () => {
+    const { result: first } = await openInAct(() => openModal(ColourPicker, { title: 'FIRST' }));
+    const { result: second } = await openInAct(() => openModal(ColourPicker, { title: 'SECOND' }));
+
+    const firstOutcome = first.then(
+      () => 'resolved',
+      (error: unknown) => error,
+    );
+    const secondOutcome = second.then(
+      () => 'resolved',
+      (error: unknown) => error,
+    );
+
+    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+
+    await act(async () => {
+      closeAllModals();
+    });
+
+    expect(await firstOutcome).toBeInstanceOf(ModalClosedError);
+    expect(await secondOutcome).toBeInstanceOf(ModalClosedError);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  test('closeAllModals leaves already settled modals alone', async () => {
+    const user = userEvent.setup();
+    const { result: picked } = await openInAct(() => openModal(ColourPicker, { title: 'PICK' }));
+
+    await user.click(await screen.findByRole('button', { name: 'CYAN' }));
+
+    expect(await picked).toBe('cyan');
+
+    await act(async () => {
+      closeAllModals();
+    });
+
+    expect(await picked).toBe('cyan');
   });
 });

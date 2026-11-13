@@ -1,6 +1,6 @@
 # Spec 007 — Shared UI kit and Storybook
 
-- Status: approved 2026-11-13, implemented on `feat/ui-kit`
+- Status: merged in PR #8 on 2026-11-13; follow-ups below on `fix/ui-kit-follow-ups`
 - Date: 2026-11-13
 - Branch: `feat/ui-kit`
 - Depends on: spec 004 (component structure and component tests)
@@ -123,6 +123,16 @@ principle 1 of the constitution lists them.
 4. Every new shared component has a test; `bun run test`, `bun run typecheck`, `bun run lint`,
    `bun run format:check` and `bun run build` pass.
 5. The site looks as before apart from the visual changes listed in Decisions.
+
+## Follow-ups (after merge)
+
+Approved by the owner on 2026-11-13 ("fix this follow ups and docs clean up").
+
+| Issue | Fix |
+| --- | --- |
+| A modal opened with `openModal` stays open after navigation, and nothing can close it without its own `onResolve`/`onReject` | `open-modal.tsx` tracks open modals; `closeAllModals()` rejects each with `ModalClosedError` and unmounts it. `__root.tsx` calls it on `onBeforeNavigate` when the path changes, and the test preload calls it after each test. Callers treat `ModalClosedError` as a cancel (`ProjectsManager` does) |
+| Focus can leave an open modal with Tab | The top modal keeps Tab and Shift+Tab inside its focusable elements, or on the dialog when it has none |
+| The entry chunk is ~1.2 MB, mostly Three.js | `MonitorChassis` loads `ThreeScene` with `React.lazy` and `Suspense` (no fallback); a build test checks Three.js is not in the entry chunk |
 
 ## Out of scope
 
