@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
-import type { Db } from '../db/client';
-import { sessions } from '../db/schema';
+import type { Db } from '../../db/client';
+import { sessions } from '../../db/schema';
 
 const SESSION_TTL_MS = 7 * 86_400_000;
 
-export type SessionStore = {
+export type SessionRepository = {
   create(): Promise<string>;
   isValid(token: string): Promise<boolean>;
   destroy(token: string): Promise<void>;
@@ -23,12 +23,12 @@ function generateToken(): string {
   return Buffer.from(bytes).toString('base64url');
 }
 
-export function createSessionStore(
+export function createSessionRepository(
   db: Db,
-  opts: { now?: () => number; credentialFingerprint: string | undefined },
-): SessionStore {
-  const now = opts.now ?? Date.now;
-  const fingerprint = opts.credentialFingerprint;
+  options: { now?: () => number; credentialFingerprint: string | undefined },
+): SessionRepository {
+  const now = options.now ?? Date.now;
+  const fingerprint = options.credentialFingerprint;
 
   return {
     async create() {

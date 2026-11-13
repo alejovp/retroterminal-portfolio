@@ -3,10 +3,10 @@ import { loadEnv } from './config/env';
 import { createOpenAIProvider } from './chat/openai';
 import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import { createServerOptions } from './config/server-options';
-import { AUTH_RATE_WINDOWS } from './routes/admin';
+import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';
 import { connectDb } from './db/client';
 import { createContentRepository } from './content/repository';
-import { createSessionStore, credentialFingerprint } from './auth/sessions';
+import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 try {
@@ -36,7 +36,7 @@ const app = createApp({
   allowedOrigins: env.allowedOrigins,
   limiter: createRateLimiter(),
   content: createContentRepository(db),
-  sessions: createSessionStore(db, {
+  sessions: createSessionRepository(db, {
     credentialFingerprint: env.adminPasswordHash
       ? credentialFingerprint(env.adminPasswordHash)
       : undefined,

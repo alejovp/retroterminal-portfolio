@@ -8,14 +8,19 @@ import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { buildSystemPrompt } from './chat/prompt';
 import type { RateLimiter } from './shared/rate-limit/rate-limiter';
 import type { ChatProvider, ChatUsage } from './chat/provider';
-import type { SessionStore } from './auth/sessions';
+import type { SessionRepository } from './modules/auth/session.repository';
+import { createAuthService } from './modules/auth/auth.service';
+import { createAuthRoutes } from './modules/auth/auth.routes';
+import { createRequestLogger, type LogEntry } from './shared/logging/request-log';
+import { limitBodySize } from './shared/http/body-limit';
+import { requireJson } from './shared/http/require-json';
+import { requireSameOrigin } from './shared/http/same-origin';
 import type { ContentRepository } from './content/repository';
 import { clientIp } from './shared/http/client-ip';
 import { createAdminRoutes } from './routes/admin';
 import { createContentRoutes } from './routes/content';
 import { AppError, type ErrorTag } from './shared/http/api-errors';
 import { handleError } from './shared/http/error-handler';
-import type { LogEntry } from './shared/logging/request-log';
 
 export type { LogEntry } from './shared/logging/request-log';
 
@@ -25,7 +30,7 @@ export type AppDeps = {
   allowedOrigins: string[];
   limiter: RateLimiter;
   content: ContentRepository;
-  sessions: SessionStore;
+  sessions: SessionRepository;
   authLimiter: RateLimiter;
   adminPasswordHash?: string;
   siteOrigin: string;
@@ -60,6 +65,11 @@ export function createApp(deps: AppDeps) {
     chatHeartbeatMs: heartbeatMs = CHAT_HEARTBEAT_MS,
   } = deps;
   const system = buildSystemPrompt(deps.knowledge);
+  const authService = createAuthService(
+    deps.adminPasswordHash
+      ? { sessions: deps.sessions, adminPasswordHash: deps.adminPasswordHash }
+      : { sessions: deps.sessions },
+  );
 
   const invalid: ChatErrorBody = { error: 'INVALID_INPUT' };
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
@@ -92,17 +102,27 @@ export function createApp(deps: AppDeps) {
     )
     .get('/api/health', (c) => c.json({ ok: true }))
     .route('/api', createContentRoutes(deps.content, { ...(log ? { log } : {}), now }))
+    .use(
+      '/api/admin/*',
+      createRequestLogger(log, now),
+      requireSameOrigin(allowedOrigins),
+      limitBodySize,
+      requireJson,
+    )
+    .route(
+      '/api/admin',
+      createAuthRoutes({
+        authService,
+        authLimiter: deps.authLimiter,
+        siteOrigin: deps.siteOrigin,
+      }),
+    )
     .route(
       '/api/admin',
       createAdminRoutes({
         content: deps.content,
-        sessions: deps.sessions,
-        authLimiter: deps.authLimiter,
-        ...(deps.adminPasswordHash ? { adminPasswordHash: deps.adminPasswordHash } : {}),
+        authService,
         siteOrigin: deps.siteOrigin,
-        allowedOrigins,
-        ...(log ? { log } : {}),
-        now,
       }),
     )
     .post(

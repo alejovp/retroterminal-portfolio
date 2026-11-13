@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { cookieSecure, sessionCookieName } from './cookies';
+import { cookieSecure, sessionCookieName } from './session-cookie';
 
 describe('cookies', () => {
   test('uses the __Host- prefix only on https origins', () => {

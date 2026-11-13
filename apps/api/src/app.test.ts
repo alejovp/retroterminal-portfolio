@@ -3,7 +3,7 @@ import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { createApp, type LogEntry } from './app';
 import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import type { ChatProvider } from './chat/provider';
-import { createSessionStore } from './auth/sessions';
+import { createSessionRepository } from './modules/auth/session.repository';
 import { createContentRepository } from './content/repository';
 import { createTestDb } from './db/test-db';
 
@@ -11,7 +11,7 @@ async function contentDeps() {
   const db = await createTestDb();
   return {
     content: createContentRepository(db),
-    sessions: createSessionStore(db, { credentialFingerprint: 'fp' }),
+    sessions: createSessionRepository(db, { credentialFingerprint: 'fp' }),
     authLimiter: createRateLimiter(),
     siteOrigin: 'https://site.dev',
   };

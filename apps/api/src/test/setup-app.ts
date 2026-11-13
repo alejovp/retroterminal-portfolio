@@ -1,5 +1,5 @@
 import { createApp, type AppDeps, type LogEntry } from '../app';
-import { createSessionStore, credentialFingerprint } from '../auth/sessions';
+import { createSessionRepository, credentialFingerprint } from '../modules/auth/session.repository';
 import { createRateLimiter, type RateLimitWindow } from '../shared/rate-limit/rate-limiter';
 import type { ChatProvider } from '../chat/provider';
 import { createContentRepository, type ContentRepository } from '../content/repository';
@@ -51,7 +51,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
     adminPasswordHash = options.adminPasswordHash;
   }
 
-  const sessions = createSessionStore(db, {
+  const sessions = createSessionRepository(db, {
     now,
     credentialFingerprint: adminPasswordHash ? credentialFingerprint(adminPasswordHash) : undefined,
   });
