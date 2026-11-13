@@ -7,7 +7,7 @@ export interface ChatProvider {
     input: {
       system: string;
       messages: ChatMessageInput[];
-      onUsage?: (u: ChatUsage) => void;
+      onUsage?: (usage: ChatUsage) => void;
     },
     signal: AbortSignal,
   ): AsyncIterable<string>;

@@ -6,6 +6,8 @@ import * as schema from './schema';
 
 export async function createTestDb(): Promise<Db> {
   const db = drizzle(new PGlite(), { schema });
+
   await migrate(db, { migrationsFolder });
+
   return db;
 }

@@ -5,7 +5,7 @@ import type { ChatProvider } from './modules/chat/chat-provider';
 import type { SessionRepository } from './modules/auth/session.repository';
 import { createAuthService, type AuthServiceDeps } from './modules/auth/auth.service';
 import { createAuthRoutes } from './modules/auth/auth.routes';
-import { createRequestLogger, type LogEntry } from './shared/logging/request-log';
+import { createRequestLogger, type RequestLog } from './shared/logging/request-log';
 import { limitBodySize } from './shared/http/body-limit';
 import { requireJson } from './shared/http/require-json';
 import { requireSameOrigin } from './shared/http/same-origin';
@@ -30,7 +30,7 @@ export type AppDeps = {
   authLimiter: RateLimiter;
   adminPasswordHash?: string;
   siteOrigin: string;
-  log?: (e: LogEntry) => void;
+  log?: RequestLog;
   now?: () => number;
   chatHeartbeatMs?: number;
 };
@@ -38,6 +38,7 @@ export type AppDeps = {
 export function createApp(deps: AppDeps) {
   const { allowedOrigins, log, now = Date.now } = deps;
   const authServiceDeps: AuthServiceDeps = { sessions: deps.sessions };
+
   if (deps.adminPasswordHash) {
     authServiceDeps.adminPasswordHash = deps.adminPasswordHash;
   }
@@ -49,6 +50,7 @@ export function createApp(deps: AppDeps) {
   const chatService = createChatService({ provider: deps.provider, knowledge: deps.knowledge });
 
   const contentRoutesOptions: ContentRoutesOptions = { now };
+
   if (log) {
     contentRoutesOptions.log = log;
   }

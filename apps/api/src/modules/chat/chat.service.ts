@@ -21,6 +21,7 @@ export function createChatService({ provider, knowledge }: ChatServiceDeps): Cha
   return {
     startReply(messages, onUsage, signal) {
       const reply = provider.stream({ system: systemPrompt, messages, onUsage }, signal);
+
       return reply[Symbol.asyncIterator]();
     },
   };

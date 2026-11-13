@@ -15,9 +15,11 @@ const TIMED_OUT = Symbol('timed out');
 
 function waitAtMost<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+
   const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
     timer = setTimeout(() => resolve(TIMED_OUT), ms);
   });
+
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
@@ -36,7 +38,9 @@ export function createChatResponseStream({
 
   function askModelForNextChunk() {
     const request = reply.next();
+
     request.catch(ignoreFailureUntilAwaited);
+
     return request;
   }
 
@@ -59,6 +63,7 @@ export function createChatResponseStream({
       if (!sentFirstHeartbeat) {
         sentFirstHeartbeat = true;
         streamController.enqueue(heartbeat);
+
         return;
       }
 
@@ -68,12 +73,15 @@ export function createChatResponseStream({
         }
 
         const result = await waitAtMost(nextChunk, heartbeatMs);
+
         if (result === TIMED_OUT) {
           streamController.enqueue(heartbeat);
+
           return;
         }
 
         nextChunk = undefined;
+
         if (result.done) {
           streamController.close();
           finish(200);
@@ -86,6 +94,7 @@ export function createChatResponseStream({
         }
       } catch {
         streamController.error(new Error('UPSTREAM_ERROR'));
+
         if (sentText) {
           finish(200);
         } else {

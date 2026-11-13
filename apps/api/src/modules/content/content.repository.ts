@@ -31,11 +31,13 @@ export function createContentRepository(db: Db): ContentRepository {
         .select()
         .from(projects)
         .orderBy(asc(projects.sortOrder), desc(projects.createdAt));
+
       return rows.map(toProject);
     },
 
     async createProject(input) {
       const [row] = await db.insert(projects).values(input).returning();
+
       return toProject(row!);
     },
 
@@ -43,11 +45,13 @@ export function createContentRepository(db: Db): ContentRepository {
       if (!UUID_PATTERN.test(id)) {
         return null;
       }
+
       const [row] = await db
         .update(projects)
         .set({ ...input, updatedAt: new Date() })
         .where(eq(projects.id, id))
         .returning();
+
       return row ? toProject(row) : null;
     },
 
@@ -55,15 +59,18 @@ export function createContentRepository(db: Db): ContentRepository {
       if (!UUID_PATTERN.test(id)) {
         return false;
       }
+
       const rows = await db
         .delete(projects)
         .where(eq(projects.id, id))
         .returning({ id: projects.id });
+
       return rows.length > 0;
     },
 
     async getAbout() {
       const [row] = await db.select().from(about).where(eq(about.id, 1));
+
       return row ? { bio: row.bio, skills: row.skills } : null;
     },
 
@@ -76,6 +83,7 @@ export function createContentRepository(db: Db): ContentRepository {
           set: { bio: data.bio, skills: data.skills, updatedAt: new Date() },
         })
         .returning();
+
       return { bio: row!.bio, skills: row!.skills };
     },
   };

@@ -71,6 +71,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
     log: (entry) => logs.push(entry),
     now,
   };
+
   if (adminPasswordHash) {
     deps.adminPasswordHash = adminPasswordHash;
   }
@@ -79,13 +80,16 @@ export async function setupApp(options: SetupAppOptions = {}) {
 
   function request(path: string, init: RequestInitOptions = {}) {
     const headers: Record<string, string> = {};
+
     if (init.body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
+
     headers.Origin = ORIGIN;
     Object.assign(headers, init.headers);
 
     const requestInit: RequestInit = { method: init.method ?? 'GET', headers };
+
     if (init.body !== undefined) {
       requestInit.body = JSON.stringify(init.body);
     }

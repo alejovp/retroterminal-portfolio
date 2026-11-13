@@ -7,6 +7,7 @@ export function requireSameOrigin(allowedOrigins: string[]) {
   return createMiddleware(async function requireSameOrigin(c, next) {
     if (UNSAFE_METHODS.has(c.req.method)) {
       const origin = c.req.header('origin');
+
       if (!origin || !allowedOrigins.includes(origin)) {
         throw new ForbiddenError();
       }

@@ -12,6 +12,7 @@ import { createContentRepository } from './modules/content/content.repository';
 import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
+
 try {
   env = await loadEnv(process.env);
 } catch (error) {
@@ -20,6 +21,7 @@ try {
 }
 
 let db: Awaited<ReturnType<typeof connectDb>>;
+
 try {
   db = await connectDb(env.databaseUrl);
 } catch {
@@ -33,6 +35,7 @@ const providerOptions: OpenAIProviderOptions = {
   model: env.llmModel,
   reasoningEffort: env.llmReasoningEffort,
 };
+
 if (env.llmMaxTokens) {
   providerOptions.maxTokens = env.llmMaxTokens;
 }
@@ -52,6 +55,7 @@ const appDeps: AppDeps = {
   siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),
 };
+
 if (env.adminPasswordHash) {
   appDeps.adminPasswordHash = env.adminPasswordHash;
 }

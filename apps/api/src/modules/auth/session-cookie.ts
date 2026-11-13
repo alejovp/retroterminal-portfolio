@@ -13,11 +13,13 @@ export function sessionCookieName(origin: string): '__Host-session' | 'session' 
 
 export function readSessionCookie(c: Context, siteOrigin: string): string | undefined {
   const origin = new URL(siteOrigin).origin;
+
   return getCookie(c, sessionCookieName(origin));
 }
 
 export function setSessionCookie(c: Context, siteOrigin: string, token: string): void {
   const origin = new URL(siteOrigin).origin;
+
   setCookie(c, sessionCookieName(origin), token, {
     httpOnly: true,
     sameSite: 'Lax',
@@ -29,5 +31,6 @@ export function setSessionCookie(c: Context, siteOrigin: string, token: string):
 
 export function deleteSessionCookie(c: Context, siteOrigin: string): void {
   const origin = new URL(siteOrigin).origin;
+
   deleteCookie(c, sessionCookieName(origin), { path: '/', secure: cookieSecure(origin) });
 }

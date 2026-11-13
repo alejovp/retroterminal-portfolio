@@ -10,12 +10,14 @@ export function handleError(error: Error, c: Context): Response {
     }
 
     const body: ApiErrorBody = { error: error.code };
+
     return c.json(body, error.status);
   }
 
   if (error instanceof HTTPException) {
     if (error.status === 400) {
       const body: ApiErrorBody = { error: 'INVALID_INPUT' };
+
       return c.json(body, 400);
     }
 
@@ -23,5 +25,6 @@ export function handleError(error: Error, c: Context): Response {
   }
 
   c.set('errorTag', classifyError(error));
+
   return c.text('Internal Server Error', 500);
 }

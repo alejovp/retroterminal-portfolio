@@ -62,6 +62,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
   const env = parsed.data;
 
   const siteOrigin = new URL(env.SITE_ORIGIN).origin;
+
   if (!env.ALLOWED_ORIGINS.includes(siteOrigin)) {
     throw new Error('SITE_ORIGIN must be one of ALLOWED_ORIGINS');
   }
@@ -75,6 +76,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
   }
 
   let knowledge: string;
+
   try {
     knowledge = await Bun.file(env.CHAT_KNOWLEDGE_PATH).text();
   } catch {

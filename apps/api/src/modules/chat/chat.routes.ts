@@ -46,6 +46,7 @@ export function createChatRoutes({ chatService, limiter, log, now, heartbeatMs }
       function logReply({ status, sentText }: ChatStreamOutcome) {
         const replyWasEmpty = status === 200 && !sentText;
         const fields: ChatReplyLogFields = { status, empty: replyWasEmpty };
+
         if (usage) {
           fields.usage = usage;
         }

@@ -28,6 +28,7 @@ export function createAuthRoutes({ authService, authLimiter, siteOrigin }: AuthR
   return new Hono()
     .get('/session', async (c) => {
       const token = readSessionCookie(c, siteOrigin);
+
       return c.json({ authenticated: await authService.isSessionValid(token) });
     })
     .post(
@@ -39,12 +40,14 @@ export function createAuthRoutes({ authService, authLimiter, siteOrigin }: AuthR
         const { password } = c.req.valid('json');
         const token = await authService.login(password);
         setSessionCookie(c, siteOrigin, token);
+
         return c.json({ ok: true });
       },
     )
     .post('/logout', async (c) => {
       await authService.logout(readSessionCookie(c, siteOrigin));
       deleteSessionCookie(c, siteOrigin);
+
       return c.body(null, 204);
     });
 }

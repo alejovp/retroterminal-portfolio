@@ -6,6 +6,7 @@ import { readSessionCookie } from './session-cookie';
 export function requireSession(authService: AuthService, siteOrigin: string) {
   return createMiddleware(async function requireSession(c, next) {
     const token = readSessionCookie(c, siteOrigin);
+
     if (!(await authService.isSessionValid(token))) {
       throw new UnauthorizedError();
     }

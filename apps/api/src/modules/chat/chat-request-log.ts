@@ -30,6 +30,7 @@ export function createChatRequestLog(log: RequestLog | undefined, now: () => num
 
     function logChatReply({ status, usage, empty }: ChatReplyLogFields) {
       const entry: LogEntry = { route: CHAT_ROUTE, status, latencyMs: now() - startedAt };
+
       if (usage) {
         entry.usage = usage;
       }

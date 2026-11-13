@@ -25,6 +25,7 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvid
         stream_options: { include_usage: true },
         messages: [{ role: 'system', content: system }, ...messages],
       };
+
       if (options.maxTokens) {
         body.max_tokens = options.maxTokens;
       }
@@ -40,6 +41,7 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvid
         if (text) {
           yield text;
         }
+
         if (chunk.usage) {
           onUsage?.({
             inputTokens: chunk.usage.prompt_tokens,

@@ -5,8 +5,10 @@ const UNKNOWN_IP = 'unknown';
 
 export function clientIp(c: Context): string {
   const forwardedFor = c.req.header('x-forwarded-for');
+
   if (forwardedFor) {
     const lastHop = forwardedFor.split(',').pop()!.trim();
+
     return lastHop || UNKNOWN_IP;
   }
 

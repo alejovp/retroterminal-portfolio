@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { createRequestLogger, type LogEntry } from '../../shared/logging/request-log';
+import { createRequestLogger, type RequestLog } from '../../shared/logging/request-log';
 import type { ContentService } from './content.service';
 
 export type ContentRoutesOptions = {
-  log?: (entry: LogEntry) => void;
+  log?: RequestLog;
   now?: () => number;
 };
 

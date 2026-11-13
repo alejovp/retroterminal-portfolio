@@ -70,6 +70,7 @@ describe('password login', () => {
     const ctx = await setupApp({ adminPasswordHash: null });
     const res = await login(ctx, '');
     expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: 'NOT_FOUND' });
   });
 
   test('an empty, too long or missing password is 400', async () => {
