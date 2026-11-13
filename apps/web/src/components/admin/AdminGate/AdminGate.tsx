@@ -5,7 +5,8 @@ import { handleAdminError, markLoggedOut } from '@/services/admin-cache';
 import { sessionQuery } from '@/services/queries';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
-import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
+import { Alert } from '@/components/shared/Alert/Alert';
+import { Button } from '@/components/shared/Button/Button';
 import { PasswordLogin } from '@/components/admin/PasswordLogin/PasswordLogin';
 import { ContentEditor } from '@/components/admin/ContentEditor/ContentEditor';
 
@@ -42,17 +43,19 @@ export const AdminGate: React.FC = () => {
   return (
     <div className="relative">
       <div className="absolute top-0 right-0 -mt-2 flex items-center gap-4">
-        <button
+        <Button
+          variant="outlined"
+          color="danger"
+          size="sm"
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
-          className="text-xs text-red-500 hover:text-red-400 border border-red-500 px-2 py-1 bg-red-900/10"
         >
           LOGOUT
-        </button>
+        </Button>
       </div>
       {logoutError && (
         <div className="pt-8">
-          <ErrorBox message={logoutError} />
+          <Alert tone="error">{logoutError}</Alert>
         </div>
       )}
       <ContentEditor />

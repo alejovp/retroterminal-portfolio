@@ -31,12 +31,18 @@ describe('ContentEditor', () => {
     render(<ContentEditor />, { queryClient: queryClientWithContent() });
 
     expect(screen.getByRole('button', newProjectButton)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'DB.PROJECTS' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   test('switches to the bio tab', async () => {
     const { user } = render(<ContentEditor />, { queryClient: queryClientWithContent() });
 
-    await user.click(screen.getByRole('button', { name: 'DB.BIO' }));
+    await user.click(screen.getByRole('tab', { name: 'DB.BIO' }));
+
+    expect(screen.getByRole('tab', { name: 'DB.BIO' })).toHaveAttribute('aria-selected', 'true');
 
     expect(screen.getByText(/BIO_DATA/)).toBeInTheDocument();
     expect(screen.queryByRole('button', newProjectButton)).not.toBeInTheDocument();

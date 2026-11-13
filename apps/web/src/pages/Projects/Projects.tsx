@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { projectsQuery } from '@/services/queries';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
+import { StatusMessage } from '@/components/shared/StatusMessage/StatusMessage';
 import { ProjectCard } from '@/components/content/ProjectCard/ProjectCard';
 
 export const Projects: React.FC = () => {
@@ -24,11 +25,7 @@ export const Projects: React.FC = () => {
   }
 
   if (projects.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="font-terminal text-xl md:text-2xl text-[#ffb000]">NO_RECORDS_FOUND.</div>
-      </div>
-    );
+    return <StatusMessage>NO_RECORDS_FOUND.</StatusMessage>;
   }
 
   return (

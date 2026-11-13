@@ -9,7 +9,9 @@ import {
   handleAdminError,
 } from '@/services/admin-cache';
 import { aboutQuery } from '@/services/queries';
-import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
+import { Alert } from '@/components/shared/Alert/Alert';
+import { Button } from '@/components/shared/Button/Button';
+import { TextArea } from '@/components/shared/TextArea/TextArea';
 import type { ManagerProps } from '@/components/admin/types';
 
 export const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
@@ -50,42 +52,30 @@ export const AboutManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
 
   return (
     <div className="grid gap-6">
-      {loadError && <ErrorBox message={loadError} />}
-      <div>
-        <label
-          htmlFor="about-bio"
-          className="block text-[#ffb000] mb-2 font-bold"
-        >
-          BIO_DATA (Separate paragraphs with double newlines)
-        </label>
-        <textarea
-          id="about-bio"
-          className="w-full h-64 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
-          value={rawBio}
-          onChange={(e) => setRawBio(e.target.value)}
-        />
-      </div>
-      <div>
-        <label
-          htmlFor="about-skills"
-          className="block text-[#ffb000] mb-2 font-bold"
-        >
-          SKILLS_MATRIX (One per line)
-        </label>
-        <textarea
-          id="about-skills"
-          className="w-full h-48 bg-black border border-[#ffb000] p-4 text-[#ffb000] font-prime text-sm"
-          value={rawSkills}
-          onChange={(e) => setRawSkills(e.target.value)}
-        />
-      </div>
-      <button
+      {loadError && <Alert tone="error">{loadError}</Alert>}
+      <TextArea
+        id="about-bio"
+        label="BIO_DATA"
+        hint="Separate paragraphs with double newlines"
+        className="h-64"
+        value={rawBio}
+        onChange={(e) => setRawBio(e.target.value)}
+      />
+      <TextArea
+        id="about-skills"
+        label="SKILLS_MATRIX"
+        hint="One per line"
+        className="h-48"
+        value={rawSkills}
+        onChange={(e) => setRawSkills(e.target.value)}
+      />
+      <Button
+        size="lg"
         onClick={handleSave}
         disabled={!canSaveAbout(aboutResult)}
-        className="bg-[#ffb000] text-black px-8 py-3 font-terminal text-xl font-bold hover:bg-[#ffcc00] disabled:opacity-50"
       >
         EXECUTE_UPDATE
-      </button>
+      </Button>
     </div>
   );
 };

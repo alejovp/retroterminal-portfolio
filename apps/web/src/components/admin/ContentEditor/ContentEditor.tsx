@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { handleAdminError } from '@/services/admin-cache';
-import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
+import { Alert } from '@/components/shared/Alert/Alert';
+import { Button } from '@/components/shared/Button/Button';
 import { ProjectsManager } from '@/components/admin/ProjectsManager/ProjectsManager';
 import { AboutManager } from '@/components/admin/AboutManager/AboutManager';
 import type { Guard } from '@/components/admin/types';
@@ -12,9 +13,18 @@ export const ContentEditor: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  useEffect(() => {
+    if (!statusMsg) {
+      return;
+    }
+
+    const timer = setTimeout(() => setStatusMsg(''), 3000);
+
+    return () => clearTimeout(timer);
+  }, [statusMsg]);
+
   const showStatus = (msg: string) => {
     setStatusMsg(msg);
-    setTimeout(() => setStatusMsg(''), 3000);
   };
 
   const guard: Guard = async (action) => {
@@ -33,30 +43,42 @@ export const ContentEditor: React.FC = () => {
         <h2 className="text-2xl font-terminal text-[#ffb000]">SYS.ADMIN_PANEL</h2>
       </div>
 
-      <div className="flex gap-4 mb-6">
-        <button
+      <div
+        role="tablist"
+        aria-label="Content sections"
+        className="flex gap-4 mb-6"
+      >
+        <Button
+          role="tab"
+          aria-selected={activeTab === 'PROJECTS'}
+          size="sm"
+          variant={activeTab === 'PROJECTS' ? 'contained' : 'outlined'}
           onClick={() => setActiveTab('PROJECTS')}
-          className={`px-4 py-1 border ${activeTab === 'PROJECTS' ? 'bg-[#ffb000] text-black' : 'text-[#ffb000]'}`}
         >
           DB.PROJECTS
-        </button>
-        <button
+        </Button>
+        <Button
+          role="tab"
+          aria-selected={activeTab === 'ABOUT'}
+          size="sm"
+          variant={activeTab === 'ABOUT' ? 'contained' : 'outlined'}
           onClick={() => setActiveTab('ABOUT')}
-          className={`px-4 py-1 border ${activeTab === 'ABOUT' ? 'bg-[#ffb000] text-black' : 'text-[#ffb000]'}`}
         >
           DB.BIO
-        </button>
+        </Button>
       </div>
 
       {statusMsg && (
-        <div className="mb-4 p-2 bg-green-500/20 text-green-400 border border-green-500">
-          {'>'} {statusMsg}
+        <div className="mb-4">
+          <Alert tone="success">
+            {'>'} {statusMsg}
+          </Alert>
         </div>
       )}
 
       {errorMsg && (
         <div className="mb-4">
-          <ErrorBox message={errorMsg} />
+          <Alert tone="error">{errorMsg}</Alert>
         </div>
       )}
 

@@ -9,7 +9,19 @@ import {
   finishWithError,
 } from '@/services/chat-session';
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
-import { ChatMessage } from '@/components/chat/ChatMessage/ChatMessage';
+import type { ChatMessage as ChatMessageData } from '@/types';
+import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
+import { Button } from '@/components/shared/Button/Button';
+
+type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
+
+function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
+  if (role === 'user') {
+    return { align: 'right', color: 'amber', sender: 'USER' };
+  }
+
+  return { align: 'left', color: 'green', sender: 'SYS_99' };
+}
 
 export const TerminalChat: React.FC = () => {
   const [input, setInput] = useState('');
@@ -94,7 +106,9 @@ export const TerminalChat: React.FC = () => {
             return (
               <ChatMessage
                 key={idx}
-                message={msg}
+                {...bubbleStyleFor(msg.role)}
+                timestamp={msg.timestamp}
+                message={msg.text}
               />
             );
           }
@@ -122,13 +136,13 @@ export const TerminalChat: React.FC = () => {
           placeholder="ENTER COMMAND..."
           className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
         />
-        <button
+        <Button
           type="submit"
+          variant="outlined"
           disabled={isLoading}
-          className="px-3 py-1 md:px-4 md:py-2 border border-[#ffb000] text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal uppercase disabled:opacity-50 text-sm md:text-base"
         >
           Send
-        </button>
+        </Button>
       </form>
     </div>
   );

@@ -1,5 +1,7 @@
 import React from 'react';
 import type { Project } from '@/types';
+import { Button } from '@/components/shared/Button/Button';
+import { Tag } from '@/components/shared/Tag/Tag';
 
 interface ProjectCardProps {
   project: Project;
@@ -22,27 +24,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       <div className="flex flex-wrap gap-2 mb-4 md:mb-6">
         {project.tags.map((tag, index) => (
-          <span
-            key={`${index}-${tag}`}
-            className="text-[10px] md:text-xs border border-[#ffb000]/50 px-2 py-1 bg-[#ffb000]/10"
-          >
-            {tag}
-          </span>
+          <Tag key={`${index}-${tag}`}>{tag}</Tag>
         ))}
       </div>
 
-      {project.link ? (
-        <a
-          href={project.link}
-          className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal text-base md:text-lg"
-        >
-          {'>'} ACCESS_SOURCE
-        </a>
-      ) : (
-        <span className="inline-block w-full text-center border border-dashed border-[#ffb000] py-2 opacity-40 font-terminal text-base md:text-lg">
-          {'>'} ACCESS_SOURCE
-        </span>
-      )}
+      <Button
+        href={project.link ?? ''}
+        disabled={!project.link}
+        variant="outlined"
+        fullWidth
+      >
+        {'>'} ACCESS_SOURCE
+      </Button>
     </div>
   );
 };

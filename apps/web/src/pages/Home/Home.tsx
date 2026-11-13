@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { healthQuery } from '@/services/queries';
+import { Button } from '@/components/shared/Button/Button';
+import { Panel } from '@/components/shared/Panel/Panel';
 
 const READY_AFTER_MS = 2500;
 
@@ -25,7 +26,10 @@ export const Home: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-8 min-h-[60vh]">
-      <div className="relative p-4 md:p-8 border-2 md:border-4 border-[#ffb000] border-double bg-[#1a1815]/80 backdrop-blur-sm max-w-[90%] md:max-w-2xl">
+      <Panel
+        border="double"
+        className="max-w-[90%] md:max-w-2xl"
+      >
         <h1 className="text-4xl md:text-8xl font-terminal mb-2 animate-pulse text-[#ffb000]">
           HELLO_WORLD
         </h1>
@@ -41,20 +45,21 @@ export const Home: React.FC = () => {
         </p>
 
         <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6">
-          <Link
+          <Button
             to="/projects"
-            className="px-6 py-2 md:px-8 md:py-3 bg-[#ffb000] text-[#1a1815] font-bold font-terminal text-xl md:text-2xl hover:bg-[#ffcc00] hover:scale-105 transition-transform"
+            size="lg"
           >
             VIEW_PROJECTS
-          </Link>
-          <Link
+          </Button>
+          <Button
             to="/chat"
-            className="px-6 py-2 md:px-8 md:py-3 border border-[#ffb000] text-[#ffb000] font-bold font-terminal text-xl md:text-2xl hover:bg-[#ffb000]/20 hover:scale-105 transition-transform"
+            variant="outlined"
+            size="lg"
           >
             TALK_TO_AI
-          </Link>
+          </Button>
         </div>
-      </div>
+      </Panel>
     </div>
   );
 };

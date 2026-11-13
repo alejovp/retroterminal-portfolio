@@ -7,5 +7,7 @@
       "@/*": ["./src/*"],
       "@tests/*": ["./tests/*"]
     }
-  }
+  },
+  "include": ["**/*", ".storybook/**/*"],
+  "exclude": ["node_modules", "dist", "storybook-static"]
 }
