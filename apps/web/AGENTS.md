@@ -36,8 +36,8 @@ Other components use these instead of writing their own button, field, panel, al
 
 - `Button`: `variant` `contained`/`outlined`, `color` `amber`/`danger`/`cyan`, `size` `sm`/`md`/`lg`, `fullWidth`, `disabled`. With `to` it renders a router `Link`, with `href` an `<a>`, otherwise a `<button>`; a disabled link renders an `aria-disabled` span
 - `TextField`, `TextArea` (label, optional hint, `amber`/`danger`), `Panel` (`single`/`double` border, optional title), `Alert` (`error`/`success`), `Tag`, `StatusMessage`
-- `Modal`: a portal on `document.body` (inside the parent modal's layer when nested in JSX); only the top modal reacts to Escape, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
-- Open modals with `openModal(Component, props)` from `components/shared/Modal/open-modal.tsx`: it renders the component with the props plus `onResolve`/`onReject` (`ModalControlProps<Result>`) and returns a promise settled by them, e.g. `await openModal(ConfirmModal, { title, message })`. No provider and no `open` prop. The component renders in its own React root without app context, so pass it what it needs through props. Use it instead of `window.confirm`/`alert`
+- `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
+- Open modals with `openModal(Component, props)` from `components/shared/Modal/open-modal.tsx`: it renders the component with the props plus `onResolve`/`onReject` (`ModalControlProps<Result>`) and returns a promise settled by them, e.g. `await openModal(ConfirmModal, { title, message })`. No provider and no `open` prop. To open a modal from another modal, call `openModal` from it; don't write one `<Modal>` inside another's JSX. The component renders in its own React root without app context, so pass it what it needs through props. Use it instead of `window.confirm`/`alert`
 - `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`); `TerminalChat` maps each role to them
 
 ## Storybook

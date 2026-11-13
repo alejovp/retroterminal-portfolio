@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 export type ModalColor = 'amber' | 'danger';
@@ -15,8 +15,6 @@ const COLOR_CLASSES: Record<ModalColor, string> = {
   danger: 'border-red-500 text-red-500 shadow-[0_0_20px_rgba(255,0,0,0.3)]',
 };
 
-const ParentModalLayerContext = createContext<HTMLElement | null>(null);
-
 function isTopModal(backdrop: HTMLElement | null): boolean {
   const openBackdrops = document.querySelectorAll('[data-modal-backdrop]');
 
@@ -25,8 +23,7 @@ function isTopModal(backdrop: HTMLElement | null): boolean {
 
 export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss, children }) => {
   const titleId = useId();
-  const parentModalLayer = useContext(ParentModalLayerContext);
-  const [backdropElement, setBackdropElement] = useState<HTMLDivElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,7 +40,7 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isTopModal(backdropElement)) {
+      if (event.key === 'Escape' && isTopModal(backdropRef.current)) {
         onDismiss();
       }
     };
@@ -51,7 +48,7 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
     document.addEventListener('keydown', handleKeyDown);
 
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onDismiss, backdropElement]);
+  }, [onDismiss]);
 
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
@@ -59,15 +56,9 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
     }
   };
 
-  let portalTarget: HTMLElement = document.body;
-
-  if (parentModalLayer) {
-    portalTarget = parentModalLayer;
-  }
-
   return createPortal(
     <div
-      ref={setBackdropElement}
+      ref={backdropRef}
       data-modal-backdrop
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
       onClick={handleBackdropClick}
@@ -86,11 +77,9 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
         >
           {title}
         </h2>
-        <ParentModalLayerContext.Provider value={backdropElement}>
-          {backdropElement && children}
-        </ParentModalLayerContext.Provider>
+        {children}
       </div>
     </div>,
-    portalTarget,
+    document.body,
   );
 };
