@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/components/shared/Button/Button';
+import { ConfirmModal } from '@/components/shared/ConfirmModal/ConfirmModal';
 import { Modal } from './Modal';
-import { confirmModal, openModal } from './open-modal';
+import { openModal, type ModalControlProps } from './open-modal';
 
 const meta = {
   title: 'Shared/Modal',
@@ -35,35 +36,32 @@ export const Danger: Story = {
   args: { color: 'danger', title: 'CONFIRM_DELETION' },
 };
 
-const ConfirmDemo: React.FC = () => {
-  const [lastAnswer, setLastAnswer] = useState('NONE');
+interface SizePickerProps extends ModalControlProps<string> {
+  title: string;
+}
 
-  const askToDelete = async () => {
-    const confirmed = await confirmModal({
-      title: 'CONFIRM_DELETION',
-      message: 'ERASE "Retro Terminal Portfolio" FROM THE ARCHIVE?',
-      confirmLabel: 'DELETE',
-      color: 'danger',
+const SizePicker: React.FC<SizePickerProps> = ({ title, onResolve }) => {
+  const pickLarge = async () => {
+    const confirmed = await openModal(ConfirmModal, {
+      title: 'ARE_YOU_SURE',
+      message: 'LARGE uses more memory.',
     });
 
     if (confirmed) {
-      setLastAnswer('CONFIRMED');
-    } else {
-      setLastAnswer('CANCELLED');
+      onResolve('LARGE');
     }
   };
 
   return (
-    <div className="grid gap-4 justify-items-start">
-      <Button
-        color="danger"
-        variant="outlined"
-        onClick={askToDelete}
-      >
-        [DELETE]
-      </Button>
-      <p className="font-terminal text-xl">LAST_ANSWER: {lastAnswer}</p>
-    </div>
+    <Modal
+      title={title}
+      onDismiss={() => onResolve('DISMISSED')}
+    >
+      <div className="flex gap-3">
+        <Button onClick={() => onResolve('SMALL')}>SMALL</Button>
+        <Button onClick={pickLarge}>LARGE</Button>
+      </div>
+    </Modal>
   );
 };
 
@@ -71,16 +69,7 @@ const PickerDemo: React.FC = () => {
   const [picked, setPicked] = useState('NONE');
 
   const pickSize = async () => {
-    const size = await openModal<string>({
-      title: 'SELECT_SIZE',
-      dismissValue: 'DISMISSED',
-      render: (close) => (
-        <div className="flex gap-3">
-          <Button onClick={() => close('SMALL')}>SMALL</Button>
-          <Button onClick={() => close('LARGE')}>LARGE</Button>
-        </div>
-      ),
-    });
+    const size = await openModal(SizePicker, { title: 'SELECT_SIZE' });
 
     setPicked(size);
   };
@@ -93,10 +82,6 @@ const PickerDemo: React.FC = () => {
   );
 };
 
-export const ConfirmPromise: Story = {
-  render: () => <ConfirmDemo />,
-};
-
-export const CustomPromise: Story = {
+export const OpenModalWithNestedConfirm: Story = {
   render: () => <PickerDemo />,
 };

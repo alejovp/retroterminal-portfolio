@@ -60,4 +60,74 @@ describe('Modal', () => {
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
+
+  test('Escape only dismisses the top modal when modals are nested', async () => {
+    const dismissOuter = mock(() => {});
+    const dismissInner = mock(() => {});
+    const { user } = render(
+      <Modal
+        title="OUTER"
+        onDismiss={dismissOuter}
+      >
+        <Modal
+          title="INNER"
+          onDismiss={dismissInner}
+        >
+          Inner body
+        </Modal>
+      </Modal>,
+    );
+
+    await user.keyboard('{Escape}');
+
+    expect(dismissInner).toHaveBeenCalledTimes(1);
+    expect(dismissOuter).not.toHaveBeenCalled();
+  });
+
+  test('gives focus back to the element focused before it opened', () => {
+    const { rerender } = render(<button type="button">OPENER</button>);
+
+    const opener = screen.getByRole('button', { name: 'OPENER' });
+
+    opener.focus();
+
+    rerender(
+      <>
+        <button type="button">OPENER</button>
+        <Modal
+          title="TITLE"
+          onDismiss={() => {}}
+        >
+          Body
+        </Modal>
+      </>,
+    );
+
+    expect(screen.getByRole('dialog')).toHaveFocus();
+
+    rerender(<button type="button">OPENER</button>);
+
+    expect(opener).toHaveFocus();
+  });
+
+  test('a nested modal is drawn inside the outer modal layer', () => {
+    render(
+      <Modal
+        title="OUTER"
+        onDismiss={() => {}}
+      >
+        <Modal
+          title="INNER"
+          onDismiss={() => {}}
+        >
+          Inner body
+        </Modal>
+      </Modal>,
+    );
+
+    const outerBackdrop = screen.getByRole('dialog', { name: 'OUTER' }).parentElement;
+    const innerDialog = screen.getByRole('dialog', { name: 'INNER' });
+
+    expect(outerBackdrop?.contains(innerDialog)).toBe(true);
+  });
 });

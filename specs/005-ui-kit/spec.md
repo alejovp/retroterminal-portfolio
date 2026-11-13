@@ -29,7 +29,7 @@ presentational components so they can be seen and tried in isolation.
 | Button variants | Two: `contained` (solid fill) and `outlined` (border only) | Owner's choice; covers every current button |
 | Button colours | `amber` (default), `danger` (red) and `cyan` | Red is used for login, logout and delete; cyan for `[EDIT]` (owner asked to keep it) |
 | Cursor | Enabled buttons and links use `cursor-pointer`; disabled ones `cursor-not-allowed` | Owner request; Tailwind v4 resets button cursors to default |
-| Confirmation | A promised portal modal: `Modal` renders through `createPortal` into `document.body`; `openModal<T>()` and `confirmModal()` (in `Modal/open-modal.tsx`) mount it in their own root and return a promise. No provider or hook; replaces `window.confirm` | Owner request: one promise API for confirmations and future dialogs, usable from anywhere without wiring |
+| Confirmation | A promised portal modal: `Modal` renders through `createPortal` into `document.body` (or into the parent modal's layer when nested in JSX), and only the top-most open modal reacts to Escape; `openModal(Component, props)` (in `Modal/open-modal.tsx`) mounts the given component in its own root with the props plus `onResolve` and `onReject`, and returns a promise settled by them. No provider, hook or `open` prop; replaces `window.confirm` | Owner request: one promise API that renders any modal component, usable from anywhere, including from inside another modal |
 | Chat bubble | `ChatMessage` takes plain props (`align`, `color`, `sender`, `timestamp`, `message`); `TerminalChat` maps each role to them | Owner request: presentational component with no knowledge of chat roles |
 | Button sizes | `sm`, `md`, `lg` (responsive, like today) | One scale instead of per-button paddings |
 | Links as buttons | One `Button`: with `to` it renders a TanStack `Link` (typed routes), with `href` an `<a>`, with neither a `<button>`; the props are a union so `to`, `href` and button-only props can't be mixed | Owner's choice: one component for Home, NotFound and ProjectCard links |
@@ -52,8 +52,9 @@ presentational components so they can be seen and tried in isolation.
 | `Alert` | `tone` (`error`/`success`), `children` | `ErrorBox` (removed from `admin/`) and the ContentEditor status line |
 | `Tag` | `children` | Project tag chips |
 | `StatusMessage` | `pulse?`, `children`, optional `action` node | `NO_RECORDS_FOUND.`, ArchiveStatus lines, 404 line |
-| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; rendered in a portal on `document.body`; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
-| `openModal()` / `confirmModal()` | `openModal<T>({ title, color?, dismissValue, render(close) })` mounts a `Modal` in a new root and resolves with the value passed to `close`, or `dismissValue` on Escape/backdrop, then unmounts; `confirmModal({ title, message, confirmLabel?, cancelLabel?, color? })` resolves `true`/`false`. Content rendered this way has no app context (router, query client), so it should only use props | `window.confirm` in ProjectsManager |
+| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; rendered in a portal on `document.body` (inside the parent modal's layer when nested), gives focus back on close, Escape only reaches the top modal; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
+| `openModal(Component, props)` | Renders `Component` with `props` plus `ModalControlProps` (`onResolve(result)`, `onReject(reason)`); the promise result type comes from the component's `onResolve`; unmounts once settled. Rendered content has no app context (router, query client), so it gets what it needs through props | `window.confirm` in ProjectsManager |
+| `ConfirmModal` | `title`, `message`, `confirmLabel?`, `cancelLabel?`, `color?` plus `ModalControlProps<boolean>`; confirm resolves `true`, cancel, Escape and backdrop resolve `false`. Used as `await openModal(ConfirmModal, { title, message })` | The delete confirmation |
 
 Button mapping:
 
@@ -66,11 +67,11 @@ Button mapping:
 
 - `ContentEditor` clears its status message from an effect whose cleanup cancels the timer.
 - The admin tabs are a `tablist` of `tab`s with `aria-selected`.
-- Deleting a project asks through `confirmModal()`.
+- Deleting a project asks through `openModal(ConfirmModal, …)`.
 
 ## Stories
 
-Shared components: `Button`, `Modal` (plus `confirmModal` and `openModal` demos), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
+Shared components: `Button`, `Modal` (plus an `openModal` picker with a nested confirm), `ConfirmModal` (plus an `openModal` demo), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
 `StatusMessage`, plus `ArchiveStatus`, `Navigation`, `NotFound`.
 Presentational components: `ProjectCard`, `ChatMessage`.
 

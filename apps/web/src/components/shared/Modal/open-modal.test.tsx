@@ -2,7 +2,60 @@ import React from 'react';
 import { act, screen, waitFor } from '@tests/test-utils';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'bun:test';
-import { confirmModal, openModal } from './open-modal';
+import { Modal } from './Modal';
+import { openModal, type ModalControlProps } from './open-modal';
+
+interface ColourPickerProps extends ModalControlProps<string> {
+  title: string;
+}
+
+const ColourPicker: React.FC<ColourPickerProps> = ({ onResolve, onReject, title }) => (
+  <Modal
+    title={title}
+    onDismiss={() => onResolve('dismissed')}
+  >
+    <button
+      type="button"
+      onClick={() => onResolve('cyan')}
+    >
+      CYAN
+    </button>
+    <button
+      type="button"
+      onClick={() => onReject(new Error('picker failed'))}
+    >
+      FAIL
+    </button>
+  </Modal>
+);
+
+interface NestingModalProps extends ModalControlProps<string> {}
+
+const NestingModal: React.FC<NestingModalProps> = ({ onResolve }) => {
+  const openInner = async () => {
+    const innerColour = await openModal(ColourPicker, { title: 'INNER' });
+
+    if (innerColour === 'dismissed') {
+      return;
+    }
+
+    onResolve(`outer got ${innerColour}`);
+  };
+
+  return (
+    <Modal
+      title="OUTER"
+      onDismiss={() => onResolve('outer dismissed')}
+    >
+      <button
+        type="button"
+        onClick={openInner}
+      >
+        OPEN_INNER
+      </button>
+    </Modal>
+  );
+};
 
 async function openInAct<Result>(open: () => Promise<Result>) {
   const opened: { result?: Promise<Result> } = {};
@@ -15,101 +68,72 @@ async function openInAct<Result>(open: () => Promise<Result>) {
     throw new Error('Modal was not opened');
   }
 
-  return opened.result;
+  return { result: opened.result };
 }
 
-describe('confirmModal', () => {
-  test('resolves true when confirmed and removes the dialog', async () => {
+describe('openModal', () => {
+  test('renders the component with its props', async () => {
     const user = userEvent.setup();
-    const answer = openInAct(() => confirmModal({ title: 'ARE_YOU_SURE', message: 'Proceed?' }));
+    const { result: picked } = await openInAct(() =>
+      openModal(ColourPicker, { title: 'PICK_COLOUR' }),
+    );
 
-    const dialog = await screen.findByRole('dialog', { name: 'ARE_YOU_SURE' });
+    expect(await screen.findByRole('dialog', { name: 'PICK_COLOUR' })).toBeInTheDocument();
 
-    expect(dialog).toHaveTextContent('Proceed?');
+    await user.click(screen.getByRole('button', { name: 'CYAN' }));
 
-    await user.click(screen.getByRole('button', { name: 'CONFIRM' }));
+    expect(await picked).toBe('cyan');
+  });
 
-    expect(await answer).toBe(true);
+  test('removes the component once settled', async () => {
+    const user = userEvent.setup();
+    const { result: picked } = await openInAct(() =>
+      openModal(ColourPicker, { title: 'PICK_COLOUR' }),
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'CYAN' }));
+    await picked;
+
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 
-  test('resolves false when cancelled', async () => {
+  test('rejects when the component calls onReject', async () => {
     const user = userEvent.setup();
-    const answer = openInAct(() => confirmModal({ title: 'ARE_YOU_SURE', message: 'Proceed?' }));
+    const { result: picked } = await openInAct(() =>
+      openModal(ColourPicker, { title: 'PICK_COLOUR' }),
+    );
 
-    await user.click(await screen.findByRole('button', { name: 'CANCEL' }));
+    const outcome = picked.then(
+      () => 'resolved',
+      (error: Error) => error.message,
+    );
 
-    expect(await answer).toBe(false);
+    await user.click(await screen.findByRole('button', { name: 'FAIL' }));
+
+    expect(await outcome).toBe('picker failed');
   });
 
-  test('resolves false when dismissed with Escape', async () => {
+  test('a modal can open another, and Escape only closes the top one', async () => {
     const user = userEvent.setup();
-    const answer = openInAct(() => confirmModal({ title: 'ARE_YOU_SURE', message: 'Proceed?' }));
+    const { result: outer } = await openInAct(() => openModal(NestingModal, {}));
 
-    await screen.findByRole('dialog');
+    await user.click(await screen.findByRole('button', { name: 'OPEN_INNER' }));
+    await screen.findByRole('dialog', { name: 'INNER' });
+
+    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+
     await user.keyboard('{Escape}');
 
-    expect(await answer).toBe(false);
-  });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'INNER' })).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('dialog', { name: 'OUTER' })).toBeInTheDocument();
 
-  test('uses custom labels', async () => {
-    const user = userEvent.setup();
-    const answer = openInAct(() =>
-      confirmModal({
-        title: 'CONFIRM_DELETION',
-        message: 'Erase?',
-        confirmLabel: 'DELETE',
-        cancelLabel: 'KEEP',
-        color: 'danger',
-      }),
-    );
-
-    expect(await screen.findByRole('button', { name: 'KEEP' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'DELETE' }));
-
-    expect(await answer).toBe(true);
-  });
-});
-
-describe('openModal', () => {
-  test('resolves with the value given to close', async () => {
-    const user = userEvent.setup();
-    const picked = openInAct(() =>
-      openModal<string>({
-        title: 'PICK_COLOUR',
-        dismissValue: 'dismissed',
-        render: (close) => (
-          <button
-            type="button"
-            onClick={() => close('cyan')}
-          >
-            CYAN
-          </button>
-        ),
-      }),
-    );
-
+    await user.click(screen.getByRole('button', { name: 'OPEN_INNER' }));
     await user.click(await screen.findByRole('button', { name: 'CYAN' }));
 
-    expect(await picked).toBe('cyan');
-  });
-
-  test('resolves with the dismiss value on Escape', async () => {
-    const user = userEvent.setup();
-    const picked = openInAct(() =>
-      openModal<string>({
-        title: 'PICK_COLOUR',
-        dismissValue: 'dismissed',
-        render: () => <p>Choose one</p>,
-      }),
-    );
-
-    await screen.findByRole('dialog');
-    await user.keyboard('{Escape}');
-
-    expect(await picked).toBe('dismissed');
+    expect(await outer).toBe('outer got cyan');
   });
 });

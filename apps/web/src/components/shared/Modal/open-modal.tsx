@@ -1,87 +1,55 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button } from '@/components/shared/Button/Button';
-import { Modal, type ModalColor } from './Modal';
 
-export interface OpenModalOptions<Result> {
-  title: React.ReactNode;
-  color?: ModalColor;
-  dismissValue: Result;
-  render: (close: (result: Result) => void) => React.ReactNode;
+export interface ModalControlProps<Result> {
+  onResolve: (result: Result) => void;
+  onReject: (reason?: unknown) => void;
 }
 
-export interface ConfirmModalOptions {
-  title: React.ReactNode;
-  message: React.ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  color?: ModalColor;
-}
+type ModalResult<Props> = Props extends ModalControlProps<infer Result> ? Result : never;
 
-export function openModal<Result>(options: OpenModalOptions<Result>): Promise<Result> {
-  return new Promise<Result>((resolve) => {
+type OwnProps<Props> = Omit<Props, keyof ModalControlProps<unknown>>;
+
+export function openModal<Props extends ModalControlProps<never>>(
+  Component: React.ComponentType<Props>,
+  props: OwnProps<Props>,
+): Promise<ModalResult<Props>> {
+  return new Promise<ModalResult<Props>>((resolve, reject) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
     const root = createRoot(container);
-    let isClosed = false;
+    let isSettled = false;
 
-    const close = (result: Result) => {
-      if (isClosed) {
-        return;
-      }
-
-      isClosed = true;
-      resolve(result);
-
+    const unmountLater = () => {
       queueMicrotask(() => {
         root.unmount();
         container.remove();
       });
     };
 
-    root.render(
-      <Modal
-        title={options.title}
-        color={options.color}
-        onDismiss={() => close(options.dismissValue)}
-      >
-        {options.render(close)}
-      </Modal>,
-    );
-  });
-}
+    const onResolve = (result: ModalResult<Props>) => {
+      if (isSettled) {
+        return;
+      }
 
-export function confirmModal(options: ConfirmModalOptions): Promise<boolean> {
-  let color: ModalColor = 'amber';
+      isSettled = true;
+      resolve(result);
+      unmountLater();
+    };
 
-  if (options.color) {
-    color = options.color;
-  }
+    const onReject = (reason?: unknown) => {
+      if (isSettled) {
+        return;
+      }
 
-  return openModal<boolean>({
-    title: options.title,
-    color,
-    dismissValue: false,
-    render: (close) => (
-      <div className="grid gap-6">
-        <p className="font-prime text-sm md:text-base">{options.message}</p>
-        <div className="flex justify-end gap-3">
-          <Button
-            variant="outlined"
-            color={color}
-            onClick={() => close(false)}
-          >
-            {options.cancelLabel || 'CANCEL'}
-          </Button>
-          <Button
-            color={color}
-            onClick={() => close(true)}
-          >
-            {options.confirmLabel || 'CONFIRM'}
-          </Button>
-        </div>
-      </div>
-    ),
+      isSettled = true;
+      reject(reason);
+      unmountLater();
+    };
+
+    const componentProps = { ...props, onResolve, onReject } as unknown as Props;
+
+    root.render(<Component {...componentProps} />);
   });
 }
