@@ -1,7 +1,7 @@
 import { createApp, type AppDeps, type LogEntry } from '../app';
 import { createSessionRepository, credentialFingerprint } from '../modules/auth/session.repository';
 import { createRateLimiter, type RateLimitWindow } from '../shared/rate-limit/rate-limiter';
-import type { ChatProvider } from '../chat/provider';
+import type { ChatProvider } from '../modules/chat/chat-provider';
 import {
   createContentRepository,
   type ContentRepository,

@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 import type { ChatCompletionCreateParamsStreaming } from 'openai/resources/chat/completions';
-import type { ChatProvider } from './provider';
+import type { ChatProvider } from './chat-provider';
 
 type StreamingBody = ChatCompletionCreateParamsStreaming & { reasoning?: { effort: string } };
 

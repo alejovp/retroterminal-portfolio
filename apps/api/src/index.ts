@@ -1,6 +1,6 @@
 import { createApp } from './app';
 import { loadEnv } from './config/env';
-import { createOpenAIProvider } from './chat/openai';
+import { createOpenAIProvider } from './modules/chat/openai-chat-provider';
 import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import { createServerOptions } from './config/server-options';
 import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';

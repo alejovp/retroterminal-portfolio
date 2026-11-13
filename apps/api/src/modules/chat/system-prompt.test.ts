@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { buildSystemPrompt } from './prompt';
+import { buildSystemPrompt } from './system-prompt';
 
 test('buildSystemPrompt embeds the persona and the knowledge', () => {
   const prompt = buildSystemPrompt('KNOWLEDGE_XYZ');

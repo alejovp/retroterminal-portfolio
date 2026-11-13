@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type OpenAI from 'openai';
-import { createOpenAIProvider } from './openai';
+import { createOpenAIProvider } from './openai-chat-provider';
 
 type Call = { body: any; options: any };
 

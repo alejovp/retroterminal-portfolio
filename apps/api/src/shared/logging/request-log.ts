@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory';
-import type { ChatUsage } from '../../chat/provider';
+import type { ChatUsage } from '../../modules/chat/chat-provider';
 import type { ErrorTag } from '../http/api-errors';
 
 export type LogEntry = {
