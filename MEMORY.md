@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-12_
+_Last updated: 2026-11-13_
 
 ## Status
 
@@ -29,7 +29,10 @@ _Last updated: 2026-11-12_
 
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
-- Roadmap: no further specs planned
+- Roadmap:
+  - spec 005 (API modules, no behaviour change): PR #9, branch `refactor/api-modules`
+  - spec 006 (chat stream events and token usage): draft on `feat/chat-token-usage`, to be revised for spec 005's layout and the 2026-11-13 brainstorm decisions
+  - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
 - Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 
 ## Known issues and follow-ups
