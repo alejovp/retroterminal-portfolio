@@ -41,6 +41,7 @@ Two gitignored files let you run commands with production values from your machi
 | Generate a Drizzle migration | `bun run db:generate` |
 | Load sample content (once per database) | `bun run db:seed` |
 | Hash an admin password (prompts without echo; raw hash on stdout, escaped `.env.local` line on stderr) | `bun run admin:hash` |
+| Storybook | `bun run storybook` (http://localhost:6006) |
 | Tests | `bun run test` (or `bun test` inside one workspace, e.g. `cd apps/api && bun test`) |
 
 ## Deploy

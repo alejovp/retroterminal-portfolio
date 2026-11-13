@@ -10,6 +10,7 @@ import {
 } from '@/services/chat-session';
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import { ChatMessage } from '@/components/chat/ChatMessage/ChatMessage';
+import { Button } from '@/components/shared/Button/Button';
 
 export const TerminalChat: React.FC = () => {
   const [input, setInput] = useState('');
@@ -122,13 +123,13 @@ export const TerminalChat: React.FC = () => {
           placeholder="ENTER COMMAND..."
           className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
         />
-        <button
+        <Button
           type="submit"
+          variant="outlined"
           disabled={isLoading}
-          className="px-3 py-1 md:px-4 md:py-2 border border-[#ffb000] text-[#ffb000] hover:bg-[#ffb000] hover:text-[#1a1815] transition-colors font-terminal uppercase disabled:opacity-50 text-sm md:text-base"
         >
           Send
-        </button>
+        </Button>
       </form>
     </div>
   );

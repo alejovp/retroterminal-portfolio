@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { aboutQuery } from '@/services/queries';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
+import { Panel } from '@/components/shared/Panel/Panel';
+import { StatusMessage } from '@/components/shared/StatusMessage/StatusMessage';
 
 export const About: React.FC = () => {
   const query = useQuery(aboutQuery);
@@ -23,18 +25,14 @@ export const About: React.FC = () => {
   }
 
   if (!data) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="font-terminal text-xl md:text-2xl text-[#ffb000]">NO_RECORDS_FOUND.</div>
-      </div>
-    );
+    return <StatusMessage>NO_RECORDS_FOUND.</StatusMessage>;
   }
 
   return (
-    <div className="max-w-3xl mx-auto border border-[#ffb000] bg-[#1a1815]/90 p-4 md:p-8 shadow-2xl backdrop-blur-sm relative z-10">
-      <h2 className="text-2xl md:text-4xl font-terminal mb-4 md:mb-6 border-b border-dashed border-[#ffb000] pb-2">
-        {'>'} ABOUT_ME
-      </h2>
+    <Panel
+      title="> ABOUT_ME"
+      className="max-w-3xl mx-auto z-10"
+    >
       <div className="font-prime space-y-4 md:space-y-6 text-sm md:text-lg leading-relaxed">
         {data.bio.map((paragraph, idx) => (
           <p key={idx}>{paragraph}</p>
@@ -55,6 +53,6 @@ export const About: React.FC = () => {
           </ul>
         </div>
       </div>
-    </div>
+    </Panel>
   );
 };

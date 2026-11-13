@@ -1,6 +1,6 @@
 # Spec 005 — Shared UI kit and Storybook
 
-- Status: draft, awaiting approval
+- Status: approved 2026-11-13, implemented on `feat/ui-kit`
 - Date: 2026-11-13
 - Branch: `feat/ui-kit`
 - Depends on: spec 004 (component structure and component tests)
@@ -45,7 +45,7 @@ presentational components so they can be seen and tried in isolation.
 | `Button` | `variant`, `color`, `size`, `fullWidth`, `disabled`, and either `to` (internal route), `href` (external URL) or native `<button>` props (`type` defaults to `button`) | Every `<button>` except Navigation, plus VIEW_PROJECTS, TALK_TO_AI, RETURN_TO_ROOT and ACCESS_SOURCE |
 | `TextField` | `id`, `label`, `hint?`, `color?` (`amber`/`danger`), plus native `<input>` props | Admin inputs and the password input |
 | `TextArea` | `id`, `label`, `hint?`, plus native `<textarea>` props | Bio, skills and description textareas |
-| `Panel` | `color?` (`amber`/`danger`), `title?`, `children` | Home box, About box, project edit form, login box |
+| `Panel` | `color?` (`amber`/`danger`), `border?` (`single`/`double`, for the Home frame), `title?`, `className?`, `children` | Home box, About box, project edit form, login box |
 | `Alert` | `tone` (`error`/`success`), `children` | `ErrorBox` (removed from `admin/`) and the ContentEditor status line |
 | `Tag` | `children` | Project tag chips |
 | `StatusMessage` | `pulse?`, `children`, optional `action` node | `NO_RECORDS_FOUND.`, ArchiveStatus lines, 404 line |

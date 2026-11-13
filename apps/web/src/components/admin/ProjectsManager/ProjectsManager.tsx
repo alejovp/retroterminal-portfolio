@@ -7,7 +7,11 @@ import { adminLoadErrorLine, afterProjectWrite, handleAdminError } from '@/servi
 import { projectsQuery } from '@/services/queries';
 import { ApiError } from '@/services/api-error';
 import { formatTags, parseTags } from '@/services/tags';
-import { ErrorBox } from '@/components/admin/ErrorBox/ErrorBox';
+import { Alert } from '@/components/shared/Alert/Alert';
+import { Button } from '@/components/shared/Button/Button';
+import { Panel } from '@/components/shared/Panel/Panel';
+import { TextArea } from '@/components/shared/TextArea/TextArea';
+import { TextField } from '@/components/shared/TextField/TextField';
 import type { ManagerProps } from '@/components/admin/types';
 
 export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
@@ -89,114 +93,64 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
   };
 
   if (editingId) {
+    const formTitle = editingId === 'NEW' ? '>> NEW_ENTRY' : '>> EDIT_ENTRY';
+
     return (
-      <div className="border border-[#ffb000] p-4 bg-[#ffb000]/5">
-        <h3 className="text-xl mb-4 text-[#ffb000]">
-          {'>>'} {editingId === 'NEW' ? 'NEW_ENTRY' : 'EDIT_ENTRY'}
-        </h3>
+      <Panel title={formTitle}>
         <div className="grid gap-4">
-          <div>
-            <label
-              htmlFor="project-title"
-              className="block text-xs mb-1 opacity-70"
-            >
-              TITLE
-            </label>
-            <input
-              id="project-title"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-              value={editForm.title || ''}
-              onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="project-year"
-              className="block text-xs mb-1 opacity-70"
-            >
-              YEAR
-            </label>
-            <input
-              id="project-year"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-              value={editForm.year || ''}
-              onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="project-order"
-              className="block text-xs mb-1 opacity-70"
-            >
-              ORDER <span className="opacity-60">(-1000…1000)</span>
-            </label>
-            <input
-              id="project-order"
-              type="number"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-              step={1}
-              value={orderText}
-              onChange={(e) => setOrderText(e.target.value)}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="project-description"
-              className="block text-xs mb-1 opacity-70"
-            >
-              DESCRIPTION
-            </label>
-            <textarea
-              id="project-description"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000] h-24"
-              value={editForm.description || ''}
-              onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="project-tags"
-              className="block text-xs mb-1 opacity-70"
-            >
-              TAGS (Comma Separated)
-            </label>
-            <input
-              id="project-tags"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-              value={tagsText}
-              onChange={(e) => setTagsText(e.target.value)}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="project-link"
-              className="block text-xs mb-1 opacity-70"
-            >
-              LINK URL <span className="opacity-60">(https://…, optional)</span>
-            </label>
-            <input
-              id="project-link"
-              className="w-full bg-black border border-[#ffb000] p-2 text-[#ffb000]"
-              value={editForm.link || ''}
-              onChange={(e) => setEditForm({ ...editForm, link: e.target.value })}
-            />
-          </div>
+          <TextField
+            id="project-title"
+            label="TITLE"
+            value={editForm.title || ''}
+            onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+          />
+          <TextField
+            id="project-year"
+            label="YEAR"
+            value={editForm.year || ''}
+            onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
+          />
+          <TextField
+            id="project-order"
+            label="ORDER"
+            hint="-1000…1000"
+            type="number"
+            step={1}
+            value={orderText}
+            onChange={(e) => setOrderText(e.target.value)}
+          />
+          <TextArea
+            id="project-description"
+            label="DESCRIPTION"
+            className="h-24"
+            value={editForm.description || ''}
+            onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+          />
+          <TextField
+            id="project-tags"
+            label="TAGS"
+            hint="Comma Separated"
+            value={tagsText}
+            onChange={(e) => setTagsText(e.target.value)}
+          />
+          <TextField
+            id="project-link"
+            label="LINK URL"
+            hint="https://…, optional"
+            value={editForm.link || ''}
+            onChange={(e) => setEditForm({ ...editForm, link: e.target.value })}
+          />
           <div className="flex gap-2 mt-2">
-            <button
-              onClick={handleSave}
-              className="bg-[#ffb000] text-black px-4 py-2 font-bold hover:bg-[#ffcc00]"
-            >
-              SAVE_CHANGES
-            </button>
-            <button
+            <Button onClick={handleSave}>SAVE_CHANGES</Button>
+            <Button
+              variant="outlined"
               onClick={() => setEditingId(null)}
-              className="border border-[#ffb000] text-[#ffb000] px-4 py-2 hover:bg-[#ffb000]/20"
             >
               CANCEL
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
+      </Panel>
     );
   }
 
@@ -204,15 +158,16 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
     <div>
       {loadError && (
         <div className="mb-4">
-          <ErrorBox message={loadError} />
+          <Alert tone="error">{loadError}</Alert>
         </div>
       )}
-      <button
+      <Button
+        variant="outlined"
+        className="mb-4"
         onClick={handleNew}
-        className="mb-4 bg-[#ffb000]/20 text-[#ffb000] border border-[#ffb000] px-4 py-2 hover:bg-[#ffb000] hover:text-black transition-colors"
       >
         + INITIALIZE_NEW_PROJECT
-      </button>
+      </Button>
       <div className="space-y-2">
         {projects.map((p) => (
           <div
@@ -223,19 +178,22 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
               <span className="font-bold text-[#ffb000]">{p.title}</span>
               <span className="text-xs opacity-50 ml-2">[{p.year}]</span>
             </div>
-            <div className="flex gap-2 text-xs">
-              <button
+            <div className="flex gap-2">
+              <Button
+                variant="outlined"
+                size="sm"
                 onClick={() => handleEdit(p)}
-                className="text-cyan-400 hover:underline"
               >
                 [EDIT]
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outlined"
+                color="danger"
+                size="sm"
                 onClick={() => handleDelete(p.id)}
-                className="text-red-400 hover:underline"
               >
                 [DELETE]
-              </button>
+              </Button>
             </div>
           </div>
         ))}
