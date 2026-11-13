@@ -1,5 +1,5 @@
-import type { Db } from '../db/client';
-import { about, projects } from '../db/schema';
+import type { Db } from '../../db/client';
+import { about, projects } from '../../db/schema';
 import { SAMPLE_ABOUT, SAMPLE_PROJECTS } from './sample-data';
 
 export async function seedContent(db: Db): Promise<'seeded' | 'skipped'> {

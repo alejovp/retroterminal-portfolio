@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { createTestDb } from '../db/test-db';
-import { projects, about } from '../db/schema';
-import { createContentRepository } from './repository';
+import { createTestDb } from '../../db/test-db';
+import { projects, about } from '../../db/schema';
+import { createContentRepository } from './content.repository';
 
 const input = (title: string, sortOrder: number) => ({
   title,

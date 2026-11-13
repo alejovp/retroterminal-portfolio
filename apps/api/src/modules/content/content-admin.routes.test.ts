@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ORIGIN, sessionCookie, setupApp } from '../test/setup-app';
+import { ORIGIN, sessionCookie, setupApp } from '../../test/setup-app';
 
 const project = {
   title: 'P',

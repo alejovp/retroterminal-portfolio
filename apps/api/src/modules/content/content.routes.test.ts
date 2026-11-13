@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { setupApp } from '../test/setup-app';
+import { setupApp } from '../../test/setup-app';
 
 const project = (title: string, sortOrder: number) => ({
   title,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { createTestDb } from '../db/test-db';
-import { about } from '../db/schema';
-import { createContentRepository } from './repository';
+import { createTestDb } from '../../db/test-db';
+import { about } from '../../db/schema';
+import { createContentRepository } from './content.repository';
 import { seedContent } from './seed';
 
 describe('seedContent', () => {

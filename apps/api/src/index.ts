@@ -5,7 +5,7 @@ import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import { createServerOptions } from './config/server-options';
 import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';
 import { connectDb } from './db/client';
-import { createContentRepository } from './content/repository';
+import { createContentRepository } from './modules/content/content.repository';
 import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;

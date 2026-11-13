@@ -4,7 +4,7 @@ import { createApp, type LogEntry } from './app';
 import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import type { ChatProvider } from './chat/provider';
 import { createSessionRepository } from './modules/auth/session.repository';
-import { createContentRepository } from './content/repository';
+import { createContentRepository } from './modules/content/content.repository';
 import { createTestDb } from './db/test-db';
 
 async function contentDeps() {

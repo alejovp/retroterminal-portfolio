@@ -1,7 +1,7 @@
 import { asc, desc, eq } from 'drizzle-orm';
 import type { AboutData, Project, ProjectInput } from '@portfolio/shared/content-types';
-import type { Db } from '../db/client';
-import { about, projects } from '../db/schema';
+import type { Db } from '../../db/client';
+import { about, projects } from '../../db/schema';
 
 export type ContentRepository = {
   listProjects(): Promise<Project[]>;

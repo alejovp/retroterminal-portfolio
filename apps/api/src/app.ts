@@ -15,10 +15,11 @@ import { createRequestLogger, type LogEntry } from './shared/logging/request-log
 import { limitBodySize } from './shared/http/body-limit';
 import { requireJson } from './shared/http/require-json';
 import { requireSameOrigin } from './shared/http/same-origin';
-import type { ContentRepository } from './content/repository';
+import type { ContentRepository } from './modules/content/content.repository';
+import { createContentService } from './modules/content/content.service';
 import { clientIp } from './shared/http/client-ip';
-import { createAdminRoutes } from './routes/admin';
-import { createContentRoutes } from './routes/content';
+import { createContentRoutes } from './modules/content/content.routes';
+import { createContentAdminRoutes } from './modules/content/content-admin.routes';
 import { AppError, type ErrorTag } from './shared/http/api-errors';
 import { handleError } from './shared/http/error-handler';
 
@@ -71,6 +72,8 @@ export function createApp(deps: AppDeps) {
       : { sessions: deps.sessions },
   );
 
+  const contentService = createContentService(deps.content);
+
   const invalid: ChatErrorBody = { error: 'INVALID_INPUT' };
   const rateLimited: ChatErrorBody = { error: 'RATE_LIMITED' };
 
@@ -101,7 +104,7 @@ export function createApp(deps: AppDeps) {
       }),
     )
     .get('/api/health', (c) => c.json({ ok: true }))
-    .route('/api', createContentRoutes(deps.content, { ...(log ? { log } : {}), now }))
+    .route('/api', createContentRoutes(contentService, { ...(log ? { log } : {}), now }))
     .use(
       '/api/admin/*',
       createRequestLogger(log, now),
@@ -119,8 +122,8 @@ export function createApp(deps: AppDeps) {
     )
     .route(
       '/api/admin',
-      createAdminRoutes({
-        content: deps.content,
+      createContentAdminRoutes({
+        contentService,
         authService,
         siteOrigin: deps.siteOrigin,
       }),
