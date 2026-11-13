@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
-import { createRequestLogger, type LogEntry } from '../request-log';
+import { createRequestLogger, type LogEntry } from '../shared/logging/request-log';
 import { validator } from 'hono/validator';
 import { z } from 'zod';
 import { aboutSchema, projectInputSchema } from '@portfolio/shared';
@@ -10,8 +10,8 @@ import type { ApiErrorBody } from '@portfolio/shared/limits';
 import { cookieSecure, sessionCookieName } from '../auth/cookies';
 import { requireSameOrigin, requireSession } from '../auth/middleware';
 import type { SessionStore } from '../auth/sessions';
-import { clientIp } from '../client-ip';
-import type { RateLimiter } from '../chat/rate-limit';
+import { clientIp } from '../shared/http/client-ip';
+import type { RateLimiter } from '../shared/rate-limit/rate-limiter';
 import type { ContentRepository } from '../content/repository';
 
 export type AdminDeps = {

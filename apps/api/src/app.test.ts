@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { createApp, type LogEntry } from './app';
-import { createRateLimiter } from './chat/rate-limit';
+import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import type { ChatProvider } from './chat/provider';
 import { createSessionStore } from './auth/sessions';
 import { createContentRepository } from './content/repository';

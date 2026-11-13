@@ -6,17 +6,17 @@ import { validator } from 'hono/validator';
 import { chatRequestSchema, type ChatErrorBody } from '@portfolio/shared';
 import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
 import { buildSystemPrompt } from './chat/prompt';
-import type { RateLimiter } from './chat/rate-limit';
+import type { RateLimiter } from './shared/rate-limit/rate-limiter';
 import type { ChatProvider, ChatUsage } from './chat/provider';
 import type { SessionStore } from './auth/sessions';
 import type { ContentRepository } from './content/repository';
-import { clientIp } from './client-ip';
+import { clientIp } from './shared/http/client-ip';
 import { createAdminRoutes } from './routes/admin';
 import { createContentRoutes } from './routes/content';
 import { classifyError, type ErrorTag } from './errors';
-import type { LogEntry } from './request-log';
+import type { LogEntry } from './shared/logging/request-log';
 
-export type { LogEntry } from './request-log';
+export type { LogEntry } from './shared/logging/request-log';
 
 export type AppDeps = {
   provider: ChatProvider;

@@ -1,8 +1,8 @@
 import { createApp } from './app';
-import { loadEnv } from './env';
+import { loadEnv } from './config/env';
 import { createOpenAIProvider } from './chat/openai';
-import { createRateLimiter } from './chat/rate-limit';
-import { createServerOptions } from './server-options';
+import { createRateLimiter } from './shared/rate-limit/rate-limiter';
+import { createServerOptions } from './config/server-options';
 import { AUTH_RATE_WINDOWS } from './routes/admin';
 import { connectDb } from './db/client';
 import { createContentRepository } from './content/repository';

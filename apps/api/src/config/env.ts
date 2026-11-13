@@ -81,17 +81,28 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     throw new Error('CHAT_KNOWLEDGE_PATH does not point to a readable file');
   }
 
-  return {
+  const result: ApiEnv = {
     llmBaseUrl: env.LLM_BASE_URL,
     llmApiKey: env.LLM_API_KEY,
     llmModel: env.LLM_MODEL,
     knowledge,
     allowedOrigins: env.ALLOWED_ORIGINS,
     port: env.PORT,
-    ...(env.LLM_MAX_TOKENS ? { llmMaxTokens: env.LLM_MAX_TOKENS } : {}),
-    ...(env.LLM_REASONING_EFFORT ? { llmReasoningEffort: env.LLM_REASONING_EFFORT } : {}),
     databaseUrl: env.DATABASE_URL,
-    ...(env.ADMIN_PASSWORD_HASH ? { adminPasswordHash: env.ADMIN_PASSWORD_HASH } : {}),
     siteOrigin,
   };
+
+  if (env.LLM_MAX_TOKENS) {
+    result.llmMaxTokens = env.LLM_MAX_TOKENS;
+  }
+
+  if (env.LLM_REASONING_EFFORT) {
+    result.llmReasoningEffort = env.LLM_REASONING_EFFORT;
+  }
+
+  if (env.ADMIN_PASSWORD_HASH) {
+    result.adminPasswordHash = env.ADMIN_PASSWORD_HASH;
+  }
+
+  return result;
 }

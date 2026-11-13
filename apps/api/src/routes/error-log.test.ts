@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { classifyError } from '../errors';
 import { createTestDb } from '../db/test-db';
-import { setupApp } from './test-setup';
+import { setupApp } from '../test/setup-app';
 
 async function realDbError(): Promise<unknown> {
   const db = await createTestDb();

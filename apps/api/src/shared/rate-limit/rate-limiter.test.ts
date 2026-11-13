@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createRateLimiter } from './rate-limit';
+import { createRateLimiter } from './rate-limiter';
 
 const DAY = 86_400_000;
 

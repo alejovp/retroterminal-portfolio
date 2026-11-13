@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiErrorBody } from '@portfolio/shared/limits';
 import type { ContentRepository } from '../content/repository';
-import { createRequestLogger, type LogEntry } from '../request-log';
+import { createRequestLogger, type LogEntry } from '../shared/logging/request-log';
 
 const notFound: ApiErrorBody = { error: 'NOT_FOUND' };
 

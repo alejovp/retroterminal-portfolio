@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { AUTH_RATE_WINDOWS } from './admin';
-import { ORIGIN, PASSWORD, PASSWORD_HASH, sessionCookie, setupApp } from './test-setup';
+import { ORIGIN, PASSWORD, PASSWORD_HASH, sessionCookie, setupApp } from '../test/setup-app';
 
 const project = {
   title: 'P',
