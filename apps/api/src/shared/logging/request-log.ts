@@ -1,12 +1,13 @@
 import { createMiddleware } from 'hono/factory';
-import type { ChatUsage } from '../../modules/chat/chat-provider';
 import type { ErrorTag } from '../http/api-errors';
+
+export type TokenUsage = { inputTokens: number; outputTokens: number };
 
 export type LogEntry = {
   route: string;
   status: number;
   latencyMs: number;
-  usage?: ChatUsage;
+  usage?: TokenUsage;
   empty?: true;
   error?: ErrorTag;
 };
