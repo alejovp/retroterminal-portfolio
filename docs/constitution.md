@@ -10,7 +10,7 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
    OpenRouter. Spec 002 approves `drizzle-orm`, `drizzle-kit` and `@electric-sql/pglite`
    (tests), and the Neon service. Spec 003 approves `@tanstack/react-router`,
    `@tanstack/router-plugin` (dev) and `@tanstack/react-query`. Spec 004 approves the test-only dev
-   dependencies `@testing-library/*` and `@happy-dom/global-registrator`. Spec 005 approves the
+   dependencies `@testing-library/*` and `@happy-dom/global-registrator`. Spec 007 approves the
    dev dependencies `storybook` and `@storybook/react-vite`. Any other new runtime dependency or service needs explicit
    approval and a justification in the plan.
 2. **Spec before code.** Every feature traces to an approved spec in `specs/NNN-name/`, or,

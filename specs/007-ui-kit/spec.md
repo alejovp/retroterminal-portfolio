@@ -1,4 +1,4 @@
-# Spec 005 — Shared UI kit and Storybook
+# Spec 007 — Shared UI kit and Storybook
 
 - Status: approved 2026-11-13, implemented on `feat/ui-kit`
 - Date: 2026-11-13
@@ -108,8 +108,8 @@ principle 1 of the constitution lists them.
 
 ## Documentation
 
-- `AGENTS.md`: shared components, stories next to components, Storybook commands.
-- `MEMORY.md`: spec 005 status.
+- `AGENTS.md`: Storybook commands; `apps/web/AGENTS.md`: shared components, the modal API, stories next to components.
+- `MEMORY.md`: spec 007 status.
 - `README.md`: Storybook command.
 - `docs/constitution.md`: principle 1 lists the Storybook packages.
 

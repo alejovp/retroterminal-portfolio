@@ -24,6 +24,7 @@ Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`). Run from 
 | Check formatting | `bun run format:check` |
 | Generate a Drizzle migration after schema changes | `bun run db:generate` |
 | Load the sample content into an empty database (once) | `bun run db:seed` |
+| Storybook (web components, port 6006) | `bun run storybook`; static build: `bun run build-storybook` (output `apps/web/storybook-static/`, gitignored) |
 | Tests (all workspaces) | `bun run test` (runs `bun test` in each workspace); one workspace: `bun test` inside it (e.g. `cd apps/api && bun test`) or `bun --filter @portfolio/api test`; a plain `bun test` at the root is refused |
 
 Oxlint checks control-flow braces and React hook rules; Prettier formats TypeScript, TSX, JavaScript, JSON, CSS, and HTML.
