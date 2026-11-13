@@ -1,16 +1,18 @@
 import { Hono, type Context } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { createRequestLogger, type LogEntry } from '../shared/logging/request-log';
-import { validator } from 'hono/validator';
 import { z } from 'zod';
 import { aboutSchema, projectInputSchema } from '@portfolio/shared';
-import type { ApiErrorBody } from '@portfolio/shared/limits';
 import { cookieSecure, sessionCookieName } from '../auth/cookies';
-import { requireSameOrigin, requireSession } from '../auth/middleware';
+import { requireSession } from '../auth/middleware';
 import type { SessionStore } from '../auth/sessions';
-import { clientIp } from '../shared/http/client-ip';
+import { NotFoundError, UnauthorizedError } from '../shared/http/api-errors';
+import { limitBodySize } from '../shared/http/body-limit';
+import { jsonBody } from '../shared/http/json-body';
+import { requireJson } from '../shared/http/require-json';
+import { requireSameOrigin } from '../shared/http/same-origin';
+import { limitByClientIp } from '../shared/rate-limit/limit-by-client-ip';
 import type { RateLimiter } from '../shared/rate-limit/rate-limiter';
 import type { ContentRepository } from '../content/repository';
 
@@ -29,22 +31,7 @@ export const AUTH_RATE_WINDOWS = [{ ms: 15 * 60_000, max: 10 }];
 
 const SESSION_MAX_AGE = 7 * 86_400;
 
-const invalid: ApiErrorBody = { error: 'INVALID_INPUT' };
-const unauthorized: ApiErrorBody = { error: 'UNAUTHORIZED' };
-const notFound: ApiErrorBody = { error: 'NOT_FOUND' };
-const rateLimited: ApiErrorBody = { error: 'RATE_LIMITED' };
-
 const loginSchema = z.object({ password: z.string().min(1).max(256) });
-
-function body<T extends z.ZodType>(schema: T) {
-  return validator('json', (value, c) => {
-    const parsed = schema.safeParse(value);
-    if (!parsed.success) {
-      return c.json(invalid, 400);
-    }
-    return parsed.data as z.output<T>;
-  });
-}
 
 export function createAdminRoutes(deps: AdminDeps) {
   const { content, sessions, authLimiter, adminPasswordHash, allowedOrigins, log } = deps;
@@ -64,28 +51,9 @@ export function createAdminRoutes(deps: AdminDeps) {
     });
   };
 
-  const limitBody = bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.json(invalid, 413) });
-
-  const requireJson = createMiddleware(async (c, next) => {
-    const type = c.req.header('content-type') ?? '';
-    if (c.req.raw.body !== null && !/^application\/json\b/i.test(type)) {
-      return c.json(invalid, 400);
-    }
-    await next();
-  });
-
-  const authLimit = createMiddleware(async (c, next) => {
-    const verdict = authLimiter.check(clientIp(c));
-    if (!verdict.ok) {
-      c.header('Retry-After', String(verdict.retryAfterSeconds));
-      return c.json(rateLimited, 429);
-    }
-    await next();
-  });
-
   const loginOpen = createMiddleware(async (c, next) => {
     if (!adminPasswordHash) {
-      return c.json(notFound, 404);
+      throw new NotFoundError();
     }
     await next();
   });
@@ -94,15 +62,15 @@ export function createAdminRoutes(deps: AdminDeps) {
 
   return new Hono()
     .use('*', createRequestLogger(log, now))
-    .use('*', requireSameOrigin(allowedOrigins), limitBody, requireJson)
+    .use('*', requireSameOrigin(allowedOrigins), limitBodySize, requireJson)
     .get('/session', async (c) => {
       const token = getCookie(c, sessionName);
       return c.json({ authenticated: token ? await sessions.isValid(token) : false });
     })
-    .post('/login', authLimit, loginOpen, body(loginSchema), async (c) => {
+    .post('/login', limitByClientIp(authLimiter), loginOpen, jsonBody(loginSchema), async (c) => {
       const { password } = c.req.valid('json');
       if (!(await Bun.password.verify(password, adminPasswordHash!))) {
-        return c.json(unauthorized, 401);
+        throw new UnauthorizedError();
       }
       await startSession(c);
       return c.json({ ok: true });
@@ -115,23 +83,23 @@ export function createAdminRoutes(deps: AdminDeps) {
       deleteCookie(c, sessionName, { path: '/', secure });
       return c.body(null, 204);
     })
-    .post('/projects', session, body(projectInputSchema), async (c) =>
+    .post('/projects', session, jsonBody(projectInputSchema), async (c) =>
       c.json(await content.createProject(c.req.valid('json')), 201),
     )
-    .put('/projects/:id', session, body(projectInputSchema), async (c) => {
+    .put('/projects/:id', session, jsonBody(projectInputSchema), async (c) => {
       const project = await content.updateProject(c.req.param('id'), c.req.valid('json'));
       if (!project) {
-        return c.json(notFound, 404);
+        throw new NotFoundError();
       }
       return c.json(project, 200);
     })
     .delete('/projects/:id', session, async (c) => {
       if (!(await content.deleteProject(c.req.param('id')))) {
-        return c.json(notFound, 404);
+        throw new NotFoundError();
       }
       return c.body(null, 204);
     })
-    .put('/about', session, body(aboutSchema), async (c) =>
+    .put('/about', session, jsonBody(aboutSchema), async (c) =>
       c.json(await content.saveAbout(c.req.valid('json')), 200),
     );
 }

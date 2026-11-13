@@ -1,6 +1,6 @@
 import { createMiddleware } from 'hono/factory';
 import type { ChatUsage } from '../../chat/provider';
-import type { ErrorTag } from '../../errors';
+import type { ErrorTag } from '../http/api-errors';
 
 export type LogEntry = {
   route: string;

@@ -1,9 +1,7 @@
 import { Hono } from 'hono';
-import type { ApiErrorBody } from '@portfolio/shared/limits';
 import type { ContentRepository } from '../content/repository';
+import { NotFoundError } from '../shared/http/api-errors';
 import { createRequestLogger, type LogEntry } from '../shared/logging/request-log';
-
-const notFound: ApiErrorBody = { error: 'NOT_FOUND' };
 
 export function createContentRoutes(
   content: ContentRepository,
@@ -16,7 +14,7 @@ export function createContentRoutes(
     .get('/about', async (c) => {
       const about = await content.getAbout();
       if (!about) {
-        return c.json(notFound, 404);
+        throw new NotFoundError();
       }
       return c.json(about);
     });

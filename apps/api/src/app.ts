@@ -13,7 +13,8 @@ import type { ContentRepository } from './content/repository';
 import { clientIp } from './shared/http/client-ip';
 import { createAdminRoutes } from './routes/admin';
 import { createContentRoutes } from './routes/content';
-import { classifyError, type ErrorTag } from './errors';
+import { AppError, type ErrorTag } from './shared/http/api-errors';
+import { handleError } from './shared/http/error-handler';
 import type { LogEntry } from './shared/logging/request-log';
 
 export type { LogEntry } from './shared/logging/request-log';
@@ -207,22 +208,15 @@ export function createApp(deps: AppDeps) {
       },
     )
     .onError((err, c) => {
-      if (err instanceof HTTPException) {
-        if (err.status === 400 && c.req.path === '/api/chat') {
-          record(now(), 400);
-          return c.json(invalid, 400);
-        }
-        if (err.status === 400 && c.req.path.startsWith('/api/admin')) {
-          return c.json(invalid, 400);
-        }
-        return err.getResponse();
-      }
-      const tag = classifyError(err);
-      c.set('errorTag', tag);
+      const response = handleError(err, c);
       if (c.req.path === '/api/chat') {
-        record(now(), 500, undefined, false, tag);
+        if (err instanceof HTTPException && err.status === 400) {
+          record(now(), 400);
+        } else if (!(err instanceof HTTPException) && !(err instanceof AppError)) {
+          record(now(), 500, undefined, false, c.get('errorTag'));
+        }
       }
-      return c.text('Internal Server Error', 500);
+      return response;
     });
 }
 
