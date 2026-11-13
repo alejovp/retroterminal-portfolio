@@ -1,6 +1,9 @@
-import { createApp } from './app';
+import { createApp, type AppDeps } from './app';
 import { loadEnv } from './config/env';
-import { createOpenAIProvider } from './modules/chat/openai-chat-provider';
+import {
+  createOpenAIProvider,
+  type OpenAIProviderOptions,
+} from './modules/chat/openai-chat-provider';
 import { createRateLimiter } from './shared/rate-limit/rate-limiter';
 import { createServerOptions } from './config/server-options';
 import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';
@@ -24,14 +27,18 @@ try {
   process.exit(1);
 }
 
-const app = createApp({
-  provider: createOpenAIProvider({
-    baseURL: env.llmBaseUrl,
-    apiKey: env.llmApiKey,
-    model: env.llmModel,
-    ...(env.llmMaxTokens ? { maxTokens: env.llmMaxTokens } : {}),
-    reasoningEffort: env.llmReasoningEffort,
-  }),
+const providerOptions: OpenAIProviderOptions = {
+  baseURL: env.llmBaseUrl,
+  apiKey: env.llmApiKey,
+  model: env.llmModel,
+  reasoningEffort: env.llmReasoningEffort,
+};
+if (env.llmMaxTokens) {
+  providerOptions.maxTokens = env.llmMaxTokens;
+}
+
+const appDeps: AppDeps = {
+  provider: createOpenAIProvider(providerOptions),
   knowledge: env.knowledge,
   allowedOrigins: env.allowedOrigins,
   limiter: createRateLimiter(),
@@ -42,9 +49,13 @@ const app = createApp({
       : undefined,
   }),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
-  ...(env.adminPasswordHash ? { adminPasswordHash: env.adminPasswordHash } : {}),
   siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),
-});
+};
+if (env.adminPasswordHash) {
+  appDeps.adminPasswordHash = env.adminPasswordHash;
+}
+
+const app = createApp(appDeps);
 
 export default createServerOptions(env.port, app.fetch);

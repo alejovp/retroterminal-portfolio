@@ -1,15 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { UnauthorizedError } from '../../shared/http/api-errors';
 import { createTestDb } from '../../db/test-db';
+import { PASSWORD, PASSWORD_HASH } from '../../test/setup-app';
 import { createAuthService } from './auth.service';
 import { createSessionRepository, credentialFingerprint } from './session.repository';
-
-const PASSWORD = 'correct horse battery';
-const PASSWORD_HASH = await Bun.password.hash(PASSWORD, {
-  algorithm: 'argon2id',
-  memoryCost: 4096,
-  timeCost: 2,
-});
 
 async function setupService(adminPasswordHash: string | null = PASSWORD_HASH) {
   const sessions = createSessionRepository(await createTestDb(), {

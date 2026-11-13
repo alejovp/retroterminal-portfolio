@@ -10,7 +10,7 @@
 
 **Spec:** `specs/005-api-modules/spec.md`
 
-**Status:** not started, on `refactor/api-modules`.
+**Status:** done on `refactor/api-modules`.
 
 ## Global Constraints
 

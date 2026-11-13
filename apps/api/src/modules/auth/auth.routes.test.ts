@@ -66,6 +66,12 @@ describe('password login', () => {
     expect(res.headers.getSetCookie()).toEqual([]);
   });
 
+  test('a disabled login answers 404 even with an invalid body', async () => {
+    const ctx = await setupApp({ adminPasswordHash: null });
+    const res = await login(ctx, '');
+    expect(res.status).toBe(404);
+  });
+
   test('an empty, too long or missing password is 400', async () => {
     const ctx = await setupApp();
     for (const password of ['', 'x'.repeat(257), 42, undefined]) {

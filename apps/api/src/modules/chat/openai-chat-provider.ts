@@ -4,27 +4,35 @@ import type { ChatProvider } from './chat-provider';
 
 type StreamingBody = ChatCompletionCreateParamsStreaming & { reasoning?: { effort: string } };
 
-export function createOpenAIProvider(opts: {
+export type OpenAIProviderOptions = {
   baseURL: string;
   apiKey: string;
   model: string;
   maxTokens?: number;
   reasoningEffort?: string;
   client?: Pick<OpenAI, 'chat'>;
-}): ChatProvider {
-  const client = opts.client ?? new OpenAI({ baseURL: opts.baseURL, apiKey: opts.apiKey });
+};
+
+export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvider {
+  const client = options.client ?? new OpenAI({ baseURL: options.baseURL, apiKey: options.apiKey });
 
   return {
     async *stream({ system, messages, onUsage }, signal) {
       const body: StreamingBody = {
-        model: opts.model,
+        model: options.model,
         stream: true,
         temperature: 0.4,
         stream_options: { include_usage: true },
         messages: [{ role: 'system', content: system }, ...messages],
-        ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
-        ...(opts.reasoningEffort ? { reasoning: { effort: opts.reasoningEffort } } : {}),
       };
+      if (options.maxTokens) {
+        body.max_tokens = options.maxTokens;
+      }
+
+      if (options.reasoningEffort) {
+        body.reasoning = { effort: options.reasoningEffort };
+      }
+
       const completion = await client.chat.completions.create(body, { signal });
 
       for await (const chunk of completion) {

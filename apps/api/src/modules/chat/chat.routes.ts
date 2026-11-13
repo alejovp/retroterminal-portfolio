@@ -6,7 +6,7 @@ import type { RequestLog } from '../../shared/logging/request-log';
 import { limitByClientIp } from '../../shared/rate-limit/limit-by-client-ip';
 import type { RateLimiter } from '../../shared/rate-limit/rate-limiter';
 import type { ChatUsage } from './chat-provider';
-import { createChatRequestLog } from './chat-request-log';
+import { createChatRequestLog, type ChatReplyLogFields } from './chat-request-log';
 import { createChatResponseStream, type ChatStreamOutcome } from './chat-response-stream';
 import type { ChatService } from './chat.service';
 
@@ -45,11 +45,12 @@ export function createChatRoutes({ chatService, limiter, log, now, heartbeatMs }
 
       function logReply({ status, sentText }: ChatStreamOutcome) {
         const replyWasEmpty = status === 200 && !sentText;
+        const fields: ChatReplyLogFields = { status, empty: replyWasEmpty };
         if (usage) {
-          logChatReply({ status, usage, empty: replyWasEmpty });
-        } else {
-          logChatReply({ status, empty: replyWasEmpty });
+          fields.usage = usage;
         }
+
+        logChatReply(fields);
       }
 
       const reply = chatService.startReply(messages, rememberUsage, providerAbort.signal);

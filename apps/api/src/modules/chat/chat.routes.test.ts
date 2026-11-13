@@ -31,10 +31,12 @@ async function setup(
   chatHeartbeatMs?: number,
 ) {
   const inputs: Input[] = [];
+  const signals: AbortSignal[] = [];
   const logs: LogEntry[] = [];
   const provider: ChatProvider = {
-    stream(input) {
+    stream(input, signal) {
       inputs.push(input);
+      signals.push(signal);
       return behavior(input);
     },
   };
@@ -53,7 +55,7 @@ async function setup(
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev', ...headers },
       body: JSON.stringify(body),
     });
-  return { app, inputs, logs, post };
+  return { app, inputs, signals, logs, post };
 }
 
 const valid = { messages: [{ role: 'user', content: 'SECRET_QUESTION' }] };
@@ -354,5 +356,26 @@ describe('chat routes', () => {
 
     expect(logs.length).toBe(1);
     expect(logs[0]!.status).toBe(200);
+  });
+
+  test('cancelling a reply aborts the provider', async () => {
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const { post, signals } = await setup(async function* () {
+      await released;
+      yield 'late';
+    });
+
+    const res = await post(valid);
+    const reader = res.body!.getReader();
+    await reader.read();
+    expect(signals.length).toBe(1);
+    expect(signals[0]!.aborted).toBe(false);
+
+    await reader.cancel();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(signals[0]!.aborted).toBe(true);
   });
 });
