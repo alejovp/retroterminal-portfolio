@@ -29,8 +29,9 @@ presentational components so they can be seen and tried in isolation.
 | Button variants | Two: `contained` (solid fill) and `outlined` (border only) | Owner's choice; covers every current button |
 | Button colours | `amber` (default) and `danger` (red) | Red is used for login, logout and delete; cyan goes away |
 | Button sizes | `sm`, `md`, `lg` (responsive, like today) | One scale instead of per-button paddings |
-| Links as buttons | `ButtonLink` wraps TanStack `Link` with the same `variant`, `color`, `size` props; external links keep `<a>` with the shared classes from `buttonClasses()` | Home, NotFound and ProjectCard render links that look like buttons |
-| Class composition | A plain `buttonClasses({ variant, color, size, fullWidth })` function, no new class-merging library | No new runtime dependency |
+| Links as buttons | One `Button`: with `to` it renders a TanStack `Link` (typed routes), with `href` an `<a>`, with neither a `<button>`; the props are a union so `to`, `href` and button-only props can't be mixed | Owner's choice: one component for Home, NotFound and ProjectCard links |
+| Disabled links | `Button` with `to` or `href` and `disabled` renders a dimmed, non-interactive `<span>` with `aria-disabled` | ProjectCard's ACCESS_SOURCE without a link |
+| Class composition | Plain string building inside `Button`, no new class-merging library | No new runtime dependency |
 | Extra classes | Components accept `className`, appended after their own classes, for layout only (margins, width) | Keeps look in the component, layout in the caller |
 | Navigation | `Navigation` keeps its own tab styling | Menu items, not buttons |
 | Visual changes | Small, accepted by the owner: one size scale; RETRY and ACCESS_SOURCE lose the dashed border; `[EDIT]` and `[DELETE]` become small outlined buttons (amber and red) | Consistency |
@@ -41,8 +42,7 @@ presentational components so they can be seen and tried in isolation.
 
 | Component | Props | Replaces |
 | --- | --- | --- |
-| `Button` | `variant`, `color`, `size`, `fullWidth`, plus native `<button>` props (`type` defaults to `button`) | Every `<button>` except Navigation |
-| `ButtonLink` | `to` and TanStack `Link` props, plus `variant`, `color`, `size`, `fullWidth` | VIEW_PROJECTS, TALK_TO_AI, RETURN_TO_ROOT |
+| `Button` | `variant`, `color`, `size`, `fullWidth`, `disabled`, and either `to` (internal route), `href` (external URL) or native `<button>` props (`type` defaults to `button`) | Every `<button>` except Navigation, plus VIEW_PROJECTS, TALK_TO_AI, RETURN_TO_ROOT and ACCESS_SOURCE |
 | `TextField` | `id`, `label`, `hint?`, `color?` (`amber`/`danger`), plus native `<input>` props | Admin inputs and the password input |
 | `TextArea` | `id`, `label`, `hint?`, plus native `<textarea>` props | Bio, skills and description textareas |
 | `Panel` | `color?` (`amber`/`danger`), `title?`, `children` | Home box, About box, project edit form, login box |
@@ -59,11 +59,11 @@ Button mapping:
 
 ## Stories
 
-Shared components: `Button`, `ButtonLink`, `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
+Shared components: `Button`, `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
 `StatusMessage`, plus `ArchiveStatus`, `Navigation`, `NotFound`.
 Presentational components: `ProjectCard`, `ChatMessage`.
 
-- Button stories cover every variant × colour, every size and the disabled state.
+- Button stories cover every variant × colour, every size, the disabled state and the `to` and `href` link forms.
 - Components that render `Link` get a memory-router decorator.
 - Pages, admin managers, `TerminalChat` and the WebGL scene get no stories (they need data or
   WebGL).
@@ -78,7 +78,7 @@ Presentational components: `ProjectCard`, `ChatMessage`.
 ## Testing
 
 - Each new shared component has a React Testing Library test (renders, variant/colour classes,
-  click and disabled behaviour, label association for fields).
+  click and disabled behaviour, the element rendered for `to`, `href` and neither, label association for fields).
 - Existing component tests keep passing; queries by role and label stay valid after the swap
   (button names and field labels are unchanged).
 - `ErrorBox.test.tsx` becomes `Alert.test.tsx`.
