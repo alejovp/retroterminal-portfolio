@@ -1,6 +1,6 @@
 # Spec 005 — API modules
 
-- Status: draft, awaiting approval
+- Status: approved 2026-11-13
 - Date: 2026-11-13
 - Branch: `refactor/api-modules`
 - Depends on: specs 001 (chat API) and 002 (content API, admin login)
