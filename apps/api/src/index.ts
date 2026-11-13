@@ -1,14 +1,18 @@
-import { createApp } from './app';
-import { loadEnv } from './env';
-import { createOpenAIProvider } from './chat/openai';
-import { createRateLimiter } from './chat/rate-limit';
-import { createServerOptions } from './server-options';
-import { AUTH_RATE_WINDOWS } from './routes/admin';
+import { createApp, type AppDeps } from './app';
+import { loadEnv } from './config/env';
+import {
+  createOpenAIProvider,
+  type OpenAIProviderOptions,
+} from './modules/chat/openai-chat-provider';
+import { createRateLimiter } from './shared/rate-limit/rate-limiter';
+import { createServerOptions } from './config/server-options';
+import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';
 import { connectDb } from './db/client';
-import { createContentRepository } from './content/repository';
-import { createSessionStore, credentialFingerprint } from './auth/sessions';
+import { createContentRepository } from './modules/content/content.repository';
+import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
+
 try {
   env = await loadEnv(process.env);
 } catch (error) {
@@ -17,6 +21,7 @@ try {
 }
 
 let db: Awaited<ReturnType<typeof connectDb>>;
+
 try {
   db = await connectDb(env.databaseUrl);
 } catch {
@@ -24,27 +29,37 @@ try {
   process.exit(1);
 }
 
-const app = createApp({
-  provider: createOpenAIProvider({
-    baseURL: env.llmBaseUrl,
-    apiKey: env.llmApiKey,
-    model: env.llmModel,
-    ...(env.llmMaxTokens ? { maxTokens: env.llmMaxTokens } : {}),
-    reasoningEffort: env.llmReasoningEffort,
-  }),
+const providerOptions: OpenAIProviderOptions = {
+  baseURL: env.llmBaseUrl,
+  apiKey: env.llmApiKey,
+  model: env.llmModel,
+  reasoningEffort: env.llmReasoningEffort,
+};
+
+if (env.llmMaxTokens) {
+  providerOptions.maxTokens = env.llmMaxTokens;
+}
+
+const appDeps: AppDeps = {
+  provider: createOpenAIProvider(providerOptions),
   knowledge: env.knowledge,
   allowedOrigins: env.allowedOrigins,
   limiter: createRateLimiter(),
   content: createContentRepository(db),
-  sessions: createSessionStore(db, {
+  sessions: createSessionRepository(db, {
     credentialFingerprint: env.adminPasswordHash
       ? credentialFingerprint(env.adminPasswordHash)
       : undefined,
   }),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
-  ...(env.adminPasswordHash ? { adminPasswordHash: env.adminPasswordHash } : {}),
   siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),
-});
+};
+
+if (env.adminPasswordHash) {
+  appDeps.adminPasswordHash = env.adminPasswordHash;
+}
+
+const app = createApp(appDeps);
 
 export default createServerOptions(env.port, app.fetch);

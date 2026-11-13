@@ -49,7 +49,11 @@ Web app code lives in `apps/web/src/`, like the API's `apps/api/src/`; `index.ht
   - `services/chat-session.ts` + `components/chat/ChatSessionProvider`: the chat conversation kept across navigation (memory only)
   - `services/chat.ts`: streaming client for `POST /api/chat`
 - `apps/api/`: `src/`, `drizzle/` (SQL migrations), `knowledge/`, `Dockerfile`
-  - `src/db/` (schema, client with startup migrations, PGlite test DB), `src/content/` (repository, sample data, seed), `src/auth/` (sessions, cookies, middleware), `src/routes/` (public content, admin), `src/chat/`, `src/scripts/seed.ts`
+  - `src/index.ts` (boot), `src/app.ts` (`createApp` only assembles middleware and routers), `src/db/` (schema, client with startup migrations, PGlite test DB), `src/scripts/` (`seed.ts`, `hash-password.ts`)
+  - `src/config/`: `env.ts` (environment loading) and `server-options.ts`
+  - `src/shared/`: cross-module helpers: `http/` (error classes and handler, body limit, JSON body, same-origin, client IP), `logging/` (request log), `rate-limit/` (limiter, per-IP middleware)
+  - `src/modules/`: one folder per feature, each with `<module>.routes.ts` (HTTP only), `<module>.service.ts` (business rules) and `<thing>.repository.ts` (database), tests beside their files: `chat/` (chat routes, service, provider, response stream, system prompt), `content/` (public and admin routes, service, repository, sample data, seed), `auth/` (login and session routes, service, session repository, cookie, session guard, login rate limit)
+  - `src/test/setup-app.ts`: shared test helper that builds the app with a test database
   - `GET /api/health`, `POST /api/chat`, public content reads and session-protected admin routes
   - `knowledge/portfolio.md` is the private chatbot knowledge (gitignored); `portfolio.example.md` is the template
 - `packages/shared/`: `@portfolio/shared`

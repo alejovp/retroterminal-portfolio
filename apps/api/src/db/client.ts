@@ -10,6 +10,8 @@ export const migrationsFolder = join(import.meta.dir, '..', '..', 'drizzle');
 
 export async function connectDb(url: string): Promise<Db> {
   const db = drizzle(url, { schema });
+
   await migrate(db, { migrationsFolder });
+
   return db;
 }

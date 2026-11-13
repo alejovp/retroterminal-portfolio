@@ -1,5 +1,5 @@
 import { connectDb } from '../db/client';
-import { seedContent } from '../content/seed';
+import { seedContent } from '../modules/content/seed';
 
 const url = process.env.DATABASE_URL;
 
