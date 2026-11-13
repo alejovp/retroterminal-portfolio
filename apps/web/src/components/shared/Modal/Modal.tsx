@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 export type ModalColor = 'amber' | 'danger';
 
@@ -40,7 +41,7 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
       onClick={handleBackdropClick}
@@ -61,6 +62,7 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
         </h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

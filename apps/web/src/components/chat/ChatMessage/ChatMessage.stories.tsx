@@ -5,11 +5,16 @@ const meta = {
   title: 'Chat/ChatMessage',
   component: ChatMessage,
   args: {
-    message: {
-      role: 'user',
-      text: 'What projects have you built with Three.js?',
-      timestamp: new Date('2026-11-13T10:30:00'),
-    },
+    align: 'right',
+    color: 'amber',
+    sender: 'USER',
+    timestamp: new Date('2026-11-13T10:30:00'),
+    message: 'What projects have you built with Three.js?',
+  },
+  argTypes: {
+    align: { control: 'inline-radio', options: ['left', 'right'] },
+    color: { control: 'inline-radio', options: ['amber', 'green'] },
+    timestamp: { control: 'date' },
   },
 } satisfies Meta<typeof ChatMessage>;
 
@@ -21,10 +26,10 @@ export const User: Story = {};
 
 export const Assistant: Story = {
   args: {
-    message: {
-      role: 'model',
-      text: 'The portfolio itself uses a curved Three.js grid behind the CRT screen.',
-      timestamp: new Date('2026-11-13T10:30:05'),
-    },
+    align: 'left',
+    color: 'green',
+    sender: 'SYS_99',
+    timestamp: new Date('2026-11-13T10:30:05'),
+    message: 'The portfolio itself uses a curved Three.js grid behind the CRT screen.',
   },
 };

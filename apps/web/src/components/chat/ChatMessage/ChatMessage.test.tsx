@@ -5,18 +5,56 @@ import { ChatMessage } from './ChatMessage';
 const timestamp = new Date(2026, 10, 12, 9, 30);
 
 describe('ChatMessage', () => {
-  test('labels a user message as USER', () => {
-    render(<ChatMessage message={{ role: 'user', text: 'hello', timestamp }} />);
+  test('shows the sender, the time and the message', () => {
+    render(
+      <ChatMessage
+        align="right"
+        color="amber"
+        sender="USER"
+        timestamp={timestamp}
+        message="hello"
+      />,
+    );
 
     expect(screen.getByText('hello')).toBeInTheDocument();
-    expect(screen.getByText(/USER/)).toBeInTheDocument();
+    const time = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    expect(screen.getByText(`USER [${time}]`)).toBeInTheDocument();
   });
 
-  test('labels a model message as SYS_99', () => {
-    render(<ChatMessage message={{ role: 'model', text: 'hi there', timestamp }} />);
+  test('aligns and colours the bubble from its props', () => {
+    const { container } = render(
+      <ChatMessage
+        align="left"
+        color="green"
+        sender="SYS_99"
+        timestamp={timestamp}
+        message="hi there"
+      />,
+    );
 
-    expect(screen.getByText('hi there')).toBeInTheDocument();
-    expect(screen.getByText(/SYS_99/)).toBeInTheDocument();
-    expect(screen.queryByText(/USER/)).not.toBeInTheDocument();
+    const row = container.firstElementChild;
+    const bubble = row?.firstElementChild;
+
+    expect(row?.className).toContain('justify-start');
+    expect(bubble?.className).toContain('text-green-500');
+    expect(bubble?.className).toContain('rounded-bl-lg');
+  });
+
+  test('a right-aligned amber bubble sits at the end', () => {
+    const { container } = render(
+      <ChatMessage
+        align="right"
+        color="amber"
+        sender="USER"
+        timestamp={timestamp}
+        message="hello"
+      />,
+    );
+
+    const row = container.firstElementChild;
+
+    expect(row?.className).toContain('justify-end');
+    expect(row?.firstElementChild?.className).toContain('text-[#ffb000]');
   });
 });

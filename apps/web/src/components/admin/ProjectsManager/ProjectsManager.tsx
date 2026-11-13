@@ -9,7 +9,7 @@ import { ApiError } from '@/services/api-error';
 import { formatTags, parseTags } from '@/services/tags';
 import { Alert } from '@/components/shared/Alert/Alert';
 import { Button } from '@/components/shared/Button/Button';
-import { useModal } from '@/components/shared/ModalProvider/ModalProvider';
+import { confirmModal } from '@/components/shared/Modal/open-modal';
 import { Panel } from '@/components/shared/Panel/Panel';
 import { TextArea } from '@/components/shared/TextArea/TextArea';
 import { TextField } from '@/components/shared/TextField/TextField';
@@ -17,7 +17,6 @@ import type { ManagerProps } from '@/components/admin/types';
 
 export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const queryClient = useQueryClient();
-  const { confirm } = useModal();
   const projectsResult = useQuery(projectsQuery);
   const projects = projectsResult.data ?? [];
   const { isError, error } = projectsResult;
@@ -81,7 +80,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
   };
 
   const handleDelete = async (project: Project) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmModal({
       title: 'CONFIRM_DELETION',
       message: `ERASE "${project.title}" FROM THE ARCHIVE?`,
       confirmLabel: 'DELETE',

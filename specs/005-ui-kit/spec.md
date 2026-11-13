@@ -29,7 +29,8 @@ presentational components so they can be seen and tried in isolation.
 | Button variants | Two: `contained` (solid fill) and `outlined` (border only) | Owner's choice; covers every current button |
 | Button colours | `amber` (default), `danger` (red) and `cyan` | Red is used for login, logout and delete; cyan for `[EDIT]` (owner asked to keep it) |
 | Cursor | Enabled buttons and links use `cursor-pointer`; disabled ones `cursor-not-allowed` | Owner request; Tailwind v4 resets button cursors to default |
-| Confirmation | A reusable promise-based modal: `Modal` (presentational) and `ModalProvider` with `useModal()` returning `openModal<T>()` and `confirm()`; replaces `window.confirm` | Owner request; one modal API for confirmations and future dialogs |
+| Confirmation | A promised portal modal: `Modal` renders through `createPortal` into `document.body`; `openModal<T>()` and `confirmModal()` (in `Modal/open-modal.tsx`) mount it in their own root and return a promise. No provider or hook; replaces `window.confirm` | Owner request: one promise API for confirmations and future dialogs, usable from anywhere without wiring |
+| Chat bubble | `ChatMessage` takes plain props (`align`, `color`, `sender`, `timestamp`, `message`); `TerminalChat` maps each role to them | Owner request: presentational component with no knowledge of chat roles |
 | Button sizes | `sm`, `md`, `lg` (responsive, like today) | One scale instead of per-button paddings |
 | Links as buttons | One `Button`: with `to` it renders a TanStack `Link` (typed routes), with `href` an `<a>`, with neither a `<button>`; the props are a union so `to`, `href` and button-only props can't be mixed | Owner's choice: one component for Home, NotFound and ProjectCard links |
 | Disabled links | `Button` with `to` or `href` and `disabled` renders a dimmed, non-interactive `<span>` with `aria-disabled` | ProjectCard's ACCESS_SOURCE without a link |
@@ -51,8 +52,8 @@ presentational components so they can be seen and tried in isolation.
 | `Alert` | `tone` (`error`/`success`), `children` | `ErrorBox` (removed from `admin/`) and the ContentEditor status line |
 | `Tag` | `children` | Project tag chips |
 | `StatusMessage` | `pulse?`, `children`, optional `action` node | `NO_RECORDS_FOUND.`, ArchiveStatus lines, 404 line |
-| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
-| `ModalProvider` + `useModal()` | `openModal<T>({ title, color?, dismissValue, render(close) })` resolves with the value passed to `close`, or `dismissValue` on Escape/backdrop; `confirm({ title, message, confirmLabel?, cancelLabel?, color? })` resolves `true`/`false`. Mounted in `__root.tsx` and in the test providers | `window.confirm` in ProjectsManager |
+| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; rendered in a portal on `document.body`; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
+| `openModal()` / `confirmModal()` | `openModal<T>({ title, color?, dismissValue, render(close) })` mounts a `Modal` in a new root and resolves with the value passed to `close`, or `dismissValue` on Escape/backdrop, then unmounts; `confirmModal({ title, message, confirmLabel?, cancelLabel?, color? })` resolves `true`/`false`. Content rendered this way has no app context (router, query client), so it should only use props | `window.confirm` in ProjectsManager |
 
 Button mapping:
 
@@ -65,11 +66,11 @@ Button mapping:
 
 - `ContentEditor` clears its status message from an effect whose cleanup cancels the timer.
 - The admin tabs are a `tablist` of `tab`s with `aria-selected`.
-- Deleting a project asks through `useModal().confirm()`.
+- Deleting a project asks through `confirmModal()`.
 
 ## Stories
 
-Shared components: `Button`, `Modal`, `ModalProvider` (confirm and custom-modal demos), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
+Shared components: `Button`, `Modal` (plus `confirmModal` and `openModal` demos), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
 `StatusMessage`, plus `ArchiveStatus`, `Navigation`, `NotFound`.
 Presentational components: `ProjectCard`, `ChatMessage`.
 

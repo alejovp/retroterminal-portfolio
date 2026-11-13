@@ -9,8 +9,19 @@ import {
   finishWithError,
 } from '@/services/chat-session';
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
-import { ChatMessage } from '@/components/chat/ChatMessage/ChatMessage';
+import type { ChatMessage as ChatMessageData } from '@/types';
+import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
 import { Button } from '@/components/shared/Button/Button';
+
+type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
+
+function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
+  if (role === 'user') {
+    return { align: 'right', color: 'amber', sender: 'USER' };
+  }
+
+  return { align: 'left', color: 'green', sender: 'SYS_99' };
+}
 
 export const TerminalChat: React.FC = () => {
   const [input, setInput] = useState('');
@@ -95,7 +106,9 @@ export const TerminalChat: React.FC = () => {
             return (
               <ChatMessage
                 key={idx}
-                message={msg}
+                {...bubbleStyleFor(msg.role)}
+                timestamp={msg.timestamp}
+                message={msg.text}
               />
             );
           }
