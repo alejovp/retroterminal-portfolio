@@ -9,6 +9,7 @@ import { ApiError } from '@/services/api-error';
 import { formatTags, parseTags } from '@/services/tags';
 import { Alert } from '@/components/shared/Alert/Alert';
 import { Button } from '@/components/shared/Button/Button';
+import { useModal } from '@/components/shared/ModalProvider/ModalProvider';
 import { Panel } from '@/components/shared/Panel/Panel';
 import { TextArea } from '@/components/shared/TextArea/TextArea';
 import { TextField } from '@/components/shared/TextField/TextField';
@@ -16,6 +17,7 @@ import type { ManagerProps } from '@/components/admin/types';
 
 export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => {
   const queryClient = useQueryClient();
+  const { confirm } = useModal();
   const projectsResult = useQuery(projectsQuery);
   const projects = projectsResult.data ?? [];
   const { isError, error } = projectsResult;
@@ -78,18 +80,29 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
     onStatus('PROJECT_WRITTEN_TO_DISK');
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('CONFIRM DELETION?')) {
-      const done = await guard(async () => {
-        await deleteProject(id);
-        return true;
-      });
-      if (!done) {
-        return;
-      }
-      await afterProjectWrite(queryClient);
-      onStatus('PROJECT_ERASED');
+  const handleDelete = async (project: Project) => {
+    const confirmed = await confirm({
+      title: 'CONFIRM_DELETION',
+      message: `ERASE "${project.title}" FROM THE ARCHIVE?`,
+      confirmLabel: 'DELETE',
+      color: 'danger',
+    });
+
+    if (!confirmed) {
+      return;
     }
+
+    const done = await guard(async () => {
+      await deleteProject(project.id);
+      return true;
+    });
+
+    if (!done) {
+      return;
+    }
+
+    await afterProjectWrite(queryClient);
+    onStatus('PROJECT_ERASED');
   };
 
   if (editingId) {
@@ -181,6 +194,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
             <div className="flex gap-2">
               <Button
                 variant="outlined"
+                color="cyan"
                 size="sm"
                 onClick={() => handleEdit(p)}
               >
@@ -190,7 +204,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
                 variant="outlined"
                 color="danger"
                 size="sm"
-                onClick={() => handleDelete(p.id)}
+                onClick={() => handleDelete(p)}
               >
                 [DELETE]
               </Button>

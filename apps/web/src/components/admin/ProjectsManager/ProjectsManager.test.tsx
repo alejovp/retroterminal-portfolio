@@ -1,5 +1,13 @@
-import { createTestQueryClient, jsonResponse, render, screen, stubFetch } from '@tests/test-utils';
-import { describe, expect, mock, spyOn, test } from 'bun:test';
+import {
+  createTestQueryClient,
+  jsonResponse,
+  render,
+  screen,
+  stubFetch,
+  waitFor,
+  within,
+} from '@tests/test-utils';
+import { describe, expect, mock, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { Project } from '@/types';
 import type { Guard } from '@/components/admin/types';
@@ -119,8 +127,7 @@ describe('ProjectsManager', () => {
     expect(onStatus).toHaveBeenCalledWith('PROJECT_WRITTEN_TO_DISK');
   });
 
-  test('deletes a project after confirmation', async () => {
-    spyOn(window, 'confirm').mockImplementation(() => true);
+  test('deletes a project after confirming in the modal', async () => {
     const calls = stubFetch(({ method }) =>
       method === 'DELETE' ? jsonResponse({ ok: true }) : jsonResponse([]),
     );
@@ -128,8 +135,31 @@ describe('ProjectsManager', () => {
 
     await user.click(screen.getByRole('button', { name: '[DELETE]' }));
 
+    const dialog = screen.getByRole('dialog', { name: 'CONFIRM_DELETION' });
+
+    expect(dialog).toHaveTextContent('ERASE "First Project" FROM THE ARCHIVE?');
+
+    await user.click(within(dialog).getByRole('button', { name: 'DELETE' }));
+
+    await waitFor(() => {
+      expect(onStatus).toHaveBeenCalledWith('PROJECT_ERASED');
+    });
+
     const deleteCall = calls.find((call) => call.method === 'DELETE');
+
     expect(deleteCall?.url).toEndWith('/api/admin/projects/project-one');
-    expect(onStatus).toHaveBeenCalledWith('PROJECT_ERASED');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('keeps the project when the deletion is cancelled', async () => {
+    const calls = stubFetch(() => jsonResponse([]));
+    const { user, onStatus } = renderManager();
+
+    await user.click(screen.getByRole('button', { name: '[DELETE]' }));
+    await user.click(screen.getByRole('button', { name: 'CANCEL' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'DELETE')).toBeUndefined();
+    expect(onStatus).not.toHaveBeenCalled();
   });
 });

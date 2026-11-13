@@ -12,6 +12,7 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
+import { ModalProvider } from '@/components/shared/ModalProvider/ModalProvider';
 
 const APP_PATHS = ['/', '/projects', '/about', '/chat', '/admin'];
 
@@ -28,7 +29,9 @@ function createProviders(queryClient: QueryClient) {
   return function Providers({ children }: { children: React.ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <ChatSessionProvider>{children}</ChatSessionProvider>
+        <ModalProvider>
+          <ChatSessionProvider>{children}</ChatSessionProvider>
+        </ModalProvider>
       </QueryClientProvider>
     );
   };

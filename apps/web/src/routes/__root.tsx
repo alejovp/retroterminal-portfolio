@@ -6,6 +6,7 @@ import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatS
 import { useQueryClient } from '@tanstack/react-query';
 import { healthQuery } from '../services/queries';
 import { MonitorChassis } from '@/components/shared/MonitorChassis/MonitorChassis';
+import { ModalProvider } from '@/components/shared/ModalProvider/ModalProvider';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -31,9 +32,11 @@ function RootLayout() {
 
       <main className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin scrollbar-thumb-[#ffb000] scrollbar-track-transparent">
         <div className="container mx-auto h-full">
-          <ChatSessionProvider>
-            <Outlet />
-          </ChatSessionProvider>
+          <ModalProvider>
+            <ChatSessionProvider>
+              <Outlet />
+            </ChatSessionProvider>
+          </ModalProvider>
         </div>
       </main>
     </MonitorChassis>

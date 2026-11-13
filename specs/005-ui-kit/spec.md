@@ -27,14 +27,16 @@ presentational components so they can be seen and tried in isolation.
 | --- | --- | --- |
 | Location | New components in `components/shared/<Name>/<Name>.tsx`, same rules as spec 004 (named export, one per folder, RTL test next to it) | Same conventions as the rest of the app |
 | Button variants | Two: `contained` (solid fill) and `outlined` (border only) | Owner's choice; covers every current button |
-| Button colours | `amber` (default) and `danger` (red) | Red is used for login, logout and delete; cyan goes away |
+| Button colours | `amber` (default), `danger` (red) and `cyan` | Red is used for login, logout and delete; cyan for `[EDIT]` (owner asked to keep it) |
+| Cursor | Enabled buttons and links use `cursor-pointer`; disabled ones `cursor-not-allowed` | Owner request; Tailwind v4 resets button cursors to default |
+| Confirmation | A reusable promise-based modal: `Modal` (presentational) and `ModalProvider` with `useModal()` returning `openModal<T>()` and `confirm()`; replaces `window.confirm` | Owner request; one modal API for confirmations and future dialogs |
 | Button sizes | `sm`, `md`, `lg` (responsive, like today) | One scale instead of per-button paddings |
 | Links as buttons | One `Button`: with `to` it renders a TanStack `Link` (typed routes), with `href` an `<a>`, with neither a `<button>`; the props are a union so `to`, `href` and button-only props can't be mixed | Owner's choice: one component for Home, NotFound and ProjectCard links |
 | Disabled links | `Button` with `to` or `href` and `disabled` renders a dimmed, non-interactive `<span>` with `aria-disabled` | ProjectCard's ACCESS_SOURCE without a link |
 | Class composition | Plain string building inside `Button`, no new class-merging library | No new runtime dependency |
 | Extra classes | Components accept `className`, appended after their own classes, for layout only (margins, width) | Keeps look in the component, layout in the caller |
 | Navigation | `Navigation` keeps its own tab styling | Menu items, not buttons |
-| Visual changes | Small, accepted by the owner: one size scale; RETRY and ACCESS_SOURCE lose the dashed border; `[EDIT]` and `[DELETE]` become small outlined buttons (amber and red) | Consistency |
+| Visual changes | Small, accepted by the owner: one size scale; RETRY and ACCESS_SOURCE lose the dashed border; `[EDIT]` and `[DELETE]` become small outlined buttons (cyan and red) | Consistency |
 | Storybook | Storybook 10 with `@storybook/react-vite`, config in `apps/web/.storybook/`, reusing the app's Vite config and importing `src/index.css` | Same Tailwind, alias and fonts as the app |
 | Stories | `<Name>.stories.tsx` next to each component | Component, test and story move together |
 
@@ -49,17 +51,25 @@ presentational components so they can be seen and tried in isolation.
 | `Alert` | `tone` (`error`/`success`), `children` | `ErrorBox` (removed from `admin/`) and the ContentEditor status line |
 | `Tag` | `children` | Project tag chips |
 | `StatusMessage` | `pulse?`, `children`, optional `action` node | `NO_RECORDS_FOUND.`, ArchiveStatus lines, 404 line |
+| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
+| `ModalProvider` + `useModal()` | `openModal<T>({ title, color?, dismissValue, render(close) })` resolves with the value passed to `close`, or `dismissValue` on Escape/backdrop; `confirm({ title, message, confirmLabel?, cancelLabel?, color? })` resolves `true`/`false`. Mounted in `__root.tsx` and in the test providers | `window.confirm` in ProjectsManager |
 
 Button mapping:
 
 | Variant | Buttons |
 | --- | --- |
 | `contained` | VIEW_PROJECTS, EXECUTE_UPDATE, SAVE_CHANGES, AUTHENTICATE (`danger`), active admin tab |
-| `outlined` | TALK_TO_AI, CANCEL, SEND, RETURN_TO_ROOT, LOGOUT (`danger`), RETRY, ACCESS_SOURCE, + INITIALIZE_NEW_PROJECT, inactive admin tab, `[EDIT]`, `[DELETE]` (`danger`) |
+| `outlined` | TALK_TO_AI, CANCEL, SEND, RETURN_TO_ROOT, LOGOUT (`danger`), RETRY, ACCESS_SOURCE, + INITIALIZE_NEW_PROJECT, inactive admin tab, `[EDIT]` (`cyan`), `[DELETE]` (`danger`) |
+
+## Admin fixes
+
+- `ContentEditor` clears its status message from an effect whose cleanup cancels the timer.
+- The admin tabs are a `tablist` of `tab`s with `aria-selected`.
+- Deleting a project asks through `useModal().confirm()`.
 
 ## Stories
 
-Shared components: `Button`, `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
+Shared components: `Button`, `Modal`, `ModalProvider` (confirm and custom-modal demos), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
 `StatusMessage`, plus `ArchiveStatus`, `Navigation`, `NotFound`.
 Presentational components: `ProjectCard`, `ChatMessage`.
 

@@ -60,6 +60,36 @@ describe('Button', () => {
     expect(button.className).toContain('text-xl');
   });
 
+  test('shows a pointer cursor only while enabled', () => {
+    render(
+      <>
+        <Button>ENABLED</Button>
+        <Button disabled>DISABLED</Button>
+      </>,
+    );
+
+    expect(screen.getByRole('button', { name: 'ENABLED' }).className).toContain('cursor-pointer');
+    expect(screen.getByRole('button', { name: 'DISABLED' }).className).not.toContain(
+      'cursor-pointer',
+    );
+    expect(screen.getByRole('button', { name: 'DISABLED' }).className).toContain(
+      'cursor-not-allowed',
+    );
+  });
+
+  test('supports the cyan colour', () => {
+    render(
+      <Button
+        variant="outlined"
+        color="cyan"
+      >
+        [EDIT]
+      </Button>,
+    );
+
+    expect(screen.getByRole('button', { name: '[EDIT]' }).className).toContain('text-cyan-400');
+  });
+
   test('with to it renders a router link', async () => {
     render(<Button to="/projects">VIEW_PROJECTS</Button>, { route: '/' });
 

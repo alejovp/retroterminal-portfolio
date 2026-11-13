@@ -16,7 +16,7 @@ const meta = {
   },
   argTypes: {
     variant: { control: 'inline-radio', options: ['contained', 'outlined'] },
-    color: { control: 'inline-radio', options: ['amber', 'danger'] },
+    color: { control: 'inline-radio', options: ['amber', 'danger', 'cyan'] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof Button>;
@@ -35,6 +35,10 @@ export const Danger: Story = {
   args: { color: 'danger', children: 'AUTHENTICATE' },
 };
 
+export const Cyan: Story = {
+  args: { color: 'cyan', variant: 'outlined', size: 'sm', children: '[EDIT]' },
+};
+
 export const Disabled: Story = {
   args: { disabled: true },
 };
@@ -49,6 +53,13 @@ export const AllVariants: Story = {
         <Button
           variant="outlined"
           color="danger"
+        >
+          OUTLINED
+        </Button>
+        <Button color="cyan">CONTAINED</Button>
+        <Button
+          variant="outlined"
+          color="cyan"
         >
           OUTLINED
         </Button>

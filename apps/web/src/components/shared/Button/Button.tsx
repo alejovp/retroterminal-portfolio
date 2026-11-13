@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, type LinkProps } from '@tanstack/react-router';
 
 export type ButtonVariant = 'contained' | 'outlined';
-export type ButtonColor = 'amber' | 'danger';
+export type ButtonColor = 'amber' | 'danger' | 'cyan';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonStyleProps {
@@ -50,10 +50,12 @@ const COLOR_CLASSES: Record<ButtonVariant, Record<ButtonColor, string>> = {
   contained: {
     amber: 'bg-[#ffb000] border-[#ffb000] text-[#1a1815] font-bold',
     danger: 'bg-red-500 border-red-500 text-black font-bold',
+    cyan: 'bg-cyan-400 border-cyan-400 text-black font-bold',
   },
   outlined: {
     amber: 'bg-transparent border-[#ffb000] text-[#ffb000]',
     danger: 'bg-transparent border-red-500 text-red-500',
+    cyan: 'bg-transparent border-cyan-400 text-cyan-400',
   },
 };
 
@@ -61,14 +63,18 @@ const HOVER_CLASSES: Record<ButtonVariant, Record<ButtonColor, string>> = {
   contained: {
     amber: 'hover:bg-[#ffcc00] hover:border-[#ffcc00]',
     danger: 'hover:bg-red-400 hover:border-red-400',
+    cyan: 'hover:bg-cyan-300 hover:border-cyan-300',
   },
   outlined: {
     amber: 'hover:bg-[#ffb000] hover:text-[#1a1815]',
     danger: 'hover:bg-red-500 hover:text-black',
+    cyan: 'hover:bg-cyan-400 hover:text-black',
   },
 };
 
 const DISABLED_CLASSES = 'opacity-50 cursor-not-allowed';
+
+const ENABLED_CLASSES = 'cursor-pointer';
 
 function buildClassName(
   variant: ButtonVariant,
@@ -83,7 +89,7 @@ function buildClassName(
   if (disabled) {
     classes.push(DISABLED_CLASSES);
   } else {
-    classes.push(HOVER_CLASSES[variant][color]);
+    classes.push(ENABLED_CLASSES, HOVER_CLASSES[variant][color]);
   }
 
   if (fullWidth) {
