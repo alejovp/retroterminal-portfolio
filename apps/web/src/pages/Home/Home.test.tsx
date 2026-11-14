@@ -1,41 +1,76 @@
-import { createTestQueryClient, render, screen } from '@tests/test-utils';
-import { describe, expect, test } from 'bun:test';
-import { queryKeys } from '@/services/queries';
+import { render, screen, stubFetch } from '@tests/test-utils';
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { Home } from './Home';
 
-function queryClientWithHealthCheckAt(updatedAt: number) {
-  const queryClient = createTestQueryClient();
-  queryClient.setQueryData(queryKeys.health, true, { updatedAt });
-  return queryClient;
-}
+const statement =
+  'I build fast, accessible interfaces with React and TypeScript, and I care about the details you feel but never notice.';
+
+beforeEach(() => {
+  stubFetch(() => new Promise<Response>(() => {}));
+});
 
 describe('Home', () => {
-  test('shows the loading lines right after the health check answers', async () => {
-    render(<Home />, { route: '/', queryClient: queryClientWithHealthCheckAt(Date.now()) });
+  test('renders the sections in order', async () => {
+    const { container } = render(<Home />, { route: '/' });
 
-    expect(await screen.findByText(/INITIALIZING PORTFOLIO SEQUENCE/)).toBeInTheDocument();
-    expect(screen.getByText(/LOADING SKILLS/)).toBeInTheDocument();
-    expect(screen.getByText(/STATUS: READY TO WORK/)).toHaveClass('invisible');
-  });
+    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
 
-  test('shows the ready lines when the health check answered a while ago', async () => {
-    render(<Home />, {
-      route: '/',
-      queryClient: queryClientWithHealthCheckAt(Date.now() - 10_000),
-    });
-
-    expect(await screen.findByText(/PORTFOLIO INITIALIZED/)).toBeInTheDocument();
-    expect(screen.getByText(/SKILLS LOADED/)).toBeInTheDocument();
-    expect(screen.getByText(/STATUS: READY TO WORK/)).not.toHaveClass('invisible');
-  });
-
-  test('links to projects and the chat', async () => {
-    render(<Home />, { route: '/', queryClient: queryClientWithHealthCheckAt(Date.now()) });
-
-    expect(await screen.findByRole('link', { name: 'VIEW_PROJECTS' })).toHaveAttribute(
-      'href',
-      '/projects',
+    const sectionNames = Array.from(container.querySelectorAll('[data-section]')).map((section) =>
+      section.getAttribute('data-section'),
     );
-    expect(screen.getByRole('link', { name: 'TALK_TO_AI' })).toHaveAttribute('href', '/chat');
+
+    expect(sectionNames).toEqual(['hero', 'statement', 'cta']);
+  });
+
+  test('uses HELLO_WORLD as the page heading', async () => {
+    render(<Home />, { route: '/' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' }),
+    ).toBeInTheDocument();
+  });
+
+  test('shows the tagline', async () => {
+    render(<Home />, { route: '/' });
+
+    expect(
+      await screen.findByText('A portfolio built as a working retro terminal.'),
+    ).toBeInTheDocument();
+  });
+
+  test('splits the statement into words that read as the sentence', async () => {
+    const { container } = render(<Home />, { route: '/' });
+
+    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
+
+    const words = container.querySelectorAll('.statement-word');
+
+    expect(words.length).toBe(statement.split(' ').length);
+    expect(words[0]?.closest('p')?.textContent?.trim()).toBe(statement);
+  });
+
+  test('links to projects, chat and source with icons', async () => {
+    render(<Home />, { route: '/' });
+
+    const expectedLinks = [
+      ['VIEW_PROJECTS', '/projects'],
+      ['TALK_TO_AI', '/chat'],
+      ['SOURCE', 'https://github.com/alejovp/retroterminal-portfolio'],
+    ];
+
+    for (const [name, href] of expectedLinks) {
+      const link = await screen.findByRole('link', { name });
+
+      expect(link).toHaveAttribute('href', href);
+      expect(link.querySelector('svg')).not.toBeNull();
+    }
+  });
+
+  test('no longer shows the boot lines', async () => {
+    render(<Home />, { route: '/' });
+
+    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
+
+    expect(screen.queryByText(/INITIALIZING PORTFOLIO SEQUENCE/)).toBeNull();
   });
 });

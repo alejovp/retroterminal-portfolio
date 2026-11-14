@@ -1,0 +1,80 @@
+.home-section {
+  min-height: 100cqh;
+}
+
+.statement-frame {
+  min-height: 100cqh;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title {
+      animation: hero-zoom linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .hero-tagline {
+      animation: fade-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+
+    .hero-hint {
+      animation: fade-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 30%;
+    }
+
+    .statement-section {
+      height: 250cqh;
+      view-timeline-name: --statement;
+    }
+
+    .statement-frame {
+      position: sticky;
+      top: 0;
+      height: 100cqh;
+    }
+
+    .statement-word {
+      opacity: 0.25;
+      animation: word-light linear both;
+      animation-timeline: --statement;
+      animation-range: contain calc(var(--word-index) / var(--word-count) * 80%) contain
+        calc((var(--word-index) + 1) / var(--word-count) * 80%);
+    }
+
+    .cta-item {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--item-index) * 10%) entry calc(60% + var(--item-index) * 10%);
+    }
+  }
+}
+
+@keyframes hero-zoom {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes word-light {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}
