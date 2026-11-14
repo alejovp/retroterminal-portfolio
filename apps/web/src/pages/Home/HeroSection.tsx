@@ -10,7 +10,7 @@ export const HeroSection: React.FC = () => {
         HELLO_WORLD
       </h1>
       <p className="hero-tagline font-prime text-base md:text-2xl opacity-90">
-        A portfolio built as a working retro terminal.
+        A portfolio built as a working retro computer.
       </p>
       <p className="hero-hint font-mono text-xs md:text-sm opacity-60 mt-8 md:mt-16">SCROLL ↓</p>
     </section>

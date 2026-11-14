@@ -14,7 +14,7 @@
 
 - No new dependencies; no scroll event listeners; animate only `transform` and `opacity` (no `filter`).
 - Every motion-only rule sits inside `@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { … } }`.
-- Copy, verbatim: `HELLO_WORLD`, `A portfolio built as a working retro terminal.`, `SCROLL ↓`, `I build fast, accessible interfaces with React and TypeScript, and I care about the details you feel but never notice.`, `SELECTED_WORK`, `> WHAT_NEXT?`, `VIEW_PROJECTS`, `TALK_TO_AI`, `SOURCE`.
+- Copy, verbatim: `HELLO_WORLD`, `A portfolio built as a working retro computer.`, `SCROLL ↓`, `I build fast, accessible interfaces with React and TypeScript, and I care about the details you feel but never notice.`, `SELECTED_WORK`, `> WHAT_NEXT?`, `VIEW_PROJECTS`, `TALK_TO_AI`, `SOURCE`.
 - Repo URL `https://github.com/alejovp/retroterminal-portfolio` (same tab).
 - Code style from `AGENTS.md`: plain `if`s, descriptive names, blank lines between blocks, no comments, named exports, one component per file.
 - Each commit passes `bun run test`, `bun run typecheck`, `bun run lint` with **0 warnings** (count them: lint exits 0 on warnings) and `bun run format:check`.

@@ -39,7 +39,7 @@ describe('Home', () => {
     render(<Home />, { route: '/' });
 
     expect(
-      await screen.findByText('A portfolio built as a working retro terminal.'),
+      await screen.findByText('A portfolio built as a working retro computer.'),
     ).toBeInTheDocument();
   });
 
