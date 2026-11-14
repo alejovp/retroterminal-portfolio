@@ -24,7 +24,7 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
   - `tags.ts` and `error-line.ts`: helpers for the Admin panel (`components/admin/*`)
   - `chat-session.ts` + `components/chat/ChatSessionProvider`: the chat conversation kept across navigation (memory only)
   - `chat.ts`: streaming client for `POST /api/chat`; reads the SSE events (format and parser in `@portfolio/shared/chat-stream`) and yields `delta` and `done` events
-  - `typewriter.ts`: the pure reveal step for typed chat text (`advanceTypewriter`, base rate and catch-up constants), used by `components/chat/TypewriterMessage`
+  - `typewriter.ts`: the pure reveal step for typed chat text (`advanceTypewriter`, base rate and catch-up constants, and `revealTargetLength`, which holds back half an emoji while the text streams), used by `components/chat/TypewriterMessage`
   - `reply-details-format.ts`: the footer lines under a reply (`THOUGHT FOR <n> S`, token counts, truncation and filter notes); `chat-session.ts` also holds the reply-details, `[STOPPED]` and token-total helpers
 
 ## Tests
