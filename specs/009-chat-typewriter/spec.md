@@ -48,14 +48,15 @@ This work fails, even if it runs, when:
 - **Greeting:** typed with the same pace rule from the moment `TerminalChat` first mounts after a page load. Its whole text counts as backlog, so it finishes in about 2–3 s. A flag in the chat store records that it has been shown, so it renders in full when the visitor comes back to `/chat`; a page reload types it again. The input works while it types; sending a message shows the rest of the greeting at once. It has no details lines and is never sent to the API, so nothing is cut. _(My call.)_
 - **Pace:** a base rate of 50 characters per second. When the hidden backlog (received minus shown) is large, the rate rises to `backlog / 2 s`, so the backlog is shown within about 2 s. The raised rate holds (it only goes up while a backlog remains) and drops back to 50 once the reveal has caught up; recomputing it every frame would slow down as the backlog shrinks and stretch a long reply far past 2 s. _(My call; the numbers are constants that can be tuned in review.)_
 - **Timing:** driven by `requestAnimationFrame`, advancing by elapsed time, so the pace stays the same whatever the frame rate is, and a background tab catches up when it returns.
-- **Thinking line:** `> THINKING...` shows until the first character is shown (today: until the first text arrives).
+- **Thinking line:** `> THINKING...` shows until the first whole character is shown (today: until the first text arrives), so a reply that starts with an emoji never shows an empty bubble.
+- **Whole characters:** the reveal never shows or keeps half of an emoji (a UTF-16 surrogate pair). While a reply is still streaming, a last character whose other half hasn't arrived yet waits for it; once the reply is complete, everything received is shown.
 - **Details lines:** the footer lines from `replyFooterLines` render only after the reveal has caught up with the full text and `done` has arrived. A reply with `done` but no text shows its lines at once, as today.
 - **`STOP` and the input:** the reply counts as in progress until the typing finishes, not only until the stream ends. `STOP` stays in place of `SEND` until then, and Enter still does nothing.
 - **`STOP` while typing:** aborts the request if it is still open, cuts the stored text to the characters shown, and marks the reply stopped. `[STOPPED]` follows the shown text. Because the store text is cut, `toApiMessages` sends the model only what the visitor saw. _(My call; it matches spec 006's reason for sending partial text back.)_
 - **Error partway through:** the text received before the error is typed out, then the error line appears, as it does today without the reveal.
 - **Leaving `/chat`:** unmounting still aborts the stream as today. A reply whose text had fully arrived is kept in full; when the visitor comes back, it renders in full with its details lines. _(My call.)_
 - **Reduced motion:** when `prefers-reduced-motion: reduce` matches, the shown length is always the full length, so text appears as it arrives (today's behaviour).
-- **Scrolling:** the view keeps following the bottom as the text is typed, without a smooth-scroll animation per frame.
+- **Scrolling:** the view keeps following the bottom as the text is typed, without a smooth-scroll animation per frame. The smooth scroll runs only when a message is added; while a reply is in progress, the instant follow scroll alone keeps the bottom in view (including when the details lines appear, and with reduced motion), so the two never overlap.
 
 ## Web (`apps/web/src/`)
 
