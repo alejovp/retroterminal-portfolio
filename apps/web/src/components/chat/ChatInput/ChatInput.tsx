@@ -11,8 +11,9 @@ export interface ChatInputProps {
 export const ChatInput: React.FC<ChatInputProps> = ({ busy, onSend, onStop }) => {
   const [input, setInput] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+
     if (!input.trim() || busy) {
       return;
     }
@@ -30,7 +31,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({ busy, onSend, onStop }) =>
       <input
         type="text"
         value={input}
-        onChange={(e) => setInput(e.target.value)}
+        onChange={(event) => setInput(event.target.value)}
         maxLength={MAX_USER_CHARS}
         placeholder="ENTER COMMAND..."
         className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
