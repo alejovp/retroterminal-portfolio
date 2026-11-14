@@ -57,4 +57,52 @@ describe('ChatMessage', () => {
     expect(row?.className).toContain('justify-end');
     expect(row?.firstElementChild?.className).toContain('text-[#ffb000]');
   });
+
+  test('renders footer lines under the message in order', () => {
+    render(
+      <ChatMessage
+        align="left"
+        color="green"
+        sender="SYS_99"
+        timestamp={timestamp}
+        message="answer"
+        footerLines={['FIRST LINE', 'SECOND LINE']}
+      />,
+    );
+
+    const message = screen.getByText('answer');
+    const first = screen.getByText('FIRST LINE');
+    const second = screen.getByText('SECOND LINE');
+
+    expect(message.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('renders no footer without footer lines', () => {
+    const { container, rerender } = render(
+      <ChatMessage
+        align="left"
+        color="green"
+        sender="SYS_99"
+        timestamp={timestamp}
+        message="answer"
+      />,
+    );
+    const bubble = container.firstElementChild?.firstElementChild;
+
+    expect(bubble?.children.length).toBe(2);
+
+    rerender(
+      <ChatMessage
+        align="left"
+        color="green"
+        sender="SYS_99"
+        timestamp={timestamp}
+        message="answer"
+        footerLines={[]}
+      />,
+    );
+
+    expect(bubble?.children.length).toBe(2);
+  });
 });

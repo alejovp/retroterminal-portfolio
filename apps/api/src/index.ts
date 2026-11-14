@@ -43,6 +43,7 @@ if (env.llmMaxTokens) {
 const appDeps: AppDeps = {
   provider: createOpenAIProvider(providerOptions),
   knowledge: env.knowledge,
+  chatModelName: env.llmModel,
   allowedOrigins: env.allowedOrigins,
   limiter: createRateLimiter(),
   content: createContentRepository(db),

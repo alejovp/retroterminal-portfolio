@@ -18,7 +18,7 @@ export const PASSWORD_HASH = await Bun.password.hash(PASSWORD, {
 
 const provider: ChatProvider = {
   stream: async function* () {
-    yield 'ok';
+    yield { type: 'text', text: 'ok' };
   },
 };
 
@@ -62,6 +62,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
   const deps: AppDeps = {
     provider,
     knowledge: 'k',
+    chatModelName: 'test-model',
     allowedOrigins: [ORIGIN],
     limiter: createRateLimiter(),
     content,

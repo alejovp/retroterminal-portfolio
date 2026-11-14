@@ -8,6 +8,9 @@ import {
   createChatStore,
   dropEmptyPlaceholder,
   finishWithError,
+  conversationTokens,
+  markStopped,
+  setReplyDetails,
 } from './chat-session';
 
 const at = new Date(0);
@@ -87,5 +90,37 @@ describe('chat store', () => {
     });
     store.set((m) => appendUser(m, 'hi', at));
     expect(calls).toBe(1);
+  });
+});
+
+describe('reply details', () => {
+  const details = { finishReason: 'stop' as const, model: 'm' };
+
+  test('setReplyDetails sets details on the last model message only', () => {
+    const messages = setReplyDetails([model('greeting'), user('hi'), model('Hello')], details);
+    expect(messages[0]!.details).toBeUndefined();
+    expect(messages[1]!.details).toBeUndefined();
+    expect(messages[2]!.details).toEqual(details);
+  });
+
+  test('markStopped marks the last model message, also when its text is empty', () => {
+    expect(markStopped([user('hi'), model('Hel')]).at(-1)!.stopped).toBe(true);
+    expect(markStopped([user('hi'), model('')]).at(-1)!.stopped).toBe(true);
+  });
+
+  test('conversationTokens sums input and output tokens over replies with usage', () => {
+    const first = {
+      ...model('a'),
+      details: { ...details, usage: { inputTokens: 1834, outputTokens: 412 } },
+    };
+    const second = {
+      ...model('b'),
+      details: { ...details, usage: { inputTokens: 100, outputTokens: 20 } },
+    };
+    expect(conversationTokens([model('g'), user('q'), first, user('q'), second])).toBe(2366);
+  });
+
+  test('conversationTokens is undefined when no reply has usage', () => {
+    expect(conversationTokens([model('g'), user('q'), { ...model('a'), details }])).toBeUndefined();
   });
 });

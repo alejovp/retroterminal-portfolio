@@ -18,5 +18,3 @@ export type ChatErrorCode = (typeof CHAT_ERROR_CODES)[number];
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 export type ApiErrorBody = { error: ApiErrorCode };
-
-export const STREAM_HEARTBEAT = '\u0000';

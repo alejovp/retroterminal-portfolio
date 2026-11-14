@@ -3,13 +3,13 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-13_
+_Last updated: 2026-11-14_
 
 ## Status
 
 - Bun workspaces monorepo (spec 001): `apps/web` (Vite + React 19 + Tailwind v4), `apps/api` (Bun + Hono, Docker), `packages/shared` (`@portfolio/shared`, zod)
 - Package manager: Bun (`bun.lock`); versions pinned (`.nvmrc`, exact deps, `bunfig.toml`)
-- Chat: web streams from `POST /api/chat` via `services/chat.ts`; API uses the `openai` SDK with configurable `baseURL` (OpenRouter default), per-IP rate limit, stateless
+- Chat (spec 006): `POST /api/chat` streams SSE events (`delta`, `error`, one final `done` with finish reason, model, thinking time and token usage; `: ping` heartbeat; format in `@portfolio/shared/chat-stream`); the web reads them in `services/chat.ts`, shows reply details lines under each reply, a `STOP` button (keeps the text with `[STOPPED]`) and a `Σ <n> TOKENS` header total; API uses the `openai` SDK with configurable `baseURL` (OpenRouter default), per-IP rate limit, stateless
 - Knowledge: gitignored `apps/api/knowledge/portfolio.md` (template `portfolio.example.md`); Render Secret File in production
 - Tests: `bun run test` (`bun test` in each workspace; one workspace: `cd apps/api && bun test`), `bun run typecheck`, `bun run build`; `bun run lint` (0 warnings) and `bun run format:check` are clean on `main`
 - Env: `apps/api/.env.local` (Neon `dev`, `SITE_ORIGIN=http://localhost:3000`, escaped hash) and `apps/web/.env.local` for dev; gitignored `apps/{api,web}/.env.production.local` hold production values (API file loads only with `NODE_ENV=production`, defines every key; web file on `vite build`); both filled by the owner
@@ -33,7 +33,7 @@ _Last updated: 2026-11-13_
 - Roadmap:
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
   - spec 007 (shared UI kit, promise modals and Storybook): in review in PR #8 on `feat/ui-kit`, rebased on spec 005
-  - spec 006 (chat stream events and token usage): draft on `feat/chat-token-usage`, to be revised for spec 005's layout and the 2026-11-13 brainstorm decisions
+  - spec 006 (chat stream events and token usage): done; the local walkthrough and the production streaming check (text arriving gradually through Cloudflare and Render) are the owner's
   - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
 - Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
 

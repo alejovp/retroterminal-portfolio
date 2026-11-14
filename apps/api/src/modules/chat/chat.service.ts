@@ -1,13 +1,9 @@
 import type { ChatMessageInput } from '@portfolio/shared';
-import type { ChatProvider, ChatUsage } from './chat-provider';
+import type { ChatProvider, ChatStreamPart } from './chat-provider';
 import { buildSystemPrompt } from './system-prompt';
 
 export type ChatService = {
-  startReply(
-    messages: ChatMessageInput[],
-    onUsage: (usage: ChatUsage) => void,
-    signal: AbortSignal,
-  ): AsyncIterator<string>;
+  startReply(messages: ChatMessageInput[], signal: AbortSignal): AsyncIterator<ChatStreamPart>;
 };
 
 export type ChatServiceDeps = {
@@ -19,8 +15,8 @@ export function createChatService({ provider, knowledge }: ChatServiceDeps): Cha
   const systemPrompt = buildSystemPrompt(knowledge);
 
   return {
-    startReply(messages, onUsage, signal) {
-      const reply = provider.stream({ system: systemPrompt, messages, onUsage }, signal);
+    startReply(messages, signal) {
+      const reply = provider.stream({ system: systemPrompt, messages }, signal);
 
       return reply[Symbol.asyncIterator]();
     },
