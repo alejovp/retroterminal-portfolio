@@ -56,7 +56,7 @@ describe('ProjectsSection', () => {
     const section = projectsSection(container);
 
     expect(section).toHaveAttribute('data-pinned', 'true');
-    expect(section?.style.getPropertyValue('--card-count')).toBe('3');
+    expect(section).toHaveAttribute('data-card-count', '3');
   });
 
   test('does not pin with fewer than three projects', async () => {

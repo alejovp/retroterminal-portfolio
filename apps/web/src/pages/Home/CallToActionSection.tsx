@@ -6,10 +6,6 @@ import { FolderIcon } from '@/components/shared/icons/FolderIcon';
 
 const repositoryUrl = 'https://github.com/alejovp/retroterminal-portfolio';
 
-function itemStyle(itemIndex: number): React.CSSProperties {
-  return { '--item-index': itemIndex } as React.CSSProperties;
-}
-
 export const CallToActionSection: React.FC = () => {
   return (
     <section
@@ -18,14 +14,14 @@ export const CallToActionSection: React.FC = () => {
     >
       <p
         className="cta-item font-terminal text-3xl md:text-6xl text-[#ffb000]"
-        style={itemStyle(0)}
+        data-item-index="0"
       >
         {'> WHAT_NEXT?'}
       </p>
       <div className="flex flex-col md:flex-row gap-3 md:gap-6">
         <div
           className="cta-item"
-          style={itemStyle(1)}
+          data-item-index="1"
         >
           <Button
             to="/projects"
@@ -37,7 +33,7 @@ export const CallToActionSection: React.FC = () => {
         </div>
         <div
           className="cta-item"
-          style={itemStyle(2)}
+          data-item-index="2"
         >
           <Button
             to="/chat"
@@ -50,7 +46,7 @@ export const CallToActionSection: React.FC = () => {
         </div>
         <div
           className="cta-item"
-          style={itemStyle(3)}
+          data-item-index="3"
         >
           <Button
             href={repositoryUrl}

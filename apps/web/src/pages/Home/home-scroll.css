@@ -6,8 +6,116 @@
   min-height: 100cqh;
 }
 
+.statement-section {
+  --word-count: 20;
+}
+
 .statement-frame {
   min-height: 100cqh;
+}
+
+.statement-word:nth-of-type(1) {
+  --word-index: 0;
+}
+
+.statement-word:nth-of-type(2) {
+  --word-index: 1;
+}
+
+.statement-word:nth-of-type(3) {
+  --word-index: 2;
+}
+
+.statement-word:nth-of-type(4) {
+  --word-index: 3;
+}
+
+.statement-word:nth-of-type(5) {
+  --word-index: 4;
+}
+
+.statement-word:nth-of-type(6) {
+  --word-index: 5;
+}
+
+.statement-word:nth-of-type(7) {
+  --word-index: 6;
+}
+
+.statement-word:nth-of-type(8) {
+  --word-index: 7;
+}
+
+.statement-word:nth-of-type(9) {
+  --word-index: 8;
+}
+
+.statement-word:nth-of-type(10) {
+  --word-index: 9;
+}
+
+.statement-word:nth-of-type(11) {
+  --word-index: 10;
+}
+
+.statement-word:nth-of-type(12) {
+  --word-index: 11;
+}
+
+.statement-word:nth-of-type(13) {
+  --word-index: 12;
+}
+
+.statement-word:nth-of-type(14) {
+  --word-index: 13;
+}
+
+.statement-word:nth-of-type(15) {
+  --word-index: 14;
+}
+
+.statement-word:nth-of-type(16) {
+  --word-index: 15;
+}
+
+.statement-word:nth-of-type(17) {
+  --word-index: 16;
+}
+
+.statement-word:nth-of-type(18) {
+  --word-index: 17;
+}
+
+.statement-word:nth-of-type(19) {
+  --word-index: 18;
+}
+
+.statement-word:nth-of-type(20) {
+  --word-index: 19;
+}
+
+.cta-item[data-item-index="0"] {
+  --item-index: 0;
+}
+
+.cta-item[data-item-index="1"] {
+  --item-index: 1;
+}
+
+.cta-item[data-item-index="2"] {
+  --item-index: 2;
+}
+
+.cta-item[data-item-index="3"] {
+  --item-index: 3;
+}
+
+.projects-section[data-card-count="3"] {
+  --card-count: 3;
+}
+
+.projects-section[data-card-count="4"] {
+  --card-count: 4;
 }
 
 .stack-section {

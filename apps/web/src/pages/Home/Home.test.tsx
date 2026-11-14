@@ -1,5 +1,10 @@
-import { render, screen, stubFetch } from '@tests/test-utils';
+import { createTestQueryClient, render, screen, stubFetch } from '@tests/test-utils';
 import { beforeEach, describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { queryKeys } from '@/services/queries';
+import { splitWords } from './split-words';
+import { statement as statementSentence } from './StatementSection';
 import { Home } from './Home';
 
 const statement =
@@ -72,5 +77,36 @@ describe('Home', () => {
     await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
 
     expect(screen.queryByText(/INITIALIZING PORTFOLIO SEQUENCE/)).toBeNull();
+  });
+
+  test('uses no inline styles', async () => {
+    const queryClient = createTestQueryClient();
+    const projects = [1, 2, 3, 4].map((position) => ({
+      id: `project-${position}`,
+      title: `Project ${position}`,
+      description: 'Description.',
+      year: '2026',
+      tags: [],
+      link: null,
+      sortOrder: position,
+    }));
+
+    queryClient.setQueryData(queryKeys.projects, projects);
+    queryClient.setQueryData(queryKeys.about, { bio: [], skills: ['React', 'TypeScript'] });
+
+    const { container } = render(<Home />, { route: '/', queryClient });
+
+    await screen.findByRole('heading', { level: 2, name: 'SELECTED_WORK' });
+
+    expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  test('has a word position rule in the stylesheet for every statement word', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const wordRules = stylesheet.match(/\.statement-word:nth-of-type\(\d+\)/g) ?? [];
+    const wordCount = splitWords(statementSentence).length;
+
+    expect(wordRules.length).toBe(wordCount);
+    expect(stylesheet).toContain(`--word-count: ${wordCount};`);
   });
 });

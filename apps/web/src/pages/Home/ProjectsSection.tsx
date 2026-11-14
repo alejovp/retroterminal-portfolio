@@ -51,7 +51,7 @@ export const ProjectsSection: React.FC = () => {
       data-section="projects"
       data-pinned={String(pinned)}
       className="home-section projects-section"
-      style={{ '--card-count': featuredProjects.length } as React.CSSProperties}
+      data-card-count={featuredProjects.length}
     >
       <div className="projects-frame flex flex-col justify-center">
         <SectionHeading />
