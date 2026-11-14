@@ -79,7 +79,9 @@ describe('TerminalChat', () => {
     expect(
       screen.getByText('TOKENS: 1,834 IN (1,500 CACHED) / 412 OUT (290 REASONING)'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Σ 2,246 TOKENS')).toBeInTheDocument();
+    expect(
+      screen.getByText((_, element) => element?.textContent === 'Σ 2.25 k TOKENS'),
+    ).toBeInTheDocument();
   });
 
   test('a done without usage shows the model line and no header total', async () => {

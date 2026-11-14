@@ -5,6 +5,16 @@ export function formatTokens(count: number): string {
   return count.toLocaleString('en-US');
 }
 
+export function formatTokenTotal(count: number): string {
+  if (count < 1000) {
+    return String(count);
+  }
+
+  const thousands = (count / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+  return `${thousands} k`;
+}
+
 export function formatThinkingTime(ms: number): string {
   const seconds = Math.round(ms / 1000);
   if (seconds < 1) {

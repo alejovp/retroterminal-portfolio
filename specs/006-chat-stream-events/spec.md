@@ -152,6 +152,7 @@ interface ChatProvider {
 ### `services/reply-details-format.ts` (new)
 
 - `formatTokens(count)`: thousands separator (`1,834`).
+- `formatTokenTotal(count)`: the header total; the count under 1,000 (`412`), otherwise thousands with up to two decimals and a `k` (`2.25 k`, `13.44 k`, `13 k`).
 - `formatThinkingTime(ms)`: whole seconds with `S`, `<1 S` under a second (`38 S`).
 - `formatModelName(id)`: drops the vendor prefix up to the last `/` and any `:` suffix, then uppercases (`nvidia/nemotron-3.5-lightning:free` → `NEMOTRON-3.5-LIGHTNING`).
 - `replyDetailLines(details): string[]`, in this order, leaving out parts that weren't reported:
@@ -166,7 +167,7 @@ interface ChatProvider {
 - Messages render when they have text, `details` or `stopped` (today: text only).
 - While a reply is in progress, the `SEND` button becomes `STOP` in the same place and style: the same UI kit `Button` (`variant="outlined"`), now `type="button"` with an `onClick`. Pressing it aborts the request and calls `markStopped`; the partial text stays. Enter still does nothing while a reply is in progress.
 - Unmounting still aborts and drops an empty reply silently, as today; only the button marks a reply as stopped.
-- Header bar: next to `● REC`, `Σ 2,246 TOKENS` from `conversationTokens`, hidden until a reply has usage.
+- Header bar: next to `● REC`, `Σ 2.25 k TOKENS` (`formatTokenTotal(conversationTokens)`), hidden until a reply has usage. The `Σ` is a size smaller than the rest of the header (`text-sm md:text-base`), because the terminal font has no `Σ` glyph and the fallback font renders it oversized.
 
 ### `components/chat/ChatMessage`
 

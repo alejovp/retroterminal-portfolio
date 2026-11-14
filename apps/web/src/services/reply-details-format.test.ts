@@ -3,6 +3,7 @@ import type { ChatMessage } from '../types';
 import {
   formatModelName,
   formatThinkingTime,
+  formatTokenTotal,
   formatTokens,
   replyDetailLines,
   replyFooterLines,
@@ -15,6 +16,15 @@ const usage = { inputTokens: 1834, outputTokens: 412 };
 describe('formatters', () => {
   test('formatTokens groups thousands', () => {
     expect(formatTokens(1834)).toBe('1,834');
+  });
+
+  test('formatTokenTotal shows thousands with up to two decimals', () => {
+    expect(formatTokenTotal(412)).toBe('412');
+    expect(formatTokenTotal(999)).toBe('999');
+    expect(formatTokenTotal(1500)).toBe('1.5 k');
+    expect(formatTokenTotal(2246)).toBe('2.25 k');
+    expect(formatTokenTotal(13000)).toBe('13 k');
+    expect(formatTokenTotal(13440)).toBe('13.44 k');
   });
 
   test('formatThinkingTime rounds to whole seconds', () => {

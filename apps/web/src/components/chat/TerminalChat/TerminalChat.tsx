@@ -11,7 +11,7 @@ import {
   markStopped,
   setReplyDetails,
 } from '@/services/chat-session';
-import { formatTokens, replyFooterLines } from '@/services/reply-details-format';
+import { formatTokenTotal, replyFooterLines } from '@/services/reply-details-format';
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
@@ -125,7 +125,11 @@ export const TerminalChat: React.FC = () => {
       <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-terminal text-lg md:text-xl shrink-0">
         <span className="truncate mr-2">{'>'} UPLINK_ESTABLISHED</span>
         <span className="flex gap-3 whitespace-nowrap">
-          {totalTokens !== undefined && <span>Σ {formatTokens(totalTokens)} TOKENS</span>}
+          {totalTokens !== undefined && (
+            <span>
+              <span className="text-sm md:text-base">Σ</span> {formatTokenTotal(totalTokens)} TOKENS
+            </span>
+          )}
           <span className="animate-pulse">● REC</span>
         </span>
       </div>
