@@ -5,9 +5,13 @@ import {
   appendChunk,
   appendPlaceholder,
   appendUser,
+  conversationTokens,
   dropEmptyPlaceholder,
   finishWithError,
+  markStopped,
+  setReplyDetails,
 } from '@/services/chat-session';
+import { formatTokens, replyFooterLines } from '@/services/reply-details-format';
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
@@ -30,6 +34,8 @@ export const TerminalChat: React.FC = () => {
   const abortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const totalTokens = conversationTokens(messages);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -48,6 +54,17 @@ export const TerminalChat: React.FC = () => {
     };
   }, [setMessages]);
 
+  const handleStop = () => {
+    const controller = abortRef.current;
+    if (!controller || controller.signal.aborted) {
+      return;
+    }
+
+    controller.abort();
+    setMessages(markStopped);
+    setIsLoading(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) {
@@ -64,12 +81,18 @@ export const TerminalChat: React.FC = () => {
 
     let received = false;
     try {
-      for await (const chunk of streamChat(history, controller.signal)) {
-        received = true;
-        setMessages((prev) => appendChunk(prev, chunk));
-      }
-      if (!received && !controller.signal.aborted) {
-        throw new ChatError('UPSTREAM_ERROR');
+      for await (const event of streamChat(history, controller.signal)) {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (event.type === 'delta') {
+          received = true;
+          setMessages((prev) => appendChunk(prev, event.text));
+        } else {
+          const { type: _type, ...details } = event;
+          setMessages((prev) => setReplyDetails(prev, details));
+        }
       }
     } catch (error) {
       if (controller.signal.aborted) {
@@ -96,19 +119,23 @@ export const TerminalChat: React.FC = () => {
       {/* Header */}
       <div className="bg-[#ffb000] text-[#1a1815] p-2 flex justify-between items-center font-terminal text-lg md:text-xl shrink-0">
         <span className="truncate mr-2">{'>'} UPLINK_ESTABLISHED</span>
-        <span className="animate-pulse whitespace-nowrap">● REC</span>
+        <span className="flex gap-3 whitespace-nowrap">
+          {totalTokens !== undefined && <span>Σ {formatTokens(totalTokens)} TOKENS</span>}
+          <span className="animate-pulse">● REC</span>
+        </span>
       </div>
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 font-mono text-xs md:text-base scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-transparent">
         {messages.map((msg, idx) => {
-          if (msg.text) {
+          if (msg.text || msg.details || msg.stopped) {
             return (
               <ChatMessage
                 key={idx}
                 {...bubbleStyleFor(msg.role)}
                 timestamp={msg.timestamp}
                 message={msg.text}
+                footerLines={replyFooterLines(msg)}
               />
             );
           }
@@ -136,13 +163,24 @@ export const TerminalChat: React.FC = () => {
           placeholder="ENTER COMMAND..."
           className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
         />
-        <Button
-          type="submit"
-          variant="outlined"
-          disabled={isLoading}
-        >
-          Send
-        </Button>
+        {isLoading ? (
+          <Button
+            key="stop"
+            type="button"
+            variant="outlined"
+            onClick={handleStop}
+          >
+            STOP
+          </Button>
+        ) : (
+          <Button
+            key="send"
+            type="submit"
+            variant="outlined"
+          >
+            Send
+          </Button>
+        )}
       </form>
     </div>
   );

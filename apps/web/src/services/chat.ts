@@ -4,11 +4,13 @@ import {
   CHAT_ERROR_CODES,
   MAX_ASSISTANT_CHARS,
   MAX_MESSAGES,
-  STREAM_HEARTBEAT,
   type ChatErrorCode,
 } from '@portfolio/shared/limits';
+import { createChatEventParser, type ChatStreamEvent } from '@portfolio/shared/chat-stream';
 import type { ChatMessageInput } from '@portfolio/shared';
 import type { ChatMessage } from '@/types';
+
+export type ChatReplyEvent = Extract<ChatStreamEvent, { type: 'delta' | 'done' }>;
 
 export class ChatError extends Error {
   code: ChatErrorCode;
@@ -61,12 +63,12 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
   const client = hc<AppType>(opts.baseUrl, opts.fetch ? { fetch: opts.fetch } : undefined);
 
   return {
-    async *stream(history: ChatMessage[], signal: AbortSignal): AsyncIterable<string> {
+    async *stream(history: ChatMessage[], signal: AbortSignal): AsyncIterable<ChatReplyEvent> {
       let res: Awaited<ReturnType<typeof client.api.chat.$post>>;
       try {
         res = await client.api.chat.$post(
           { json: { messages: toApiMessages(history) } },
-          { init: { signal } },
+          { headers: { Accept: 'text/event-stream' }, init: { signal } },
         );
       } catch (error) {
         if (isAbort(error)) {
@@ -84,6 +86,8 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      const parser = createChatEventParser();
+
       try {
         while (true) {
           let chunk;
@@ -95,19 +99,30 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
             }
             throw new ChatError('UPSTREAM_ERROR');
           }
+
+          let events: ChatStreamEvent[];
+
           if (chunk.done) {
-            break;
+            events = [...parser.push(decoder.decode()), ...parser.end()];
+          } else {
+            events = parser.push(decoder.decode(chunk.value, { stream: true }));
           }
-          const text = decoder
-            .decode(chunk.value, { stream: true })
-            .replaceAll(STREAM_HEARTBEAT, '');
-          if (text) {
-            yield text;
+
+          for (const event of events) {
+            if (event.type === 'error') {
+              throw new ChatError('UPSTREAM_ERROR');
+            }
+
+            yield event;
+
+            if (event.type === 'done') {
+              return;
+            }
           }
-        }
-        const tail = decoder.decode().replaceAll(STREAM_HEARTBEAT, '');
-        if (tail) {
-          yield tail;
+
+          if (chunk.done) {
+            throw new ChatError('UPSTREAM_ERROR');
+          }
         }
       } finally {
         reader.releaseLock();
@@ -127,6 +142,9 @@ function getDefaultClient() {
   return defaultClient;
 }
 
-export function streamChat(history: ChatMessage[], signal: AbortSignal): AsyncIterable<string> {
+export function streamChat(
+  history: ChatMessage[],
+  signal: AbortSignal,
+): AsyncIterable<ChatReplyEvent> {
   return getDefaultClient().stream(history, signal);
 }

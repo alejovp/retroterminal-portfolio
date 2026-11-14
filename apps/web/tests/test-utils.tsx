@@ -11,6 +11,11 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
+import {
+  CHAT_STREAM_PING,
+  encodeChatEvent,
+  type ChatStreamEvent,
+} from '@portfolio/shared/chat-stream';
 import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 
 const APP_PATHS = ['/', '/projects', '/about', '/chat', '/admin'];
@@ -79,6 +84,40 @@ export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+type SseResponseOptions = { pings?: boolean; endWithoutDone?: boolean };
+
+export function sseResponse(events: ChatStreamEvent[], options: SseResponseOptions = {}): Response {
+  const encoder = new TextEncoder();
+  const lastEvent = events.at(-1);
+  const replyEnded = lastEvent?.type === 'done' || lastEvent?.type === 'error';
+  const closesAfterEvents = replyEnded || options.endWithoutDone === true;
+
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const event of events) {
+        if (options.pings) {
+          controller.enqueue(encoder.encode(CHAT_STREAM_PING));
+        }
+
+        controller.enqueue(encoder.encode(encodeChatEvent(event)));
+      }
+
+      if (options.pings) {
+        controller.enqueue(encoder.encode(CHAT_STREAM_PING));
+      }
+
+      if (closesAfterEvents) {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(body, {
+    status: 200,
+    headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
   });
 }
 

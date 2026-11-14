@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { MAX_ASSISTANT_CHARS, MAX_MESSAGES, STREAM_HEARTBEAT } from '@portfolio/shared/limits';
+import { MAX_ASSISTANT_CHARS, MAX_MESSAGES } from '@portfolio/shared/limits';
+import {
+  CHAT_STREAM_PING,
+  encodeChatEvent,
+  type ChatStreamEvent,
+} from '@portfolio/shared/chat-stream';
 import type { ChatMessage } from '@/types';
-import { ChatError, createChatClient, toApiMessages } from './chat';
+import { ChatError, createChatClient, toApiMessages, type ChatReplyEvent } from './chat';
 
 const msg = (role: 'user' | 'model', text: string, isError?: boolean): ChatMessage => ({
   role,
@@ -32,7 +37,7 @@ const streamFetch = (chunks: Uint8Array[], failAfter = false) => {
     });
     return new Response(body, {
       status: 200,
-      headers: { 'content-type': 'text/plain; charset=utf-8' },
+      headers: { 'content-type': 'text/event-stream; charset=utf-8' },
     });
   }) as unknown as typeof fetch;
   return { fn, calls };
@@ -47,15 +52,19 @@ const errorFetch = (status: number, body: string) =>
 
 const enc = (s: string) => new TextEncoder().encode(s);
 
-const collect = async (it: AsyncIterable<string>) => {
-  const out: string[] = [];
+const sse = (event: ChatStreamEvent) => enc(encodeChatEvent(event));
+
+const doneEvent: ChatReplyEvent = { type: 'done', finishReason: 'stop', model: 'test/model' };
+
+const collect = async (it: AsyncIterable<ChatReplyEvent>) => {
+  const out: ChatReplyEvent[] = [];
   for await (const c of it) {
     out.push(c);
   }
   return out;
 };
 
-const failure = (it: AsyncIterable<string>) => collect(it).catch((e) => e);
+const failure = (it: AsyncIterable<ChatReplyEvent>) => collect(it).catch((e) => e);
 
 describe('toApiMessages', () => {
   test('drops greeting, empty and error messages and maps fields', () => {
@@ -101,7 +110,7 @@ describe('stream', () => {
   const history = [msg('model', 'greeting'), msg('user', 'hi')];
 
   test('posts the messages as JSON', async () => {
-    const { fn, calls } = streamFetch([enc('ok')]);
+    const { fn, calls } = streamFetch([sse(doneEvent)]);
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
     await collect(client.stream(history, new AbortController().signal));
     expect(calls).toHaveLength(1);
@@ -112,29 +121,55 @@ describe('stream', () => {
     });
   });
 
-  test('yields decoded chunks', async () => {
-    const { fn } = streamFetch([enc('Hel'), enc('lo')]);
+  test('asks for an event stream', async () => {
+    const { fn, calls } = streamFetch([sse(doneEvent)]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    await collect(client.stream(history, new AbortController().signal));
+    expect(new Headers(calls[0]!.init?.headers).get('accept')).toBe('text/event-stream');
+  });
+
+  test('yields delta and done events split across chunks', async () => {
+    const wire =
+      encodeChatEvent({ type: 'delta', text: 'Hel' }) +
+      encodeChatEvent({ type: 'delta', text: 'lo' }) +
+      encodeChatEvent(doneEvent);
+    const { fn } = streamFetch([
+      enc(wire.slice(0, 10)),
+      enc(wire.slice(10, 40)),
+      enc(wire.slice(40)),
+    ]);
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
     expect(await collect(client.stream(history, new AbortController().signal))).toEqual([
-      'Hel',
-      'lo',
+      { type: 'delta', text: 'Hel' },
+      { type: 'delta', text: 'lo' },
+      doneEvent,
     ]);
   });
 
-  test('handles multibyte characters split across chunks', async () => {
-    const { fn } = streamFetch([new Uint8Array([0xc3]), new Uint8Array([0xa9])]);
-    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
-    const out = await collect(client.stream(history, new AbortController().signal));
-    expect(out.join('')).toBe('é');
-  });
-
-  test('drops heartbeats and yields only text', async () => {
-    const hb = STREAM_HEARTBEAT;
-    const { fn } = streamFetch([enc(hb), enc(hb + hb), enc(`Hel${hb}`), enc('lo')]);
+  test('handles an event split inside a multibyte character', async () => {
+    const bytes = sse({ type: 'delta', text: 'é' });
+    const splitAt = bytes.indexOf(0xc3) + 1;
+    const { fn } = streamFetch([bytes.slice(0, splitAt), bytes.slice(splitAt), sse(doneEvent)]);
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
     expect(await collect(client.stream(history, new AbortController().signal))).toEqual([
-      'Hel',
-      'lo',
+      { type: 'delta', text: 'é' },
+      doneEvent,
+    ]);
+  });
+
+  test('ignores pings', async () => {
+    const ping = CHAT_STREAM_PING;
+    const { fn } = streamFetch([
+      enc(ping),
+      enc(ping + ping),
+      sse({ type: 'delta', text: 'Hello' }),
+      enc(ping),
+      sse(doneEvent),
+    ]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    expect(await collect(client.stream(history, new AbortController().signal))).toEqual([
+      { type: 'delta', text: 'Hello' },
+      doneEvent,
     ]);
   });
 });
@@ -182,9 +217,9 @@ describe('errors', () => {
   });
 
   test('body error after a chunk yields the chunk then throws', async () => {
-    const { fn } = streamFetch([enc('part')], true);
+    const { fn } = streamFetch([sse({ type: 'delta', text: 'part' })], true);
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
-    const got: string[] = [];
+    const got: ChatReplyEvent[] = [];
     let err: unknown;
     try {
       for await (const c of client.stream(history, new AbortController().signal)) {
@@ -193,15 +228,15 @@ describe('errors', () => {
     } catch (e) {
       err = e;
     }
-    expect(got).toEqual(['part']);
+    expect(got).toEqual([{ type: 'delta', text: 'part' }]);
     expect(err).toBeInstanceOf(ChatError);
     expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
   });
 
-  test('body error after only heartbeats throws without yielding', async () => {
-    const { fn } = streamFetch([enc(STREAM_HEARTBEAT)], true);
+  test('body error after only pings throws without yielding', async () => {
+    const { fn } = streamFetch([enc(CHAT_STREAM_PING)], true);
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
-    const got: string[] = [];
+    const got: ChatReplyEvent[] = [];
     let err: unknown;
     try {
       for await (const c of client.stream(history, new AbortController().signal)) {
@@ -213,5 +248,33 @@ describe('errors', () => {
     expect(got).toEqual([]);
     expect(err).toBeInstanceOf(ChatError);
     expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
+  });
+
+  test('an error event throws UPSTREAM_ERROR after the text before it', async () => {
+    const { fn } = streamFetch([
+      sse({ type: 'delta', text: 'part' }),
+      sse({ type: 'error', error: 'UPSTREAM_ERROR' }),
+    ]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    const got: ChatReplyEvent[] = [];
+    let err: unknown;
+    try {
+      for await (const c of client.stream(history, new AbortController().signal)) {
+        got.push(c);
+      }
+    } catch (e) {
+      err = e;
+    }
+    expect(got).toEqual([{ type: 'delta', text: 'part' }]);
+    expect(err).toBeInstanceOf(ChatError);
+    expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
+  });
+
+  test('a body that ends without done throws UPSTREAM_ERROR', async () => {
+    const { fn } = streamFetch([sse({ type: 'delta', text: 'part' })]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    const err = await failure(client.stream(history, new AbortController().signal));
+    expect(err).toBeInstanceOf(ChatError);
+    expect(err.code).toBe('UPSTREAM_ERROR');
   });
 });
