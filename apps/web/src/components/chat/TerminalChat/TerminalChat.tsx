@@ -56,6 +56,7 @@ export const TerminalChat: React.FC = () => {
 
   const handleStop = () => {
     const controller = abortRef.current;
+
     if (!controller || controller.signal.aborted) {
       return;
     }
@@ -108,6 +109,10 @@ export const TerminalChat: React.FC = () => {
       }
       setMessages((prev) => finishWithError(prev, text, new Date()));
     } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+
       if (!controller.signal.aborted) {
         setIsLoading(false);
       }

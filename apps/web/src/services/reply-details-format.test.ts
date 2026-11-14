@@ -80,6 +80,26 @@ describe('replyDetailLines', () => {
       '[NO TEXT RETURNED]',
     );
   });
+
+  test('adds the no text notice for an other finish reason', () => {
+    expect(replyDetailLines({ finishReason: 'other', model }, false)).toContain(
+      '[NO TEXT RETURNED]',
+    );
+  });
+
+  test('keeps the truncation notice alone for an empty truncated reply', () => {
+    const lines = replyDetailLines({ finishReason: 'length', model }, false);
+
+    expect(lines).toContain('[OUTPUT TRUNCATED: TOKEN LIMIT]');
+    expect(lines).not.toContain('[NO TEXT RETURNED]');
+  });
+
+  test('keeps the filter notice alone for an empty filtered reply', () => {
+    const lines = replyDetailLines({ finishReason: 'content_filter', model }, false);
+
+    expect(lines).toContain('[REPLY FILTERED]');
+    expect(lines).not.toContain('[NO TEXT RETURNED]');
+  });
 });
 
 describe('replyFooterLines', () => {

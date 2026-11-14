@@ -211,6 +211,32 @@ describe('TerminalChat', () => {
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 
+  test('a finished reply without text survives unmounting', async () => {
+    stubFetch(() => sseResponse([{ type: 'done', finishReason: 'length', model: 'test/model' }]));
+    const { user, rerender } = render(
+      <>
+        <SessionProbe />
+        <TerminalChat />
+      </>,
+    );
+
+    await user.type(input(), 'hello{Enter}');
+    await screen.findByText('[OUTPUT TRUNCATED: TOKEN LIMIT]');
+
+    rerender(<SessionProbe />);
+
+    expect(screen.getByTestId('session-roles').textContent).toBe('model,user,model');
+
+    rerender(
+      <>
+        <SessionProbe />
+        <TerminalChat />
+      </>,
+    );
+
+    expect(screen.getByText('[OUTPUT TRUNCATED: TOKEN LIMIT]')).toBeInTheDocument();
+  });
+
   test('pressing Enter while a reply is streaming sends nothing', async () => {
     const calls = stubFetch(() => sseResponse([{ type: 'delta', text: 'Partial' }]));
     const { user } = render(<TerminalChat />);

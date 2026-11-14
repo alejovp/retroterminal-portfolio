@@ -55,7 +55,8 @@ export function replyDetailLines(details: ChatReplyDetails, hasText: boolean): s
     lines.push('[REPLY FILTERED]');
   }
 
-  if (details.finishReason === 'stop' && !hasText) {
+  const hasMarker = details.finishReason === 'length' || details.finishReason === 'content_filter';
+  if (!hasText && !hasMarker) {
     lines.push('[NO TEXT RETURNED]');
   }
 
