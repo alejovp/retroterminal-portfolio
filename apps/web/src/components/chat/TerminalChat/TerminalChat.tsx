@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MAX_USER_CHARS } from '@portfolio/shared/limits';
 import { ChatError, streamChat } from '@/services/chat';
 import {
   appendChunk,
@@ -15,7 +14,7 @@ import { formatTokenTotal, replyFooterLines } from '@/services/reply-details-for
 import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
-import { Button } from '@/components/shared/Button/Button';
+import { ChatInput } from '@/components/chat/ChatInput/ChatInput';
 
 type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
 
@@ -28,7 +27,6 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
 }
 
 export const TerminalChat: React.FC = () => {
-  const [input, setInput] = useState('');
   const [messages, setMessages] = useChatMessages();
   const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -66,18 +64,16 @@ export const TerminalChat: React.FC = () => {
     setIsLoading(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) {
+  const sendMessage = async (text: string) => {
+    if (isLoading) {
       return;
     }
 
-    const history = appendUser(messages, input, new Date());
+    const history = appendUser(messages, text, new Date());
     const controller = new AbortController();
     abortRef.current = controller;
 
     setMessages(() => appendPlaceholder(history, new Date()));
-    setInput('');
     setIsLoading(true);
 
     let received = false;
@@ -158,39 +154,11 @@ export const TerminalChat: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
-      <form
-        onSubmit={handleSubmit}
-        className="p-2 md:p-4 border-t-2 border-[#ffb000] bg-[#1a1815] flex gap-2 shrink-0"
-      >
-        <span className="text-[#ffb000] py-1 md:py-2">{'>'}</span>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          maxLength={MAX_USER_CHARS}
-          placeholder="ENTER COMMAND..."
-          className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
-        />
-        {isLoading ? (
-          <Button
-            key="stop"
-            type="button"
-            variant="outlined"
-            onClick={handleStop}
-          >
-            STOP
-          </Button>
-        ) : (
-          <Button
-            key="send"
-            type="submit"
-            variant="outlined"
-          >
-            Send
-          </Button>
-        )}
-      </form>
+      <ChatInput
+        busy={isLoading}
+        onSend={sendMessage}
+        onStop={handleStop}
+      />
     </div>
   );
 };
