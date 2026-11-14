@@ -33,7 +33,7 @@ _Last updated: 2026-11-14_
 - Roadmap:
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
   - spec 007 (shared UI kit, modals and Storybook): merged in PR #8 on 2026-11-13
-  - spec 008 (Home scroll story): implemented 2026-11-14; five sections (hero zoom, word-by-word statement, sliding skill rows, pinned selected work, staggered call to action) with native CSS scroll-driven animations inside the monitor screen. An earlier Three.js system-map attempt was rejected
+  - spec 008 (Home scroll story): implemented 2026-11-14, revision 2 on 2026-11-15 (PWR button powers the screen off/on with a CRT animation, BIOS boot screen on page load that covers the API wake-up with a 4 s cap, signal-loss hero); five sections (hero, word-by-word statement, sliding skill rows, pinned selected work, staggered call to action) with native CSS scroll-driven animations inside the monitor screen. An earlier Three.js system-map attempt was rejected
   - spec 006 (chat stream events and token usage): done; the local walkthrough and the production streaming check (text arriving gradually through Cloudflare and Render) are the owner's
   - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
 - Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device), allowing Pages preview origins in the API (2026-11-14: previews stay UI-only; see the README's Operating notes)

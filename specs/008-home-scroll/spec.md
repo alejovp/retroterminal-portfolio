@@ -1,6 +1,6 @@
 # Spec 008 — Home scroll story
 
-- Status: revision 1 implemented 2026-11-14; revision 2 approved 2026-11-15
+- Status: revision 1 implemented 2026-11-14; revision 2 implemented 2026-11-15
 - Date: 2026-11-14
 - Branch: `feat/home-scroll`
 - Depends on: spec 007 (UI kit), the `Button` `icon` prop and pixel icons (carried over from an earlier attempt)
