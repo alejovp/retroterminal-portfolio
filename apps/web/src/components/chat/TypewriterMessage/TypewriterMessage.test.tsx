@@ -203,7 +203,7 @@ describe('TypewriterMessage', () => {
 
     const lengthBefore = shownText().length;
 
-    for (const length of [10, 15, 20, 25]) {
+    for (const length of [10, 15, 20, 25, 30, 35]) {
       rerender(
         <TypewriterMessage
           {...baseProps}
@@ -211,9 +211,8 @@ describe('TypewriterMessage', () => {
           complete={false}
         />,
       );
+      frames.advance(16);
     }
-
-    frames.advance(200);
 
     expect(shownText().length).toBeGreaterThan(lengthBefore);
   });
