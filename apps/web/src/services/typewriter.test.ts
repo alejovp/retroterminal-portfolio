@@ -1,0 +1,50 @@
+import { describe, expect, test } from 'bun:test';
+import { advanceTypewriter, TYPEWRITER_START, typedLength } from './typewriter';
+
+describe('advanceTypewriter', () => {
+  test('types 50 characters per second', () => {
+    expect(advanceTypewriter(TYPEWRITER_START, 100, 1000).position).toBe(50);
+  });
+
+  test('moves a fraction of a character in a short frame', () => {
+    expect(advanceTypewriter(TYPEWRITER_START, 100, 16).position).toBeCloseTo(0.8);
+  });
+
+  test('shows a large backlog within 2 s', () => {
+    const afterFirstSecond = advanceTypewriter(TYPEWRITER_START, 2000, 1000);
+
+    expect(afterFirstSecond.position).toBe(1000);
+    expect(afterFirstSecond.charsPerSecond).toBe(1000);
+
+    const afterSecondSecond = advanceTypewriter(afterFirstSecond, 2000, 1000);
+
+    expect(afterSecondSecond.position).toBe(2000);
+    expect(afterSecondSecond.charsPerSecond).toBe(50);
+  });
+
+  test('raises the rate when more text arrives', () => {
+    const typing = advanceTypewriter(TYPEWRITER_START, 100, 1000);
+
+    expect(advanceTypewriter(typing, 3050, 1000).position).toBe(1550);
+  });
+
+  test('never passes the received length', () => {
+    expect(advanceTypewriter(TYPEWRITER_START, 10, 1000).position).toBe(10);
+  });
+
+  test('does not move without elapsed time or when caught up', () => {
+    expect(advanceTypewriter(TYPEWRITER_START, 100, 0).position).toBe(0);
+    expect(advanceTypewriter(TYPEWRITER_START, 100, -5).position).toBe(0);
+    expect(advanceTypewriter({ position: 5, charsPerSecond: 50 }, 5, 1000).position).toBe(5);
+  });
+
+  test('catches up fully after a long gap', () => {
+    expect(advanceTypewriter(TYPEWRITER_START, 500, 60000).position).toBe(500);
+  });
+});
+
+describe('typedLength', () => {
+  test('floors the position', () => {
+    expect(typedLength({ position: 10.9, charsPerSecond: 50 })).toBe(10);
+  });
+});
