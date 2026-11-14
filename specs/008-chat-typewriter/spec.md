@@ -61,8 +61,17 @@ This work fails, even if it runs, when:
 
 - `services/typewriter.ts` (new, pure, no React): the reveal step, e.g. `nextShownLength(shown, received, elapsedMs): number`, and the rate constants. Tested without a DOM or timers.
 - `services/chat-session.ts`: a pure helper to cut the last `model` message to a given length and mark it stopped (the existing `markStopped` keeps its current behaviour for a stop with nothing shown). `createChatStore` gains the "greeting shown" flag (read and set through the store, kept for the page's lifetime like the conversation).
-- `components/chat/TerminalChat`: holds the shown length of the reply in progress, runs the animation frame loop while it is behind, passes the shown prefix to `ChatMessage`, and delays the footer lines and the end of "in progress" as described above. Reads the reduced-motion preference with `window.matchMedia`.
+### Components
+
+State lives in the smallest component that renders it (the owner's rule, added to `apps/web/AGENTS.md`): typing in the input or a typewriter frame must not re-render the chat around it.
+
+- `components/chat/ChatInput` (new): the form, the text field, its `input` state and the `SEND`/`STOP` button. Props: `busy`, `onSend(text)`, `onStop()`. Typing re-renders only this component. It replaces the input markup and state now in `TerminalChat`; the look and behaviour are unchanged (`maxLength`, placeholder, Enter does nothing while busy).
+- `components/chat/TypewriterMessage` (new): renders one message being typed. It holds the shown length, runs the `requestAnimationFrame` loop while it is behind, reads the reduced-motion preference with `window.matchMedia`, renders `ChatMessage` with the shown prefix, shows `> THINKING...` while nothing is shown, and adds the footer lines once it has caught up. It tells its owner once when typing is done (`onTypingDone`). Per-frame updates re-render only this component.
+- The owner reads the shown length only when it needs it (on `STOP`), without re-rendering on each frame, for example through a ref the component keeps up to date. _(The exact mechanism is left to the builder.)_
+- `components/chat/TerminalChat`: keeps the conversation, the abort controller and the "in progress" state (now: until `onTypingDone`). It renders the finished messages with `ChatMessage`, the greeting (on its first showing) and the reply in progress with `TypewriterMessage`, and `ChatInput` at the bottom. Its own "THINKING" markup moves into `TypewriterMessage`.
 - `ChatMessage` is unchanged: it already renders whatever `message` and `footerLines` it is given.
+- Stories: `ChatInput.stories.tsx` (idle and busy) and `TypewriterMessage.stories.tsx` (typing a reply, the greeting), following the rule that presentational components have stories.
+- Out of scope: the finished messages still re-render when a stream delta arrives (a new messages array); deltas are few, and memoising the list is not part of this spec.
 
 ## Constraints
 
@@ -77,11 +86,13 @@ This work fails, even if it runs, when:
 | --- | --- |
 | `services/typewriter.test.ts` | Base rate over a given elapsed time; catch-up rate with a large backlog; never past the received length; no change when caught up; a long gap (background tab) catches up fully |
 | `services/chat-session.test.ts` | Cutting the last reply to the shown length and marking it stopped; no change to other messages; the greeting flag starts unset and stays set once set |
+| `ChatInput.test.tsx` | Sends the trimmed text and clears the field; ignores empty input; shows `STOP` while busy and calls `onStop`; Enter does nothing while busy |
+| `TypewriterMessage.test.tsx` | Shows a growing prefix as frames advance (stubbed `requestAnimationFrame`); `> THINKING...` while nothing is shown; footer lines only once caught up; `onTypingDone` called once; full text at once with reduced motion |
 | `TerminalChat.test.tsx` | A streamed reply ends with its full text and then its details lines; details lines are not shown while the text is still being typed; `STOP` mid-typing keeps the shown prefix and `[STOPPED]`, and the next request sends only that prefix; with reduced motion the text appears at once; the greeting types on the first mount, renders in full on a remount, and finishes at once when a message is sent; existing tests still pass (with reduced motion stubbed on, or by advancing the frame loop) |
 
 ## Documentation
 
-- `apps/web/AGENTS.md`: `services/typewriter.ts` in the services list.
+- `apps/web/AGENTS.md`: `services/typewriter.ts` in the services list; `ChatInput` and `TypewriterMessage` in the components list; the component-split rule (already added with this spec).
 - `MEMORY.md`: chat status line mentions the reveal; roadmap updated.
 
 ## Acceptance criteria
@@ -90,7 +101,8 @@ This work fails, even if it runs, when:
 2. Locally (`bun run dev`), a reply types out at a steady pace, a long reply finishes within about 2 s of fully arriving, and the details lines appear when the typing ends.
 3. The greeting types out on the first visit to `/chat` and shows in full after navigating away and back.
 4. `STOP` during typing keeps the shown text with `[STOPPED]`, and the next question is answered without the hidden rest of the reply.
-5. With "reduce motion" turned on in the OS, replies appear as they arrive.
+5. With React DevTools' "highlight updates" on, typing in the input highlights only the input area, and a reply being typed highlights only that reply.
+6. With "reduce motion" turned on in the OS, replies appear as they arrive.
 
 ## Left to the builder
 
