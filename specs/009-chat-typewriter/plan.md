@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, Testing Library + happy-dom 21 (supports `matchMedia` and `requestAnimationFrame`), Storybook, `bun test`.
 
-**Spec:** `specs/008-chat-typewriter/spec.md`
+**Spec:** `specs/009-chat-typewriter/spec.md`
 
 **Status:** implemented; the local walkthrough is the owner's.
 
@@ -135,7 +135,7 @@
 **Files:**
 - Modify: `apps/web/src/components/chat/TerminalChat/TerminalChat.tsx`, `TerminalChat.test.tsx`
 - Modify: `apps/web/src/pages/Chat/Chat.test.tsx`
-- Modify: `apps/web/AGENTS.md`, `MEMORY.md`, `specs/008-chat-typewriter/plan.md` (status line)
+- Modify: `apps/web/AGENTS.md`, `MEMORY.md`, `specs/009-chat-typewriter/plan.md` (status line)
 
 **Interfaces:**
 - Consumes: Task 2's `stopAtShownLength` and `useTypeGreeting`; Task 3's `TypewriterMessage`; Task 4's `ChatInput`
@@ -159,6 +159,6 @@
 - [ ] **Step 3:** Run `cd apps/web && bun test src/components/chat src/pages/Chat`. Expected: the new tests FAIL, the existing ones PASS.
 - [ ] **Step 4:** Implement the `TerminalChat` changes.
 - [ ] **Step 5:** Run the same tests. Expected: PASS.
-- [ ] **Step 6: Docs.** `apps/web/AGENTS.md`: `typewriter.ts` in the services list; `chat/ChatInput` and `chat/TypewriterMessage` with the UI kit's `chat/ChatMessage` line. `MEMORY.md`: chat status line mentions the typewriter reveal (greeting and replies, details after typing, `STOP` cuts to the shown text, reduced motion off); roadmap gains spec 008. This plan's header gains `**Status:** implemented; the local walkthrough is the owner's.`
+- [ ] **Step 6: Docs.** `apps/web/AGENTS.md`: `typewriter.ts` in the services list; `chat/ChatInput` and `chat/TypewriterMessage` with the UI kit's `chat/ChatMessage` line. `MEMORY.md`: chat status line mentions the typewriter reveal (greeting and replies, details after typing, `STOP` cuts to the shown text, reduced motion off); roadmap gains spec 009. This plan's header gains `**Status:** implemented; the local walkthrough is the owner's.`
 - [ ] **Step 7: Verify.** In the worktree run `bun install --frozen-lockfile`, then `bun run test`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run format:check`. Expected: all pass with 0 lint warnings.
 - [ ] **Step 8:** Commit `feat(web): type out chat replies and the greeting` (docs included).

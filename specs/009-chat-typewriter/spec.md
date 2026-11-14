@@ -1,4 +1,4 @@
-# Spec 008 — Chat typewriter reveal
+# Spec 009 — Chat typewriter reveal
 
 - Status: implemented 2026-11-14
 - Date: 2026-11-14
