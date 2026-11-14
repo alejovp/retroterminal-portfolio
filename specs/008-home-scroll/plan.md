@@ -101,3 +101,115 @@
 - [ ] **Step 2:** `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` → all PASS, 0 lint warnings.
 - [ ] **Step 3: Browser** (`bun run dev`, Chrome via Playwright) at 1440×900 and 390×844: hero zooms out, words light up, rows slide opposite ways, projects pin and slide sideways to the last card then release, CTA items slide in in order; reduced motion emulated → static layout (Review Focus 1); Projects, About, Chat, Admin unchanged; no console errors.
 - [ ] **Step 4: Commit** `docs: describe the home scroll story`.
+
+---
+
+# Revision 2 — power button, boot screen and signal-loss hero
+
+**Goal:** Implement the spec's "Revision 2": a working PWR button with a timed CRT power-off/on over the whole screen, a BIOS boot screen on page load that covers the API wake-up, and a signal-loss hero.
+
+**Architecture:** A pure reducer (`screen-power.ts`) owns the power states. `MonitorChassis` holds the reducer state, wraps the grid, content and boot screen in `.screen-picture` (the only animated layer, keyed by `data-power` on the aperture), and turns the PWR light into a button. `BootScreen` is a shared component that reads `healthQuery` and reports when it is done. Power keyframes live in `MonitorChassis/monitor-chassis.css`; the hero bands in `home-scroll.css`.
+
+**Spec:** `specs/008-home-scroll/spec.md` (section "Revision 2")
+
+## Global Constraints (revision 2)
+
+- Everything in the revision 1 Global Constraints still applies, plus: **no inline styles** (`style` props, including CSS variables) and **no `!important`**; per-element values go through data attributes or selectors.
+- Copy, verbatim: `Power off`, `Power on`, `Starting up`, `AVP-2026 SYSTEM BIOS v1.0`, `MEMORY TEST ........ 64K OK`, `DISPLAY ............ AMBER CRT OK`, `ARCHIVE SERVICE .... CONNECTING...`, `ARCHIVE SERVICE .... OK`, `ARCHIVE SERVICE .... STILL WAKING`, `BOOTING PORTFOLIO_`.
+- Timings: power-off 600 ms, power-on 700 ms, fallback timer = length + 300 ms; boot lines every 250 ms; archive timeout 4000 ms from the boot screen appearing; 400 ms beat before finishing.
+- `.screen-picture` carries no `transform`/`will-change` in `on`; the content layer is hidden with `visibility: hidden` + `inert` + `aria-hidden` while booting or off.
+- Keep the `{/* MONITOR CHASSIS */}` comment and the chassis classes the `page-load` tests read.
+
+## Review Focus (revision 2)
+
+1. **Tab in the background / animation never ends:** the PWR button must not stay dead. Pinned in Task 6 (fallback `animationFinished`) and Task 8 (`'recovers when the animation never reports its end'`).
+2. **Reduced motion on first load:** no flash of the boot screen. Pinned in Task 8.
+3. **Cold API:** the boot never lasts longer than about 4.4 s and says `STILL WAKING`. Pinned in Task 7.
+4. **Pinned home sections after a power cycle:** statement and projects still pin and animate (no leftover transform). Checked in the browser in Task 10.
+5. **Keyboard users during the boot:** Tab reaches the PWR button and does not skip; any other key skips. Pinned in Task 7.
+
+---
+
+### Task 6: Power state reducer
+
+**Files:** Create `apps/web/src/components/shared/MonitorChassis/screen-power.ts`, `screen-power.test.ts`.
+
+**Interfaces — produces:**
+
+```ts
+export type ScreenPower = 'booting' | 'on' | 'powering-off' | 'off' | 'powering-on';
+export type ScreenPowerEvent =
+  | { type: 'powerButtonPressed'; reducedMotion: boolean }
+  | { type: 'animationFinished' }
+  | { type: 'bootFinished' };
+export function initialScreenPower(reducedMotion: boolean): ScreenPower;
+export function nextScreenPower(state: ScreenPower, event: ScreenPowerEvent): ScreenPower;
+export const powerOffMs = 600;
+export const powerOnMs = 700;
+```
+
+- [ ] **Step 1: Tests** (one per row): `initialScreenPower(false)` → `booting`, `(true)` → `on`; `on` + press → `powering-off` (reduced motion → `off`); `off` + press → `powering-on` (reduced → `on`); `powering-off` + finished → `off`; `powering-on` + finished → `on`; `booting` + bootFinished → `on`; presses in `booting`, `powering-off`, `powering-on` are ignored; `animationFinished` in `on`, `off`, `booting` is ignored; `bootFinished` outside `booting` is ignored.
+- [ ] **Step 2: Run** `cd apps/web && bun test src/components/shared/MonitorChassis/screen-power.test.ts` → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
+- [ ] **Step 5: Commit** `feat(web): add the screen power state rules`.
+
+### Task 7: Boot screen
+
+**Files:** Create `apps/web/src/components/shared/BootScreen/BootScreen.tsx`, `BootScreen.test.tsx`, `BootScreen.stories.tsx`.
+
+**Interfaces — produces:**
+
+```ts
+export interface BootScreenProps {
+  onFinished: () => void;
+  lineIntervalMs?: number; // default 250
+  archiveTimeoutMs?: number; // default 4000
+  finishDelayMs?: number; // default 400
+}
+export const BootScreen: React.FC<BootScreenProps>;
+```
+
+`BootScreen` reads `useQuery(healthQuery)`; renders `role="status"` with a visually hidden `Starting up` and `aria-hidden` lines (one `p` each); black opaque background, amber `font-terminal` text, top-left aligned; a blinking block cursor on the last line (CSS class, not inline).
+
+- [ ] **Step 1: Tests** (render with short timings, e.g. `lineIntervalMs={5}`, `archiveTimeoutMs={60}`, `finishDelayMs={5}`; health via `setQueryData` or a hanging `stubFetch`):
+  - `'announces itself to screen readers'` (`getByRole('status')` has text `Starting up`)
+  - `'prints the BIOS lines in order'` (after waiting, the three first lines appear in order)
+  - `'shows OK when the archive answers'` (health data set → `ARCHIVE SERVICE .... OK`, then `BOOTING PORTFOLIO_`, then `onFinished` called once)
+  - `'shows STILL WAKING when the archive does not answer in time'` (hanging fetch → `STILL WAKING`, then `onFinished`)
+  - `'shows STILL WAKING when the archive check fails'` (query error state via a rejecting `stubFetch` and a client with the health query in error)
+  - `'finishes at once on a click'` and `'finishes at once on a key press'` (`user.keyboard('a')`, with long timings so only the skip can finish)
+  - `'does not finish on Tab or modifier keys'` (`{Tab}`, `{Shift}` → `onFinished` not called)
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement** (local `useState` for the visible line count and archive result; timers in effects with cleanup; `window` keydown listener while mounted; a ref guard so `onFinished` runs once). Story: default and "cold API" (hanging).
+- [ ] **Step 4: Run** → PASS; full checks. **Step 5: Commit** `feat(web): add the BIOS boot screen`.
+
+### Task 8: Power button and power animations in the chassis
+
+**Files:** Modify `apps/web/src/components/shared/MonitorChassis/MonitorChassis.tsx`; create `monitor-chassis.css`, `MonitorChassis.test.tsx`, `apps/web/tests/three-scene-stub.tsx` if the lazy grid needs stubbing.
+
+**Interfaces — consumes:** Task 6 reducer, Task 7 `BootScreen`, `usePrefersReducedMotion`-style read of `matchMedia('(prefers-reduced-motion: reduce)')` (a small local helper `prefersReducedMotion(): boolean`).
+
+- [ ] **Step 1: Tests** (stub `matchMedia`; mock the lazy `ThreeScene` module with a stub that renders `data-testid="three-scene"`; fire `animationEnd` on `.screen-picture` with `animationName`):
+  - `'starts booting with the page hidden'` (boot `status` present; content wrapper has `inert` and `aria-hidden="true"`; button named `Power off`)
+  - `'shows the page after the boot'` (boot finishes via a key press → content not inert, boot gone)
+  - `'starts on with reduced motion'` (no boot status at all on first render)
+  - `'powers off and on with the button'` (press → `data-power="powering-off"`; `animationEnd` `screen-power-off` → `off`, content inert, three-scene stub gone, button named `Power on`; press → `powering-on`; `animationEnd` `screen-power-on` → `on`, three-scene back)
+  - `'ignores animation ends from inside the page'` (animationEnd on a child element does not change state)
+  - `'recovers when the animation never reports its end'` (press, wait `powerOffMs + 300` → `off`)
+- [ ] **Step 2: Run** → FAIL.
+- [ ] **Step 3: Implement.** Aperture gets `data-power={state}`; `.screen-picture` wraps grid, content and boot screen, `onAnimationEnd` filtered by `event.target === event.currentTarget` and the two keyframe names; fallback `setTimeout` in an effect keyed on `powering-*`. Grid rendered unless `off`. Content wrapper: `inert` and `aria-hidden` while booting or off, class `screen-content-hidden` (visibility hidden). Boot screen rendered while `booting`. PWR becomes `<button type="button" aria-label=…>` with `p-2 -m-2` hit area; light classes switch on `off`. `monitor-chassis.css`: `[data-power="powering-off"] .screen-picture { animation: screen-power-off 600ms ease-in }`, `[data-power="powering-on"] .screen-picture, [data-power="booting"] .screen-picture { animation: screen-power-on 700ms ease-out }` (booting plays once), `[data-power="off"] .screen-picture { visibility: hidden }` over the black aperture; keyframes: power-off = squash to `scale(1.05, 0.004)` with a brightness bloom via an `::after` glowing line layer, then `scale(0, 0.004)`, opacity 0; power-on = reverse plus a two-step opacity flicker. Wrap all keyframes use in `@media (prefers-reduced-motion: no-preference)`.
+- [ ] **Step 4: Run** → PASS; full suite (page-load chassis checks included). **Step 5: Commit** `feat(web): power the screen off and on from the PWR button and boot on load`.
+
+### Task 9: Signal-loss hero
+
+**Files:** Modify `apps/web/src/pages/Home/HeroSection.tsx`, `home-scroll.css`; create `HeroSection.test.tsx`.
+
+- [ ] **Step 1: Tests:** `'keeps HELLO_WORLD as the heading name'` (`getByRole('heading', { level: 1, name: 'HELLO_WORLD' })`); `'draws the title as six hidden bands'` (6 `.hero-band` elements, each `aria-hidden` and with text `HELLO_WORLD`); `'keeps a hidden sizing copy'`.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** `h1.hero-title` = visually hidden `HELLO_WORLD` + `span.hero-title-sizer` (aria-hidden, `visibility: hidden`) + 6 `span.hero-band` (aria-hidden, absolute, `inset: 0`). CSS outside the gate: `.hero-band:nth-child(n)` sets `clip-path: inset(top% 0 bottom% 0)` for six equal bands. Inside the gate: each band `animation: signal-tear-n steps(…) both; animation-timeline: view(); animation-range: exit 0% exit 70%`, keyframes jump `translateX` to different offsets (±4–30%) and drop `opacity` to 0 at staggered points; remove `hero-zoom`.
+- [ ] **Step 4: Run** → PASS; full checks. **Step 5: Commit** `feat(web): make the hero title lose its signal on scroll`.
+
+### Task 10: Docs and browser verification
+
+**Files:** Modify `apps/web/AGENTS.md` (MonitorChassis power states, BootScreen, `monitor-chassis.css`, hero bands), `MEMORY.md` (spec 008 line), `specs/008-home-scroll/spec.md` (status).
+
+- [ ] **Step 1:** Docs. **Step 2:** `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` → all PASS, 0 lint warnings.
+- [ ] **Step 3: Browser** (`bun run dev`, Playwright) at 1440×900 and 390×844: boot plays on load and finishes on its own and on a key; throttled `/api/health` shows `STILL WAKING` within ~4 s; PWR off/on over the whole screen, light changes, page state kept; after a power cycle the statement and projects still pin; signal-loss hero on scroll; reduced motion (no boot, instant power, static hero); other pages unchanged; no console errors.
+- [ ] **Step 4: Commit** `docs: describe the power button, boot screen and signal-loss hero`.
