@@ -32,7 +32,7 @@ _Last updated: 2026-11-14_
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
 - Roadmap:
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
-  - spec 007 (shared UI kit, promise modals and Storybook): merged in PR #8 on 2026-11-13; follow-ups (modals closed on navigation, focus trap, lazy 3D scene) on `fix/ui-kit-follow-ups`
+  - spec 007 (shared UI kit, promise modals and Storybook): merged in PR #8 on 2026-11-13
   - spec 006 (chat stream events and token usage): done; the local walkthrough and the production streaming check (text arriving gradually through Cloudflare and Render) are the owner's
   - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
 - Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
@@ -40,6 +40,5 @@ _Last updated: 2026-11-14_
 ## Known issues and follow-ups
 
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
-- The 3D scene loads lazily (`MonitorChassis` uses `React.lazy`), so the entry chunk is ~355 kB (116 kB gzip); the `ThreeScene` chunk is ~845 kB (231 kB gzip) and still triggers Vite's 500 kB warning
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
 - `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up
