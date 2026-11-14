@@ -23,6 +23,7 @@ export type { LogEntry } from './shared/logging/request-log';
 export type AppDeps = {
   provider: ChatProvider;
   knowledge: string;
+  chatModelName: string;
   allowedOrigins: string[];
   limiter: RateLimiter;
   content: ContentRepository;
@@ -98,6 +99,7 @@ export function createApp(deps: AppDeps) {
         log,
         now,
         heartbeatMs: deps.chatHeartbeatMs ?? CHAT_HEARTBEAT_MS,
+        chatModelName: deps.chatModelName,
       }),
     )
     .onError(handleError);

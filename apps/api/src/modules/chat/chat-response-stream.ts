@@ -1,12 +1,26 @@
-import { STREAM_HEARTBEAT } from '@portfolio/shared/limits';
+import {
+  CHAT_STREAM_PING,
+  encodeChatEvent,
+  type ChatFinishReason,
+  type ChatReplyDetails,
+  type ChatReplyUsage,
+  type ChatStreamEvent,
+} from '@portfolio/shared/chat-stream';
+import type { ChatStreamPart } from './chat-provider';
 
 export const CHAT_HEARTBEAT_MS = 10_000;
 
-export type ChatStreamOutcome = { status: 200 | 502; sentText: boolean };
+export type ChatStreamOutcome = {
+  status: 200 | 502;
+  sentText: boolean;
+  details?: ChatReplyDetails;
+};
 
 export type ChatResponseStreamOptions = {
-  reply: AsyncIterator<string>;
+  reply: AsyncIterator<ChatStreamPart>;
   heartbeatMs: number;
+  now: () => number;
+  fallbackModel: string;
   onFinish: (outcome: ChatStreamOutcome) => void;
   onCancel: () => void;
 };
@@ -30,13 +44,15 @@ function ignoreFailureUntilAwaited() {
 export function createChatResponseStream({
   reply,
   heartbeatMs,
+  now,
+  fallbackModel,
   onFinish,
   onCancel,
 }: ChatResponseStreamOptions): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
-  const heartbeat = encoder.encode(STREAM_HEARTBEAT);
+  const heartbeat = encoder.encode(CHAT_STREAM_PING);
 
-  function askModelForNextChunk() {
+  function askModelForNextPart() {
     const request = reply.next();
 
     request.catch(ignoreFailureUntilAwaited);
@@ -44,18 +60,58 @@ export function createChatResponseStream({
     return request;
   }
 
-  let nextChunk: Promise<IteratorResult<string>> | undefined = askModelForNextChunk();
+  const askedForFirstPartAt = now();
+  let nextPart: Promise<IteratorResult<ChatStreamPart>> | undefined = askModelForNextPart();
   let sentFirstHeartbeat = false;
   let finished = false;
   let sentText = false;
+  let firstTextAt: number | undefined;
+  let servedModel: string | undefined;
+  let reportedUsage: ChatReplyUsage | undefined;
+  let finishReason: ChatFinishReason | undefined;
 
-  function finish(status: 200 | 502) {
+  function finish(outcome: ChatStreamOutcome) {
     if (finished) {
       return;
     }
 
     finished = true;
-    onFinish({ status, sentText });
+    onFinish(outcome);
+  }
+
+  function rememberReplyDetail(part: ChatStreamPart) {
+    if (part.type === 'model') {
+      servedModel = part.model;
+    }
+
+    if (part.type === 'usage') {
+      reportedUsage = part.usage;
+    }
+
+    if (part.type === 'finish') {
+      finishReason = part.reason;
+    }
+  }
+
+  function buildReplyDetails(): ChatReplyDetails {
+    const details: ChatReplyDetails = {
+      finishReason: finishReason ?? 'other',
+      model: servedModel ?? fallbackModel,
+    };
+
+    if (firstTextAt !== undefined) {
+      details.thinkingMs = firstTextAt - askedForFirstPartAt;
+    }
+
+    if (reportedUsage) {
+      details.usage = reportedUsage;
+    }
+
+    return details;
+  }
+
+  function encodeEvent(event: ChatStreamEvent) {
+    return encoder.encode(encodeChatEvent(event));
   }
 
   return new ReadableStream<Uint8Array>({
@@ -68,43 +124,74 @@ export function createChatResponseStream({
       }
 
       try {
-        if (nextChunk === undefined) {
-          nextChunk = askModelForNextChunk();
-        }
+        while (true) {
+          if (nextPart === undefined) {
+            nextPart = askModelForNextPart();
+          }
 
-        const result = await waitAtMost(nextChunk, heartbeatMs);
+          const result = await waitAtMost(nextPart, heartbeatMs);
 
-        if (result === TIMED_OUT) {
-          streamController.enqueue(heartbeat);
+          if (finished) {
+            return;
+          }
+
+          if (result === TIMED_OUT) {
+            streamController.enqueue(heartbeat);
+
+            return;
+          }
+
+          nextPart = undefined;
+
+          if (result.done) {
+            const details = buildReplyDetails();
+
+            streamController.enqueue(encodeEvent({ type: 'done', ...details }));
+            streamController.close();
+            finish({ status: 200, sentText, details });
+
+            return;
+          }
+
+          const part = result.value;
+
+          if (part.type !== 'text') {
+            rememberReplyDetail(part);
+
+            continue;
+          }
+
+          if (part.text === '') {
+            continue;
+          }
+
+          if (firstTextAt === undefined) {
+            firstTextAt = now();
+          }
+
+          sentText = true;
+          streamController.enqueue(encodeEvent({ type: 'delta', text: part.text }));
 
           return;
         }
-
-        nextChunk = undefined;
-
-        if (result.done) {
-          streamController.close();
-          finish(200);
-        } else {
-          if (result.value) {
-            sentText = true;
-          }
-
-          streamController.enqueue(encoder.encode(result.value));
-        }
       } catch {
-        streamController.error(new Error('UPSTREAM_ERROR'));
+        if (finished) {
+          return;
+        }
+
+        streamController.enqueue(encodeEvent({ type: 'error', error: 'UPSTREAM_ERROR' }));
+        streamController.close();
 
         if (sentText) {
-          finish(200);
+          finish({ status: 200, sentText });
         } else {
-          finish(502);
+          finish({ status: 502, sentText });
         }
       }
     },
     cancel() {
       onCancel();
-      finish(200);
+      finish({ status: 200, sentText });
     },
   });
 }

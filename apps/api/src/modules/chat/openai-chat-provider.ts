@@ -1,5 +1,7 @@
 import OpenAI from 'openai';
+import type { CompletionUsage } from 'openai/resources/completions';
 import type { ChatCompletionCreateParamsStreaming } from 'openai/resources/chat/completions';
+import type { ChatFinishReason, ChatReplyUsage } from '@portfolio/shared/chat-stream';
 import type { ChatProvider } from './chat-provider';
 
 type StreamingBody = ChatCompletionCreateParamsStreaming & { reasoning?: { effort: string } };
@@ -13,11 +15,42 @@ export type OpenAIProviderOptions = {
   client?: Pick<OpenAI, 'chat'>;
 };
 
+const knownFinishReasons: readonly string[] = ['stop', 'length', 'content_filter'];
+
+function toFinishReason(providerReason: string): ChatFinishReason {
+  if (knownFinishReasons.includes(providerReason)) {
+    return providerReason as ChatFinishReason;
+  }
+
+  return 'other';
+}
+
+function toReplyUsage(providerUsage: CompletionUsage): ChatReplyUsage {
+  const usage: ChatReplyUsage = {
+    inputTokens: providerUsage.prompt_tokens,
+    outputTokens: providerUsage.completion_tokens,
+  };
+
+  const reasoningTokens = providerUsage.completion_tokens_details?.reasoning_tokens;
+
+  if (typeof reasoningTokens === 'number') {
+    usage.reasoningTokens = reasoningTokens;
+  }
+
+  const cachedInputTokens = providerUsage.prompt_tokens_details?.cached_tokens;
+
+  if (typeof cachedInputTokens === 'number') {
+    usage.cachedInputTokens = cachedInputTokens;
+  }
+
+  return usage;
+}
+
 export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvider {
   const client = options.client ?? new OpenAI({ baseURL: options.baseURL, apiKey: options.apiKey });
 
   return {
-    async *stream({ system, messages, onUsage }, signal) {
+    async *stream({ system, messages }, signal) {
       const body: StreamingBody = {
         model: options.model,
         stream: true,
@@ -35,18 +68,27 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvid
       }
 
       const completion = await client.chat.completions.create(body, { signal });
+      let reportedModel = false;
 
       for await (const chunk of completion) {
-        const text = chunk.choices[0]?.delta?.content;
+        if (!reportedModel && chunk.model) {
+          reportedModel = true;
+          yield { type: 'model', model: chunk.model };
+        }
+
+        const choice = chunk.choices[0];
+        const text = choice?.delta?.content;
+
         if (text) {
-          yield text;
+          yield { type: 'text', text };
+        }
+
+        if (choice?.finish_reason) {
+          yield { type: 'finish', reason: toFinishReason(choice.finish_reason) };
         }
 
         if (chunk.usage) {
-          onUsage?.({
-            inputTokens: chunk.usage.prompt_tokens,
-            outputTokens: chunk.usage.completion_tokens,
-          });
+          yield { type: 'usage', usage: toReplyUsage(chunk.usage) };
         }
       }
     },

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type OpenAI from 'openai';
+import type { ChatStreamPart } from './chat-provider';
 import { createOpenAIProvider } from './openai-chat-provider';
 
 type Call = { body: any; options: any };
@@ -28,8 +29,8 @@ function fakeClient(chunks: unknown[], failWith?: Error) {
 
 const delta = (content: string | undefined) => ({ choices: [{ delta: { content } }] });
 
-async function collect(it: AsyncIterable<string>) {
-  const out: string[] = [];
+async function collect(it: AsyncIterable<ChatStreamPart>) {
+  const out: ChatStreamPart[] = [];
   for await (const s of it) {
     out.push(s);
   }
@@ -93,7 +94,10 @@ describe('createOpenAIProvider', () => {
     const out = await collect(
       provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
     );
-    expect(out).toEqual(['Hel', 'lo']);
+    expect(out).toEqual([
+      { type: 'text', text: 'Hel' },
+      { type: 'text', text: 'lo' },
+    ]);
   });
 
   test('reports usage from the final chunk', async () => {
@@ -102,14 +106,95 @@ describe('createOpenAIProvider', () => {
       { choices: [], usage: { prompt_tokens: 12, completion_tokens: 34 } },
     ]);
     const provider = createOpenAIProvider({ ...base, client });
-    const usages: unknown[] = [];
-    await collect(
-      provider.stream(
-        { system: 'S', messages: [], onUsage: (u) => usages.push(u) },
-        new AbortController().signal,
-      ),
+    const out = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
     );
-    expect(usages).toEqual([{ inputTokens: 12, outputTokens: 34 }]);
+    expect(out).toEqual([
+      { type: 'text', text: 'hi' },
+      { type: 'usage', usage: { inputTokens: 12, outputTokens: 34 } },
+    ]);
+  });
+
+  test('yields the served model once, text, usage details and the finish reason', async () => {
+    const { client } = fakeClient([
+      { model: 'served/model', choices: [{ delta: { content: 'Hel' } }] },
+      { model: 'served/model', choices: [{ delta: { content: 'lo' } }] },
+      { model: 'served/model', choices: [{ delta: {}, finish_reason: 'length' }] },
+      {
+        model: 'served/model',
+        choices: [],
+        usage: {
+          prompt_tokens: 1834,
+          completion_tokens: 412,
+          completion_tokens_details: { reasoning_tokens: 290 },
+          prompt_tokens_details: { cached_tokens: 1500 },
+        },
+      },
+    ]);
+    const provider = createOpenAIProvider({ ...base, client });
+
+    const parts = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
+    );
+
+    expect(parts).toEqual([
+      { type: 'model', model: 'served/model' },
+      { type: 'text', text: 'Hel' },
+      { type: 'text', text: 'lo' },
+      { type: 'finish', reason: 'length' },
+      {
+        type: 'usage',
+        usage: {
+          inputTokens: 1834,
+          outputTokens: 412,
+          reasoningTokens: 290,
+          cachedInputTokens: 1500,
+        },
+      },
+    ]);
+  });
+
+  test('maps unknown or missing finish reasons to other', async () => {
+    const { client } = fakeClient([
+      { choices: [{ delta: {}, finish_reason: null }] },
+      { choices: [{ delta: {}, finish_reason: 'stop' }] },
+      { choices: [{ delta: {}, finish_reason: 'content_filter' }] },
+      { choices: [{ delta: {}, finish_reason: 'tool_calls' }] },
+      { choices: [{ delta: {}, finish_reason: 'something_new' }] },
+    ]);
+    const provider = createOpenAIProvider({ ...base, client });
+
+    const parts = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
+    );
+
+    expect(parts).toEqual([
+      { type: 'finish', reason: 'stop' },
+      { type: 'finish', reason: 'content_filter' },
+      { type: 'finish', reason: 'other' },
+      { type: 'finish', reason: 'other' },
+    ]);
+  });
+
+  test('leaves out usage details the provider does not report', async () => {
+    const { client } = fakeClient([
+      {
+        choices: [],
+        usage: {
+          prompt_tokens: 10,
+          completion_tokens: 20,
+          completion_tokens_details: {},
+          prompt_tokens_details: null,
+        },
+      },
+    ]);
+    const provider = createOpenAIProvider({ ...base, client });
+
+    const parts = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
+    );
+
+    expect(parts).toEqual([{ type: 'usage', usage: { inputTokens: 10, outputTokens: 20 } }]);
   });
 
   test('propagates errors from create', async () => {

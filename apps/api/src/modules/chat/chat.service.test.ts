@@ -9,16 +9,16 @@ test('startReply passes the system prompt with the knowledge and the messages to
   const provider: ChatProvider = {
     async *stream(input) {
       inputs.push(input);
-      yield 'Hello';
+      yield { type: 'text', text: 'Hello' };
     },
   };
   const chatService = createChatService({ provider, knowledge: 'SECRET_KNOWLEDGE' });
   const messages = [{ role: 'user' as const, content: 'SECRET_QUESTION' }];
 
-  const reply = chatService.startReply(messages, () => undefined, new AbortController().signal);
+  const reply = chatService.startReply(messages, new AbortController().signal);
   const first = await reply.next();
 
-  expect(first.value).toBe('Hello');
+  expect(first.value).toEqual({ type: 'text', text: 'Hello' });
   expect(inputs.length).toBe(1);
   expect(inputs[0]!.system).toContain('SECRET_KNOWLEDGE');
   expect(inputs[0]!.messages).toEqual(messages);

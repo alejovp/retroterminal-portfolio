@@ -5,7 +5,6 @@ import { jsonBody } from '../../shared/http/json-body';
 import type { RequestLog } from '../../shared/logging/request-log';
 import { limitByClientIp } from '../../shared/rate-limit/limit-by-client-ip';
 import type { RateLimiter } from '../../shared/rate-limit/rate-limiter';
-import type { ChatUsage } from './chat-provider';
 import { createChatRequestLog, type ChatReplyLogFields } from './chat-request-log';
 import { createChatResponseStream, type ChatStreamOutcome } from './chat-response-stream';
 import type { ChatService } from './chat.service';
@@ -16,9 +15,17 @@ export type ChatRoutesDeps = {
   log: RequestLog | undefined;
   now: () => number;
   heartbeatMs: number;
+  chatModelName: string;
 };
 
-export function createChatRoutes({ chatService, limiter, log, now, heartbeatMs }: ChatRoutesDeps) {
+export function createChatRoutes({
+  chatService,
+  limiter,
+  log,
+  now,
+  heartbeatMs,
+  chatModelName,
+}: ChatRoutesDeps) {
   return new Hono().post(
     '/chat',
     createChatRequestLog(log, now),
@@ -37,33 +44,37 @@ export function createChatRoutes({ chatService, limiter, log, now, heartbeatMs }
         clientSignal.addEventListener('abort', () => providerAbort.abort(), { once: true });
       }
 
-      let usage: ChatUsage | undefined;
-
-      function rememberUsage(reportedUsage: ChatUsage) {
-        usage = reportedUsage;
-      }
-
-      function logReply({ status, sentText }: ChatStreamOutcome) {
+      function logReply({ status, sentText, details }: ChatStreamOutcome) {
         const replyWasEmpty = status === 200 && !sentText;
         const fields: ChatReplyLogFields = { status, empty: replyWasEmpty };
 
-        if (usage) {
-          fields.usage = usage;
+        if (details?.usage) {
+          fields.usage = details.usage;
+        }
+
+        if (details && details.finishReason !== 'stop') {
+          fields.finishReason = details.finishReason;
         }
 
         logChatReply(fields);
       }
 
-      const reply = chatService.startReply(messages, rememberUsage, providerAbort.signal);
+      const reply = chatService.startReply(messages, providerAbort.signal);
 
       const stream = createChatResponseStream({
         reply,
         heartbeatMs,
+        now,
+        fallbackModel: chatModelName,
         onFinish: logReply,
         onCancel: () => providerAbort.abort(),
       });
 
-      return c.body(stream, 200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return c.body(stream, 200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Accel-Buffering': 'no',
+      });
     },
   );
 }

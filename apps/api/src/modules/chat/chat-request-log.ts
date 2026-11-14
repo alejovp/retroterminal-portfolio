@@ -1,8 +1,13 @@
 import { createMiddleware } from 'hono/factory';
-import type { LogEntry, RequestLog } from '../../shared/logging/request-log';
-import type { ChatUsage } from './chat-provider';
+import type { ChatFinishReason } from '@portfolio/shared/chat-stream';
+import type { LogEntry, RequestLog, TokenUsage } from '../../shared/logging/request-log';
 
-export type ChatReplyLogFields = { status: number; usage?: ChatUsage; empty?: boolean };
+export type ChatReplyLogFields = {
+  status: number;
+  usage?: TokenUsage;
+  finishReason?: ChatFinishReason;
+  empty?: boolean;
+};
 
 export type LogChatReply = (fields: ChatReplyLogFields) => void;
 
@@ -28,11 +33,15 @@ export function createChatRequestLog(log: RequestLog | undefined, now: () => num
       log?.(entry);
     }
 
-    function logChatReply({ status, usage, empty }: ChatReplyLogFields) {
+    function logChatReply({ status, usage, finishReason, empty }: ChatReplyLogFields) {
       const entry: LogEntry = { route: CHAT_ROUTE, status, latencyMs: now() - startedAt };
 
       if (usage) {
         entry.usage = usage;
+      }
+
+      if (finishReason) {
+        entry.finishReason = finishReason;
       }
 
       if (empty) {

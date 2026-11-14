@@ -19,13 +19,14 @@ async function contentDeps() {
 async function setup() {
   const provider: ChatProvider = {
     async *stream() {
-      yield 'Hello';
+      yield { type: 'text', text: 'Hello' };
     },
   };
   const app = createApp({
     provider,
     ...(await contentDeps()),
     knowledge: 'k',
+    chatModelName: 'test-model',
     allowedOrigins: ['https://site.dev'],
     limiter: createRateLimiter(),
   });
