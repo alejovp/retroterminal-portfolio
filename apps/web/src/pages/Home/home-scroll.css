@@ -6,6 +6,40 @@
   min-height: 100cqh;
 }
 
+.hero-title-sizer {
+  display: block;
+  visibility: hidden;
+}
+
+.hero-band {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-band:nth-child(3) {
+  clip-path: inset(0% 0 83.333% 0);
+}
+
+.hero-band:nth-child(4) {
+  clip-path: inset(16.667% 0 66.667% 0);
+}
+
+.hero-band:nth-child(5) {
+  clip-path: inset(33.333% 0 50% 0);
+}
+
+.hero-band:nth-child(6) {
+  clip-path: inset(50% 0 33.333% 0);
+}
+
+.hero-band:nth-child(7) {
+  clip-path: inset(66.667% 0 16.667% 0);
+}
+
+.hero-band:nth-child(8) {
+  clip-path: inset(83.333% 0 0% 0);
+}
+
 .statement-section {
   --word-count: 20;
 }
@@ -142,10 +176,30 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero-title {
-      animation: hero-zoom linear both;
+    .hero-band {
+      animation: signal-tear-1 steps(10, end) both;
       animation-timeline: view();
-      animation-range: exit 0% exit 100%;
+      animation-range: exit 0% exit 75%;
+    }
+
+    .hero-band:nth-child(4) {
+      animation-name: signal-tear-2;
+    }
+
+    .hero-band:nth-child(5) {
+      animation-name: signal-tear-3;
+    }
+
+    .hero-band:nth-child(6) {
+      animation-name: signal-tear-4;
+    }
+
+    .hero-band:nth-child(7) {
+      animation-name: signal-tear-5;
+    }
+
+    .hero-band:nth-child(8) {
+      animation-name: signal-tear-6;
     }
 
     .hero-tagline {
@@ -225,9 +279,194 @@
   }
 }
 
-@keyframes hero-zoom {
-  to {
-    transform: scale(3);
+@keyframes signal-tear-1 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translateX(-4%);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateX(9%);
+    opacity: 1;
+  }
+
+  55% {
+    transform: translateX(-14%);
+    opacity: 1;
+  }
+
+  62% {
+    transform: translateX(-14%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(22%);
+    opacity: 0;
+  }
+}
+
+@keyframes signal-tear-2 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  15% {
+    transform: translateX(6%);
+    opacity: 1;
+  }
+
+  30% {
+    transform: translateX(-3%);
+    opacity: 1;
+  }
+
+  45% {
+    transform: translateX(16%);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(16%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(-20%);
+    opacity: 0;
+  }
+}
+
+@keyframes signal-tear-3 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  25% {
+    transform: translateX(-8%);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(12%);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(-24%);
+    opacity: 1;
+  }
+
+  78% {
+    transform: translateX(-24%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(30%);
+    opacity: 0;
+  }
+}
+
+@keyframes signal-tear-4 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  10% {
+    transform: translateX(3%);
+    opacity: 1;
+  }
+
+  28% {
+    transform: translateX(-11%);
+    opacity: 1;
+  }
+
+  36% {
+    transform: translateX(-11%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(18%);
+    opacity: 0;
+  }
+}
+
+@keyframes signal-tear-5 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  22% {
+    transform: translateX(5%);
+    opacity: 1;
+  }
+
+  48% {
+    transform: translateX(-7%);
+    opacity: 1;
+  }
+
+  64% {
+    transform: translateX(20%);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(20%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(-28%);
+    opacity: 0;
+  }
+}
+
+@keyframes signal-tear-6 {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  18% {
+    transform: translateX(-6%);
+    opacity: 1;
+  }
+
+  38% {
+    transform: translateX(4%);
+    opacity: 1;
+  }
+
+  56% {
+    transform: translateX(-12%);
+    opacity: 1;
+  }
+
+  85% {
+    transform: translateX(26%);
+    opacity: 1;
+  }
+
+  90% {
+    transform: translateX(26%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(26%);
     opacity: 0;
   }
 }
