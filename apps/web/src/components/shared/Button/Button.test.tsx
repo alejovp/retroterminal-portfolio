@@ -120,4 +120,63 @@ describe('Button', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText('SOURCE')).toHaveAttribute('aria-disabled', 'true');
   });
+
+  describe('icon', () => {
+    const icon = <svg data-testid="icon" />;
+
+    function expectIconFirst(element: HTMLElement) {
+      const iconWrapper = element.firstElementChild;
+
+      expect(iconWrapper?.tagName).toBe('SPAN');
+      expect(iconWrapper).toHaveAttribute('aria-hidden', 'true');
+      expect(iconWrapper).toContainElement(screen.getByTestId('icon'));
+    }
+
+    test('renders the icon before the label on a button', () => {
+      render(<Button icon={icon}>SAVE</Button>);
+
+      expectIconFirst(screen.getByRole('button', { name: 'SAVE' }));
+    });
+
+    test('renders the icon before the label on a route link', async () => {
+      render(
+        <Button
+          to="/chat"
+          icon={icon}
+        >
+          TALK
+        </Button>,
+        { route: '/' },
+      );
+
+      expectIconFirst(await screen.findByRole('link', { name: 'TALK' }));
+    });
+
+    test('renders the icon before the label on an external link', () => {
+      render(
+        <Button
+          href="https://example.com"
+          icon={icon}
+        >
+          SOURCE
+        </Button>,
+      );
+
+      expectIconFirst(screen.getByRole('link', { name: 'SOURCE' }));
+    });
+
+    test('renders the icon before the label on a disabled link', () => {
+      render(
+        <Button
+          href="https://example.com"
+          icon={icon}
+          disabled
+        >
+          SOURCE
+        </Button>,
+      );
+
+      expectIconFirst(screen.getByText('SOURCE').closest('[aria-disabled]') as HTMLElement);
+    });
+  });
 });
