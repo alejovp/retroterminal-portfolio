@@ -40,7 +40,7 @@ describe('ConfirmModal', () => {
   });
 
   test('works through openModal', async () => {
-    const opened: { answer?: Promise<boolean> } = {};
+    const opened: { answer?: Promise<boolean | undefined> } = {};
 
     await act(async () => {
       opened.answer = openModal(ConfirmModal, { title: 'ARE_YOU_SURE', message: 'Proceed?' });

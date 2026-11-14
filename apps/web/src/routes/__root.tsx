@@ -22,7 +22,7 @@ function RootLayout() {
   }, [queryClient]);
 
   useEffect(() => {
-    const unsubscribe = router.subscribe('onBeforeNavigate', (event) => {
+    const unsubscribe = router.subscribe('onResolved', (event) => {
       if (event.pathChanged) {
         closeAllModals();
       }

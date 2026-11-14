@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, spyOn } from 'bun:test';
-import { cleanup } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { closeAllModals } from '../src/components/shared/Modal/open-modal';
 
@@ -15,7 +15,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAllModals();
+  act(() => {
+    closeAllModals();
+  });
   cleanup();
   mock.restore();
 });

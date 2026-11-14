@@ -33,6 +33,22 @@ beforeAll(() => {
 
 afterAll(() => rmSync(tmpDir, { recursive: true, force: true }));
 
+function readEntryAndOtherChunks() {
+  const html = readFileSync(join(tmpDir, 'index.html'), 'utf8');
+  const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
+
+  if (!entry) {
+    throw new Error('index.html has no module entry script');
+  }
+
+  const entryCode = readFileSync(join(tmpDir, entry), 'utf8');
+  const otherChunks = walk(tmpDir, () => false)
+    .filter((file) => file.endsWith('.js') && !file.endsWith(entry))
+    .map((file) => readFileSync(file, 'utf8'));
+
+  return { entryCode, otherChunks };
+}
+
 describe('no client secrets', () => {
   test('production bundle contains no secrets', () => {
     expect(buildExitCode).toBe(0);
@@ -49,37 +65,15 @@ describe('no client secrets', () => {
     }
   });
 
-  test('the admin panel is a separate chunk from the entry', () => {
-    expect(buildExitCode).toBe(0);
-    const html = readFileSync(join(tmpDir, 'index.html'), 'utf8');
-    const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
-    expect(entry).toBeDefined();
-    const entryCode = readFileSync(join(tmpDir, entry!), 'utf8');
-    expect(entryCode).not.toContain('RESTRICTED_AREA');
-    const chunks = walk(tmpDir, () => false).filter(
-      (file) => file.endsWith('.js') && !file.endsWith(entry!),
-    );
-    expect(chunks.some((file) => readFileSync(file, 'utf8').includes('RESTRICTED_AREA'))).toBe(
-      true,
-    );
-  });
-
-  test('the 3D scene is a separate chunk from the entry', () => {
+  test.each([
+    ['the admin panel', 'RESTRICTED_AREA'],
+    ['the 3D scene', 'WebGLRenderer'],
+  ])('%s is a separate chunk from the entry', (_name, marker) => {
     expect(buildExitCode).toBe(0);
 
-    const html = readFileSync(join(tmpDir, 'index.html'), 'utf8');
-    const entry = html.match(/<script type="module"[^>]*src="\/?([^"]+)"/)?.[1];
+    const { entryCode, otherChunks } = readEntryAndOtherChunks();
 
-    expect(entry).toBeDefined();
-
-    const entryCode = readFileSync(join(tmpDir, entry!), 'utf8');
-
-    expect(entryCode).not.toContain('WebGLRenderer');
-
-    const chunks = walk(tmpDir, () => false).filter(
-      (file) => file.endsWith('.js') && !file.endsWith(entry!),
-    );
-
-    expect(chunks.some((file) => readFileSync(file, 'utf8').includes('WebGLRenderer'))).toBe(true);
+    expect(entryCode).not.toContain(marker);
+    expect(otherChunks.some((chunkCode) => chunkCode.includes(marker))).toBe(true);
   });
 });

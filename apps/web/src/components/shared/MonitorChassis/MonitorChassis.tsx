@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary/ErrorBoundary';
 
 const ThreeScene = lazy(async () => {
   const sceneModule = await import('@/components/shared/ThreeScene/ThreeScene');
@@ -18,9 +19,11 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
         {/* SCREEN APERTURE */}
         <div className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-hidden shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] border-[#151515]">
           {/* 3D Background */}
-          <Suspense fallback={null}>
-            <ThreeScene />
-          </Suspense>
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <ThreeScene />
+            </Suspense>
+          </ErrorBoundary>
 
           {/* SCREEN GLASS EFFECTS */}
           <div className="absolute inset-0 pointer-events-none z-40 rounded-[inherit]">

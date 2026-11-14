@@ -71,6 +71,10 @@ const PickerDemo: React.FC = () => {
   const pickSize = async () => {
     const size = await openModal(SizePicker, { title: 'SELECT_SIZE' });
 
+    if (size === undefined) {
+      return;
+    }
+
     setPicked(size);
   };
 

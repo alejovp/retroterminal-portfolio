@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@tests/test-utils';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'bun:test';
 import { Modal } from './Modal';
-import { ModalClosedError, closeAllModals, openModal, type ModalControlProps } from './open-modal';
+import { closeAllModals, openModal, type ModalControlProps } from './open-modal';
 
 interface ColourPickerProps extends ModalControlProps<string> {
   title: string;
@@ -137,30 +137,36 @@ describe('openModal', () => {
     expect(await outer).toBe('outer got cyan');
   });
 
-  test('closeAllModals rejects every open modal with ModalClosedError and removes them', async () => {
+  test('closeAllModals resolves every open modal with undefined and removes them at once', async () => {
     const { result: first } = await openInAct(() => openModal(ColourPicker, { title: 'FIRST' }));
     const { result: second } = await openInAct(() => openModal(ColourPicker, { title: 'SECOND' }));
 
-    const firstOutcome = first.then(
-      () => 'resolved',
-      (error: unknown) => error,
-    );
-    const secondOutcome = second.then(
-      () => 'resolved',
-      (error: unknown) => error,
-    );
-
     expect(screen.getAllByRole('dialog')).toHaveLength(2);
 
-    await act(async () => {
+    act(() => {
       closeAllModals();
     });
 
-    expect(await firstOutcome).toBeInstanceOf(ModalClosedError);
-    expect(await secondOutcome).toBeInstanceOf(ModalClosedError);
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await first).toBeUndefined();
+    expect(await second).toBeUndefined();
+  });
+
+  test('closeAllModals closes the newest modal first', async () => {
+    const closedOrder: string[] = [];
+    const { result: first } = await openInAct(() => openModal(ColourPicker, { title: 'FIRST' }));
+    const { result: second } = await openInAct(() => openModal(ColourPicker, { title: 'SECOND' }));
+
+    const firstClosed = first.then(() => closedOrder.push('FIRST'));
+    const secondClosed = second.then(() => closedOrder.push('SECOND'));
+
+    act(() => {
+      closeAllModals();
     });
+
+    await Promise.all([firstClosed, secondClosed]);
+
+    expect(closedOrder).toEqual(['SECOND', 'FIRST']);
   });
 
   test('closeAllModals leaves already settled modals alone', async () => {

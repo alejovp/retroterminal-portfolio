@@ -10,7 +10,7 @@ import { formatTags, parseTags } from '@/services/tags';
 import { Alert } from '@/components/shared/Alert/Alert';
 import { Button } from '@/components/shared/Button/Button';
 import { ConfirmModal } from '@/components/shared/ConfirmModal/ConfirmModal';
-import { ModalClosedError, openModal } from '@/components/shared/Modal/open-modal';
+import { openModal } from '@/components/shared/Modal/open-modal';
 import { Panel } from '@/components/shared/Panel/Panel';
 import { TextArea } from '@/components/shared/TextArea/TextArea';
 import { TextField } from '@/components/shared/TextField/TextField';
@@ -81,22 +81,12 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
   };
 
   const handleDelete = async (project: Project) => {
-    let confirmed = false;
-
-    try {
-      confirmed = await openModal(ConfirmModal, {
-        title: 'CONFIRM_DELETION',
-        message: `ERASE "${project.title}" FROM THE ARCHIVE?`,
-        confirmLabel: 'DELETE',
-        color: 'danger',
-      });
-    } catch (error) {
-      if (error instanceof ModalClosedError) {
-        return;
-      }
-
-      throw error;
-    }
+    const confirmed = await openModal(ConfirmModal, {
+      title: 'CONFIRM_DELETION',
+      message: `ERASE "${project.title}" FROM THE ARCHIVE?`,
+      confirmLabel: 'DELETE',
+      color: 'danger',
+    });
 
     if (!confirmed) {
       return;

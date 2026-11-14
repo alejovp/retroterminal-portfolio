@@ -10,17 +10,12 @@ type ModalResult<Props> = Props extends ModalControlProps<infer Result> ? Result
 
 type OwnProps<Props> = Omit<Props, keyof ModalControlProps<unknown>>;
 
-export class ModalClosedError extends Error {
-  constructor() {
-    super('The modal was closed before it answered');
-    this.name = 'ModalClosedError';
-  }
-}
-
 const openModalClosers = new Set<() => void>();
 
 export function closeAllModals(): void {
-  for (const closeModal of openModalClosers) {
+  const newestFirst = Array.from(openModalClosers).reverse();
+
+  for (const closeModal of newestFirst) {
     closeModal();
   }
 }
@@ -28,42 +23,50 @@ export function closeAllModals(): void {
 export function openModal<Props extends ModalControlProps<never>>(
   Component: React.ComponentType<Props>,
   props: OwnProps<Props>,
-): Promise<ModalResult<Props>> {
-  return new Promise<ModalResult<Props>>((resolve, reject) => {
+): Promise<ModalResult<Props> | undefined> {
+  return new Promise<ModalResult<Props> | undefined>((resolve, reject) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
     const root = createRoot(container);
     let isSettled = false;
 
-    const unmountLater = () => {
-      queueMicrotask(() => {
-        root.unmount();
-        container.remove();
-      });
+    const removeModal = () => {
+      root.unmount();
+      container.remove();
     };
 
-    const settle = (finish: () => void) => {
+    const onResolve = (result: ModalResult<Props>) => {
       if (isSettled) {
         return;
       }
 
       isSettled = true;
       openModalClosers.delete(closeFromOutside);
-      finish();
-      unmountLater();
-    };
-
-    const onResolve = (result: ModalResult<Props>) => {
-      settle(() => resolve(result));
+      resolve(result);
+      queueMicrotask(removeModal);
     };
 
     const onReject = (reason?: unknown) => {
-      settle(() => reject(reason));
+      if (isSettled) {
+        return;
+      }
+
+      isSettled = true;
+      openModalClosers.delete(closeFromOutside);
+      reject(reason);
+      queueMicrotask(removeModal);
     };
 
     function closeFromOutside() {
-      settle(() => reject(new ModalClosedError()));
+      if (isSettled) {
+        return;
+      }
+
+      isSettled = true;
+      openModalClosers.delete(closeFromOutside);
+      resolve(undefined);
+      removeModal();
     }
 
     openModalClosers.add(closeFromOutside);
