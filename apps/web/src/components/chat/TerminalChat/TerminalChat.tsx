@@ -55,7 +55,7 @@ export const TerminalChat: React.FC = () => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages.length]);
 
   useEffect(() => {
     return () => {
@@ -186,18 +186,18 @@ export const TerminalChat: React.FC = () => {
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 font-mono text-xs md:text-base scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-transparent">
-        {messages.map((msg, idx) => {
-          const isReplyInProgress = replyInProgress !== null && idx === messages.length - 1;
+        {messages.map((message, index) => {
+          const isReplyInProgress = replyInProgress !== null && index === messages.length - 1;
 
           if (isReplyInProgress) {
             return (
               <TypewriterMessage
-                key={idx}
-                {...bubbleStyleFor(msg.role)}
-                timestamp={msg.timestamp}
-                text={msg.text}
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                text={message.text}
                 complete={replyInProgress.complete}
-                footerLines={replyFooterLines(msg)}
+                footerLines={replyFooterLines(message)}
                 shownLengthRef={shownLengthRef}
                 onReveal={followTyping}
                 onTypingDone={handleTypingDone}
@@ -205,27 +205,27 @@ export const TerminalChat: React.FC = () => {
             );
           }
 
-          if (greetingTyping && idx === 0) {
+          if (greetingTyping && index === 0) {
             return (
               <TypewriterMessage
-                key={idx}
-                {...bubbleStyleFor(msg.role)}
-                timestamp={msg.timestamp}
-                text={msg.text}
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                text={message.text}
                 complete
                 onTypingDone={handleGreetingTyped}
               />
             );
           }
 
-          if (msg.text || msg.details || msg.stopped) {
+          if (message.text || message.details || message.stopped) {
             return (
               <ChatMessage
-                key={idx}
-                {...bubbleStyleFor(msg.role)}
-                timestamp={msg.timestamp}
-                message={msg.text}
-                footerLines={replyFooterLines(msg)}
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                message={message.text}
+                footerLines={replyFooterLines(message)}
               />
             );
           }

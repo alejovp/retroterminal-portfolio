@@ -51,6 +51,16 @@ export function sliceWholeCharacters(text: string, length: number): string {
   return text.slice(0, length);
 }
 
+export function revealTargetLength(text: string, complete: boolean): number {
+  const lastCodeUnit = text.charCodeAt(text.length - 1);
+
+  if (!complete && lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+    return text.length - 1;
+  }
+
+  return text.length;
+}
+
 export function typedLength(progress: TypewriterProgress): number {
   return Math.floor(progress.position);
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   TYPEWRITER_START,
   advanceTypewriter,
+  revealTargetLength,
   sliceWholeCharacters,
   typedLength,
   type TypewriterProgress,
@@ -34,15 +35,17 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   const progressRef = useRef<TypewriterProgress>(TYPEWRITER_START);
   const typingDoneReportedRef = useRef(false);
   const onRevealRef = useRef(onReveal);
-  const textLengthRef = useRef(text.length);
+  const targetLength = revealTargetLength(text, complete);
+  const targetLengthRef = useRef(targetLength);
 
-  const shownLength = reducedMotion ? text.length : Math.min(revealedLength, text.length);
-  const behind = shownLength < text.length;
+  const shownLength = reducedMotion ? targetLength : Math.min(revealedLength, targetLength);
+  const shownText = sliceWholeCharacters(text, shownLength);
+  const behind = shownLength < targetLength;
   const typingDone = complete && shownLength === text.length;
 
   useEffect(() => {
-    textLengthRef.current = text.length;
-  }, [text]);
+    targetLengthRef.current = targetLength;
+  }, [targetLength]);
 
   useEffect(() => {
     onRevealRef.current = onReveal;
@@ -69,7 +72,7 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       previousTimestamp = timestamp;
       progressRef.current = advanceTypewriter(
         progressRef.current,
-        textLengthRef.current,
+        targetLengthRef.current,
         elapsedMs,
       );
 
@@ -81,7 +84,6 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
         }
 
         setRevealedLength(lengthAfter);
-        onRevealRef.current?.();
       }
 
       frameHandle = window.requestAnimationFrame(runFrame);
@@ -93,13 +95,19 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   }, [behind, shownLengthRef]);
 
   useEffect(() => {
+    if (shownLength > 0 || typingDone) {
+      onRevealRef.current?.();
+    }
+  }, [shownLength, typingDone]);
+
+  useEffect(() => {
     if (typingDone && !typingDoneReportedRef.current) {
       typingDoneReportedRef.current = true;
       onTypingDone?.();
     }
   }, [typingDone, onTypingDone]);
 
-  if (shownLength === 0 && !complete) {
+  if (shownText.length === 0 && !complete) {
     return (
       <div className="flex justify-start">
         <div className="text-green-500 animate-pulse text-xs md:text-sm">{'>'} THINKING...</div>
@@ -110,14 +118,14 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   const shownFooterLines = typingDone ? footerLines : undefined;
   const hasFooterLines = shownFooterLines !== undefined && shownFooterLines.length > 0;
 
-  if (shownLength === 0 && !hasFooterLines) {
+  if (shownText.length === 0 && !hasFooterLines) {
     return null;
   }
 
   return (
     <ChatMessage
       {...messageProps}
-      message={sliceWholeCharacters(text, shownLength)}
+      message={shownText}
       footerLines={shownFooterLines}
     />
   );

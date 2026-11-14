@@ -9,7 +9,7 @@ import {
   stubReducedMotion,
   waitFor,
 } from '@tests/test-utils';
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { encodeChatEvent, type ChatStreamEvent } from '@portfolio/shared/chat-stream';
 import { GREETING } from '@/services/chat-session';
 import { useChatMessages } from '../ChatSessionProvider/ChatSessionProvider';
@@ -490,5 +490,36 @@ describe('TerminalChat typewriter', () => {
     expect(screen.getByText(LONG_REPLY)).toBeInTheDocument();
     expect(screen.getByText('THOUGHT FOR 1 S · MODEL')).toBeInTheDocument();
     expect(screen.queryByText('[STOPPED]')).not.toBeInTheDocument();
+  });
+
+  test('streaming a reply follows the bottom without a smooth scroll per delta', async () => {
+    const frames = stubAnimationFrames();
+    const scrollIntoView = spyOn(Element.prototype, 'scrollIntoView');
+    const reply = openStream();
+    const calls = stubFetch(() => reply.response);
+    const { user } = render(<TerminalChat />);
+
+    const smoothScrollCount = () =>
+      scrollIntoView.mock.calls.filter(([options]) => {
+        return typeof options === 'object' && options.behavior === 'smooth';
+      }).length;
+    const instantScrollCount = () =>
+      scrollIntoView.mock.calls.filter(([options]) => {
+        return typeof options === 'object' && options.block === 'end';
+      }).length;
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+
+    const smoothScrollsForAddedMessages = smoothScrollCount();
+
+    for (const chunk of ['First part. ', 'Second part. ', 'Third part. ', 'Fourth part.']) {
+      reply.send({ type: 'delta', text: chunk });
+      await flushStream();
+      frames.advance(100);
+    }
+
+    expect(smoothScrollCount()).toBe(smoothScrollsForAddedMessages);
+    expect(instantScrollCount()).toBeGreaterThan(0);
   });
 });

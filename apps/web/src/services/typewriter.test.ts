@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   advanceTypewriter,
+  revealTargetLength,
   sliceWholeCharacters,
   TYPEWRITER_START,
   typedLength,
@@ -65,5 +66,19 @@ describe('sliceWholeCharacters', () => {
 
   test('keeps a whole emoji', () => {
     expect(sliceWholeCharacters('Hi 😀 there', 5)).toBe('Hi 😀');
+  });
+});
+
+describe('revealTargetLength', () => {
+  test('leaves out a last half emoji while the text is streaming', () => {
+    expect(revealTargetLength('Hi \uD83D', false)).toBe(3);
+  });
+
+  test('counts every code unit once the text is complete', () => {
+    expect(revealTargetLength('Hi \uD83D', true)).toBe(4);
+  });
+
+  test('counts a whole emoji at the end', () => {
+    expect(revealTargetLength('Hi 😀', false)).toBe(5);
   });
 });

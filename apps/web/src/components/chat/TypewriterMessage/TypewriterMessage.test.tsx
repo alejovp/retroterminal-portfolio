@@ -216,4 +216,150 @@ describe('TypewriterMessage', () => {
 
     expect(shownText().length).toBeGreaterThan(lengthBefore);
   });
+
+  it('keeps the thinking line until a whole emoji is shown', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const shownLengthRef = { current: 0 };
+    render(
+      <TypewriterMessage
+        {...baseProps}
+        text="😀"
+        complete={false}
+        shownLengthRef={shownLengthRef}
+      />,
+    );
+
+    frames.advance(48);
+
+    expect(shownLengthRef.current).toBe(1);
+
+    expect(screen.getByText('> THINKING...')).toBeInTheDocument();
+    expect(document.querySelector('.whitespace-pre-wrap')).toBeNull();
+  });
+
+  it('waits for the other half of an emoji while streaming', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const onTypingDone = mock();
+    const { rerender } = render(
+      <TypewriterMessage
+        {...baseProps}
+        text={'Hi \uD83D'}
+        complete={false}
+        onTypingDone={onTypingDone}
+      />,
+    );
+
+    frames.advance(5000);
+
+    expect(shownText()).toBe('Hi ');
+    expect(onTypingDone).not.toHaveBeenCalled();
+
+    rerender(
+      <TypewriterMessage
+        {...baseProps}
+        text="Hi 😀"
+        complete={false}
+        onTypingDone={onTypingDone}
+      />,
+    );
+    frames.advance(5000);
+
+    expect(shownText()).toBe('Hi 😀');
+  });
+
+  it('finishes typing a complete text that ends in half an emoji', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const onTypingDone = mock();
+    render(
+      <TypewriterMessage
+        {...baseProps}
+        text={'Hi \uD83D'}
+        onTypingDone={onTypingDone}
+      />,
+    );
+
+    frames.advance(5000);
+
+    expect(onTypingDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onReveal as frames reveal text', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const onReveal = mock();
+    render(
+      <TypewriterMessage
+        {...baseProps}
+        complete={false}
+        onReveal={onReveal}
+      />,
+    );
+
+    frames.advance(100);
+
+    const callsAfterFirstFrames = onReveal.mock.calls.length;
+
+    expect(callsAfterFirstFrames).toBeGreaterThan(0);
+
+    frames.advance(100);
+
+    expect(onReveal.mock.calls.length).toBeGreaterThan(callsAfterFirstFrames);
+  });
+
+  it('calls onReveal when the text grows with reduced motion', () => {
+    stubAnimationFrames();
+    stubReducedMotion(true);
+    const onReveal = mock();
+    const { rerender } = render(
+      <TypewriterMessage
+        {...baseProps}
+        text="HELLO"
+        complete={false}
+        onReveal={onReveal}
+      />,
+    );
+
+    const callsBeforeGrowth = onReveal.mock.calls.length;
+
+    rerender(
+      <TypewriterMessage
+        {...baseProps}
+        complete={false}
+        onReveal={onReveal}
+      />,
+    );
+
+    expect(onReveal.mock.calls.length).toBeGreaterThan(callsBeforeGrowth);
+  });
+
+  it('calls onReveal when the footer lines appear', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const onReveal = mock();
+    const { rerender } = render(
+      <TypewriterMessage
+        {...baseProps}
+        complete={false}
+        onReveal={onReveal}
+      />,
+    );
+
+    frames.advance(5000);
+
+    const callsBeforeDone = onReveal.mock.calls.length;
+
+    rerender(
+      <TypewriterMessage
+        {...baseProps}
+        footerLines={['DETAILS']}
+        onReveal={onReveal}
+      />,
+    );
+
+    expect(screen.getByText('DETAILS')).toBeInTheDocument();
+    expect(onReveal.mock.calls.length).toBeGreaterThan(callsBeforeDone);
+  });
 });
