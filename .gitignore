@@ -26,3 +26,5 @@ storybook-static
 *.sw?
 apps/api/knowledge/portfolio.md
 .claude/worktrees/
+.playwright-mcp/
+.superpowers/

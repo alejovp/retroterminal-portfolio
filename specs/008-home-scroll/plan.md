@@ -95,7 +95,7 @@
 
 ### Task 5: Docs and browser verification
 
-**Files:** Modify `apps/web/AGENTS.md` (Home layout and decisions: replace the boot-lines decision with the scroll story, `home-scroll.css`, the motion gate, `container-type: size` on `main`), `MEMORY.md` (spec 008 line; typewriter numbering clash note), `specs/008-home-scroll/spec.md` (status).
+**Files:** Modify `apps/web/AGENTS.md` (Home layout and decisions: replace the boot-lines decision with the scroll story, `home-scroll.css`, the motion gate, `container-type: size` on `main`), `MEMORY.md` (spec 008 line), `specs/008-home-scroll/spec.md` (status).
 
 - [ ] **Step 1:** Update docs.
 - [ ] **Step 2:** `bun run test && bun run typecheck && bun run lint && bun run format:check && bun run build` → all PASS, 0 lint warnings.
