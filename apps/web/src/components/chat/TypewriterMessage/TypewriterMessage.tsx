@@ -33,9 +33,15 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   const progressRef = useRef<TypewriterProgress>(TYPEWRITER_START);
   const typingDoneReportedRef = useRef(false);
   const onRevealRef = useRef(onReveal);
+  const textLengthRef = useRef(text.length);
 
   const shownLength = reducedMotion ? text.length : Math.min(revealedLength, text.length);
+  const behind = shownLength < text.length;
   const typingDone = complete && shownLength === text.length;
+
+  useEffect(() => {
+    textLengthRef.current = text.length;
+  }, [text]);
 
   useEffect(() => {
     onRevealRef.current = onReveal;
@@ -48,7 +54,7 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   }, [shownLength, shownLengthRef]);
 
   useEffect(() => {
-    if (reducedMotion || typedLength(progressRef.current) >= text.length) {
+    if (!behind) {
       return;
     }
 
@@ -60,7 +66,11 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       const lengthBefore = typedLength(progressRef.current);
 
       previousTimestamp = timestamp;
-      progressRef.current = advanceTypewriter(progressRef.current, text.length, elapsedMs);
+      progressRef.current = advanceTypewriter(
+        progressRef.current,
+        textLengthRef.current,
+        elapsedMs,
+      );
 
       const lengthAfter = typedLength(progressRef.current);
 
@@ -73,15 +83,13 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
         onRevealRef.current?.();
       }
 
-      if (lengthAfter < text.length) {
-        frameHandle = window.requestAnimationFrame(runFrame);
-      }
+      frameHandle = window.requestAnimationFrame(runFrame);
     };
 
     frameHandle = window.requestAnimationFrame(runFrame);
 
     return () => window.cancelAnimationFrame(frameHandle);
-  }, [text, reducedMotion, shownLengthRef]);
+  }, [behind, shownLengthRef]);
 
   useEffect(() => {
     if (typingDone && !typingDoneReportedRef.current) {

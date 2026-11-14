@@ -160,4 +160,61 @@ describe('TypewriterMessage', () => {
     expect(cancelFrame).toHaveBeenCalled();
     expect(() => frames.advance(1000)).not.toThrow();
   });
+
+  it('types text that grows after it caught up', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const { rerender } = render(
+      <TypewriterMessage
+        {...baseProps}
+        text="HELLO"
+        complete={false}
+      />,
+    );
+
+    frames.advance(5000);
+
+    expect(shownText()).toBe('HELLO');
+
+    rerender(
+      <TypewriterMessage
+        {...baseProps}
+        text={TEXT}
+        complete={false}
+      />,
+    );
+    frames.advance(5000);
+
+    expect(shownText()).toBe(TEXT);
+  });
+
+  it('keeps typing when text grows faster than a frame', () => {
+    const frames = stubAnimationFrames();
+    stubReducedMotion(false);
+    const { rerender } = render(
+      <TypewriterMessage
+        {...baseProps}
+        text="HELLO"
+        complete={false}
+      />,
+    );
+
+    frames.advance(5000);
+
+    const lengthBefore = shownText().length;
+
+    for (const length of [10, 15, 20, 25]) {
+      rerender(
+        <TypewriterMessage
+          {...baseProps}
+          text={TEXT.slice(0, length)}
+          complete={false}
+        />,
+      );
+    }
+
+    frames.advance(200);
+
+    expect(shownText().length).toBeGreaterThan(lengthBefore);
+  });
 });
