@@ -12,6 +12,7 @@ Replies should look like a terminal typing them out. Today the reasoning model t
 ## Goals
 
 - Each new `SYS_99` reply is revealed character by character at a steady pace, starting as soon as its first text arrives.
+- The greeting is typed out the same way on the first visit to `/chat` after the page loads.
 - The pace speeds up when the reveal falls far behind the text received, so a long reply never keeps the visitor waiting long after it has arrived.
 - The reply details lines (spec 006) appear once the typing finishes, not before.
 - `STOP` during the typing keeps exactly the text already shown, followed by `[STOPPED]`.
@@ -20,7 +21,7 @@ Replies should look like a terminal typing them out. Today the reasoning model t
 ## Non-goals
 
 - Any API, shared package or wire protocol change. The reveal is web-only.
-- Animating the greeting, user messages, error lines or replies that are already finished (for example when the visitor comes back to `/chat`).
+- Animating user messages, error lines, replies that are already finished, or the greeting again (for example when the visitor comes back to `/chat`).
 - A blinking cursor, typing sounds or per-character effects.
 - A setting to turn the effect off, other than the reduced-motion preference.
 
@@ -43,7 +44,8 @@ This work fails, even if it runs, when:
 
 ## Behaviour
 
-- **Which reply:** only the `SYS_99` reply in progress (the one started by the current `handleSubmit`). Every other message renders in full, as today.
+- **Which reply:** only the `SYS_99` reply in progress (the one started by the current `handleSubmit`), and the greeting on its first showing. Every other message renders in full, as today.
+- **Greeting:** typed with the same pace rule from the moment `TerminalChat` first mounts after a page load. Its whole text counts as backlog, so it finishes in about 2–3 s. A flag in the chat store records that it has been shown, so it renders in full when the visitor comes back to `/chat`; a page reload types it again. The input works while it types; sending a message shows the rest of the greeting at once. It has no details lines and is never sent to the API, so nothing is cut. _(My call.)_
 - **Pace:** a base rate of 50 characters per second. When the hidden backlog (received minus shown) is large, the rate rises so the backlog is shown within about 2 s. In other words: `rate = max(50, backlog / 2 s)`. _(My call; the numbers are constants that can be tuned in review.)_
 - **Timing:** driven by `requestAnimationFrame`, advancing by elapsed time, so the pace stays the same whatever the frame rate is, and a background tab catches up when it returns.
 - **Thinking line:** `> THINKING...` shows until the first character is shown (today: until the first text arrives).
@@ -58,7 +60,7 @@ This work fails, even if it runs, when:
 ## Web (`apps/web/src/`)
 
 - `services/typewriter.ts` (new, pure, no React): the reveal step, e.g. `nextShownLength(shown, received, elapsedMs): number`, and the rate constants. Tested without a DOM or timers.
-- `services/chat-session.ts`: a pure helper to cut the last `model` message to a given length and mark it stopped (the existing `markStopped` keeps its current behaviour for a stop with nothing shown).
+- `services/chat-session.ts`: a pure helper to cut the last `model` message to a given length and mark it stopped (the existing `markStopped` keeps its current behaviour for a stop with nothing shown). `createChatStore` gains the "greeting shown" flag (read and set through the store, kept for the page's lifetime like the conversation).
 - `components/chat/TerminalChat`: holds the shown length of the reply in progress, runs the animation frame loop while it is behind, passes the shown prefix to `ChatMessage`, and delays the footer lines and the end of "in progress" as described above. Reads the reduced-motion preference with `window.matchMedia`.
 - `ChatMessage` is unchanged: it already renders whatever `message` and `footerLines` it is given.
 
@@ -74,8 +76,8 @@ This work fails, even if it runs, when:
 | File | Checks |
 | --- | --- |
 | `services/typewriter.test.ts` | Base rate over a given elapsed time; catch-up rate with a large backlog; never past the received length; no change when caught up; a long gap (background tab) catches up fully |
-| `services/chat-session.test.ts` | Cutting the last reply to the shown length and marking it stopped; no change to other messages |
-| `TerminalChat.test.tsx` | A streamed reply ends with its full text and then its details lines; details lines are not shown while the text is still being typed; `STOP` mid-typing keeps the shown prefix and `[STOPPED]`, and the next request sends only that prefix; with reduced motion the text appears at once; existing tests still pass (with reduced motion stubbed on, or by advancing the frame loop) |
+| `services/chat-session.test.ts` | Cutting the last reply to the shown length and marking it stopped; no change to other messages; the greeting flag starts unset and stays set once set |
+| `TerminalChat.test.tsx` | A streamed reply ends with its full text and then its details lines; details lines are not shown while the text is still being typed; `STOP` mid-typing keeps the shown prefix and `[STOPPED]`, and the next request sends only that prefix; with reduced motion the text appears at once; the greeting types on the first mount, renders in full on a remount, and finishes at once when a message is sent; existing tests still pass (with reduced motion stubbed on, or by advancing the frame loop) |
 
 ## Documentation
 
@@ -86,8 +88,9 @@ This work fails, even if it runs, when:
 
 1. `bun run test`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run format:check` pass.
 2. Locally (`bun run dev`), a reply types out at a steady pace, a long reply finishes within about 2 s of fully arriving, and the details lines appear when the typing ends.
-3. `STOP` during typing keeps the shown text with `[STOPPED]`, and the next question is answered without the hidden rest of the reply.
-4. With "reduce motion" turned on in the OS, replies appear as they arrive.
+3. The greeting types out on the first visit to `/chat` and shows in full after navigating away and back.
+4. `STOP` during typing keeps the shown text with `[STOPPED]`, and the next question is answered without the hidden rest of the reply.
+5. With "reduce motion" turned on in the OS, replies appear as they arrive.
 
 ## Left to the builder
 
