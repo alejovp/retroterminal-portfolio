@@ -39,6 +39,7 @@ export const TerminalChat: React.FC = () => {
   const [replyInProgress, setReplyInProgress] = useState<ReplyInProgress | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const shownLengthRef = useRef(0);
+  const pendingErrorLineRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const busy = replyInProgress !== null;
@@ -58,6 +59,15 @@ export const TerminalChat: React.FC = () => {
 
   useEffect(() => {
     return () => {
+      const pendingErrorLine = pendingErrorLineRef.current;
+
+      if (pendingErrorLine !== null) {
+        pendingErrorLineRef.current = null;
+        setMessages((prev) => finishWithError(prev, pendingErrorLine, new Date()));
+
+        return;
+      }
+
       if (!abortRef.current || abortRef.current.signal.aborted) {
         return;
       }
@@ -77,6 +87,7 @@ export const TerminalChat: React.FC = () => {
       controller.abort();
     }
 
+    pendingErrorLineRef.current = null;
     setMessages((prev) => stopAtShownLength(prev, shownLengthRef.current));
     setReplyInProgress(null);
   };
@@ -88,6 +99,7 @@ export const TerminalChat: React.FC = () => {
       setMessages((prev) => finishWithError(prev, errorLine, new Date()));
     }
 
+    pendingErrorLineRef.current = null;
     setReplyInProgress(null);
   };
 
@@ -142,6 +154,7 @@ export const TerminalChat: React.FC = () => {
       }
 
       if (received) {
+        pendingErrorLineRef.current = text;
         setReplyInProgress({ complete: true, errorLine: text });
 
         return;

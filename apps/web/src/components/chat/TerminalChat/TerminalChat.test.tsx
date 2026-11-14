@@ -453,6 +453,25 @@ describe('TerminalChat typewriter', () => {
     expect(screen.getByText(LONG_REPLY)).toBeInTheDocument();
   });
 
+  test('leaving while an error waits for typing keeps the text and the error line', async () => {
+    const frames = stubAnimationFrames();
+    const reply = openStream();
+    const calls = stubFetch(() => reply.response);
+    const { user, rerender } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    reply.send({ type: 'delta', text: LONG_REPLY });
+    reply.send({ type: 'error', error: 'UPSTREAM_ERROR' });
+    await flushStream();
+    frames.advance(100);
+    rerender(<></>);
+    rerender(<TerminalChat />);
+
+    expect(screen.getByText(LONG_REPLY)).toBeInTheDocument();
+    expect(screen.getAllByText('ERR: CONNECTION_LOST.')).toHaveLength(1);
+  });
+
   test('leaving mid-typing keeps the full reply with its details', async () => {
     const frames = stubAnimationFrames();
     const reply = openStream();
