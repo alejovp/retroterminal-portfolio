@@ -1,6 +1,7 @@
 import { jsonResponse, render, screen, sseResponse, stubFetch } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
 import { encodeChatEvent, type ChatStreamEvent } from '@portfolio/shared/chat-stream';
+import { useChatMessages } from '../ChatSessionProvider/ChatSessionProvider';
 import { TerminalChat } from './TerminalChat';
 
 const input = () => screen.getByPlaceholderText('ENTER COMMAND...');
@@ -20,6 +21,12 @@ function openStream() {
   };
 
   return { response: new Response(body), send };
+}
+
+function SessionProbe() {
+  const [messages] = useChatMessages();
+
+  return <div data-testid="session-roles">{messages.map((message) => message.role).join(',')}</div>;
 }
 
 describe('TerminalChat', () => {
@@ -175,19 +182,46 @@ describe('TerminalChat', () => {
 
   test('unmounting mid-reply drops the empty reply without STOPPED', async () => {
     stubFetch(() => sseResponse([], { pings: true }));
-    const { user, rerender } = render(<TerminalChat />);
+    const { user, rerender } = render(
+      <>
+        <SessionProbe />
+        <TerminalChat />
+      </>,
+    );
 
     await user.type(input(), 'hello{Enter}');
     await screen.findByText('> THINKING...');
 
-    rerender(<div />);
-    rerender(<TerminalChat />);
+    expect(screen.getByTestId('session-roles').textContent).toBe('model,user,model');
+
+    rerender(<SessionProbe />);
+
+    expect(screen.getByTestId('session-roles').textContent).toBe('model,user');
+
+    rerender(
+      <>
+        <SessionProbe />
+        <TerminalChat />
+      </>,
+    );
 
     expect(screen.getByText('hello')).toBeInTheDocument();
-    expect(screen.getAllByText(/^SYS_99/)).toHaveLength(1);
     expect(screen.queryByText('[STOPPED]')).not.toBeInTheDocument();
     expect(screen.queryByText(/^ERR:/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  test('pressing Enter while a reply is streaming sends nothing', async () => {
+    const calls = stubFetch(() => sseResponse([{ type: 'delta', text: 'Partial' }]));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'first{Enter}');
+    await screen.findByText('Partial');
+    await user.type(input(), 'second{Enter}');
+
+    expect(calls).toHaveLength(1);
+    expect(screen.queryByText('second')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'STOP' })).toBeInTheDocument();
   });
 
   test('an error event after text keeps the text and adds the connection lost line', async () => {
