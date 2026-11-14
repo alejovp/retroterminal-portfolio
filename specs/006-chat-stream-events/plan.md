@@ -10,7 +10,7 @@
 
 **Spec:** `specs/006-chat-stream-events/spec.md`
 
-**Status:** not started, on `feat/chat-token-usage`.
+**Status:** implemented; the local `bun run dev` walkthrough and the production check are left to the owner.
 
 ## Global Constraints
 

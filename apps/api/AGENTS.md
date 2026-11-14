@@ -19,6 +19,7 @@ The Bun + Hono API for chat, content and admin. Repo-wide commands, configuratio
 - `src/scripts/`: `seed.ts`, `hash-password.ts`
 - `src/test/setup-app.ts`: shared test helper that builds the app with a test database
 - Routes: `GET /api/health`, `POST /api/chat`, public content reads and session-protected admin routes
+- Chat stream: `POST /api/chat` answers `text/event-stream` (`Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no`) with `delta` events (`{ text }`), at most one `error` event, and one final `done` event carrying `finishReason`, `model`, and optional `thinkingMs` and `usage`; a `: ping` comment is sent at once and every 10 s without an event. The format, `encodeChatEvent` and the parser live in `packages/shared/src/chat-stream.ts` (shared with the web); the API side is `modules/chat/chat-response-stream.ts` (events, heartbeat, `done` details), fed by the provider's reply parts (`chat-provider.ts`, `openai-chat-provider.ts`); the request log (`chat-request-log.ts`) logs each chat request once, with usage when known. Spec: `specs/006-chat-stream-events/`
 - `knowledge/portfolio.md` is the private chatbot knowledge (gitignored); `portfolio.example.md` is the template
 
 ## Module file roles

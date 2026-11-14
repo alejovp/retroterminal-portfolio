@@ -22,7 +22,8 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
   - `archive-status.ts` + `use-archive-status.ts`: waking-up / offline / empty states, rendered by `components/shared/ArchiveStatus`
   - `tags.ts` and `error-line.ts`: helpers for the Admin panel (`components/admin/*`)
   - `chat-session.ts` + `components/chat/ChatSessionProvider`: the chat conversation kept across navigation (memory only)
-  - `chat.ts`: streaming client for `POST /api/chat`
+  - `chat.ts`: streaming client for `POST /api/chat`; reads the SSE events (format and parser in `@portfolio/shared/chat-stream`) and yields `delta` and `done` events
+  - `reply-details-format.ts`: the footer lines under a reply (`THOUGHT FOR <n> S`, token counts, truncation and filter notes); `chat-session.ts` also holds the reply-details, `[STOPPED]` and token-total helpers
 
 ## Tests
 
@@ -38,7 +39,7 @@ Other components use these instead of writing their own button, field, panel, al
 - `TextField`, `TextArea` (label, optional hint, `amber`/`danger`), `Panel` (`single`/`double` border, optional title), `Alert` (`error`/`success`), `Tag`, `StatusMessage`
 - `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
 - Open modals with `openModal(Component, props)` from `components/shared/Modal/open-modal.tsx`: it renders the component with the props plus `onResolve`/`onReject` (`ModalControlProps<Result>`) and returns a promise settled by them, e.g. `await openModal(ConfirmModal, { title, message })`. No provider and no `open` prop. To open a modal from another modal, call `openModal` from it; don't write one `<Modal>` inside another's JSX. The component renders in its own React root without app context, so pass it what it needs through props. Use it instead of `window.confirm`/`alert`
-- `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`); `TerminalChat` maps each role to them
+- `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`, `footerLines`); `TerminalChat` maps each role to them
 
 ## Storybook
 

@@ -44,7 +44,7 @@ Specs 002 and 003 are listed for context only and get their own spec documents.
 | LLM client | Official `openai` SDK, Chat Completions, configurable `baseURL` | One API spoken by OpenRouter, Groq, Ollama, vLLM and others; switching provider is env-only |
 | Default provider | OpenRouter | Many models behind one key, spending limits, free models for development |
 | Provider boundary | `ChatProvider` interface in `apps/api` | Native SDK adapters can be added later as one file |
-| Replies | Streamed as plain text | Fits the terminal typing feel; lower perceived latency |
+| Replies | Streamed as plain text (now as server-sent events, see spec 006) | Fits the terminal typing feel; lower perceived latency |
 | Conversation state | Stateless server; the browser sends the last 10 turns | Nothing stored; works with a container that sleeps |
 | Knowledge storage | Markdown file read at startup; gitignored locally, a Render Secret File in production | Never shipped to the browser or committed |
 | Abuse protection | Per-IP rate limit, input caps, CORS allow-list, provider spending limit | Replaces App Check; no CAPTCHA (out of scope) |
@@ -103,7 +103,7 @@ Imported as `@portfolio/shared` (`workspace:*`). Exports:
 | Method | Path | Behavior |
 | --- | --- | --- |
 | `GET` | `/api/health` | `200 { ok: true }`. Wakes a sleeping container; used as Render's health check |
-| `POST` | `/api/chat` | Body validated by `chatRequestSchema`; streams the reply as `text/plain; charset=utf-8` |
+| `POST` | `/api/chat` | Body validated by `chatRequestSchema`; streams the reply as `text/plain; charset=utf-8` (replaced by `text/event-stream` events in spec 006) |
 
 Routes are chained on one Hono instance and `export type AppType` is exported for the client.
 
