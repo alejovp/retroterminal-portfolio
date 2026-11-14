@@ -1,6 +1,6 @@
 # Spec 006 — Chat stream events and reply details
 
-- Status: draft, awaiting approval
+- Status: approved 2026-11-14
 - Date: 2026-11-13
 - Branch: `feat/chat-token-usage`
 - Depends on: spec 001 (chat API and streaming client), spec 004 (component layout and tests), spec 005 (API modules), spec 007 (UI kit: `Button`, props-only `ChatMessage`)
