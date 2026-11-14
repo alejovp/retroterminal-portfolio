@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
+const rootRouteSource = readFileSync(join(root, 'src', 'routes', '__root.tsx'), 'utf8');
 const monitorChassisSource = readFileSync(
   join(root, 'src', 'components', 'shared', 'MonitorChassis', 'MonitorChassis.tsx'),
   'utf8',
@@ -36,5 +37,12 @@ describe('page load', () => {
       expect(url).toBe('/noise.svg');
     }
     expect(existsSync(join(root, 'public', 'noise.svg'))).toBe(true);
+  });
+
+  test('main is a size container for the home sections', () => {
+    const mainClasses = rootRouteSource.match(/<main className="([^"]+)"/)?.[1];
+
+    expect(mainClasses).toBeDefined();
+    expect(mainClasses).toContain('[container-type:size]');
   });
 });
