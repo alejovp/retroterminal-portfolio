@@ -6,6 +6,10 @@
   min-height: 100cqh;
 }
 
+.stack-section {
+  overflow-x: clip;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .hero-title {
@@ -45,6 +49,16 @@
         calc((var(--word-index) + 1) / var(--word-count) * 80%);
     }
 
+    .stack-row {
+      animation: row-slide-left linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .stack-row[data-direction="right"] {
+      animation-name: row-slide-right;
+    }
+
     .cta-item {
       animation: rise-in linear both;
       animation-timeline: view();
@@ -76,5 +90,25 @@
   from {
     transform: translateY(2rem);
     opacity: 0;
+  }
+}
+
+@keyframes row-slide-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes row-slide-right {
+  from {
+    transform: translateX(-25%);
+  }
+
+  to {
+    transform: translateX(0);
   }
 }
