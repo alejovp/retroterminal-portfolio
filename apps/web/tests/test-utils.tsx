@@ -1,6 +1,6 @@
 import React from 'react';
 import { spyOn } from 'bun:test';
-import { render, type RenderOptions } from '@testing-library/react';
+import { act, render, type RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -137,6 +137,59 @@ export function stubFetch(handler: (call: FetchCall) => Response | Promise<Respo
     return handler(call);
   }) as typeof fetch);
   return calls;
+}
+
+export function stubReducedMotion(reduce: boolean): void {
+  spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: reduce && query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+}
+
+const ANIMATION_FRAME_STEP_MS = 16;
+
+export function stubAnimationFrames(): { advance(ms: number): void } {
+  let clock = 0;
+  let nextHandle = 1;
+  let queue = new Map<number, FrameRequestCallback>();
+
+  spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
+    const handle = nextHandle;
+    nextHandle += 1;
+    queue.set(handle, callback);
+
+    return handle;
+  });
+  spyOn(window, 'cancelAnimationFrame').mockImplementation((handle: number) => {
+    queue.delete(handle);
+  });
+
+  return {
+    advance(ms: number) {
+      const frameCount = Math.ceil(ms / ANIMATION_FRAME_STEP_MS);
+
+      for (let frame = 0; frame < frameCount; frame += 1) {
+        clock += ANIMATION_FRAME_STEP_MS;
+        const dueCallbacks = [...queue.values()];
+        queue = new Map();
+
+        act(() => {
+          for (const callback of dueCallbacks) {
+            callback(clock);
+          }
+        });
+      }
+    },
+  };
 }
 
 export * from '@testing-library/react';
