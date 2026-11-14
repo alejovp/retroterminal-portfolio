@@ -1,6 +1,6 @@
 # Spec 008 — Chat typewriter reveal
 
-- Status: approved 2026-11-14
+- Status: implemented 2026-11-14
 - Date: 2026-11-14
 - Branch: `feat/chat-typewriter`
 - Depends on: spec 004 (component layout and tests), spec 006 (chat SSE events, reply details, `STOP`), spec 007 (props-only `ChatMessage`)

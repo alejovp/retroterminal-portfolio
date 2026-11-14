@@ -30,7 +30,7 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
 ## Tests
 
 - `bunfig.toml` preloads `tests/happy-dom.ts` (registers happy-dom) and then `tests/testing-library.ts` (jest-dom matchers, `cleanup` and `mock.restore` after each test). They are separate files because Testing Library must load after the DOM exists
-- Component tests import everything from `tests/test-utils.tsx`, which re-exports `@testing-library/react` with a custom `render` that wraps the app providers (`QueryClientProvider` with a test client, `ChatSessionProvider`; pass `route` to add a memory router) and returns `user` (user-event) and `queryClient`. It also exports `createTestQueryClient`, `stubFetch` and `jsonResponse`
+- Component tests import everything from `tests/test-utils.tsx`, which re-exports `@testing-library/react` with a custom `render` that wraps the app providers (`QueryClientProvider` with a test client, `ChatSessionProvider`; pass `route` to add a memory router) and returns `user` (user-event) and `queryClient`. It also exports `createTestQueryClient`, `stubFetch`, `jsonResponse`, `stubReducedMotion` and `stubAnimationFrames`
 - Query with `screen`
 
 ## UI kit (spec 007)

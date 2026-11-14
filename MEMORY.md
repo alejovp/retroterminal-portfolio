@@ -45,3 +45,4 @@ _Last updated: 2026-11-14_
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
 - `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up
+- Chat typewriter test gaps and polish from the spec 008 review: the smooth scroll on each delta overlaps the per-frame follow scroll (check in the walkthrough), and the "faster than a frame" `TypewriterMessage` test doesn't reproduce the stall it guards
