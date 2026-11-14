@@ -150,4 +150,22 @@ describe('BootScreen', () => {
 
     expect(onFinished).not.toHaveBeenCalled();
   });
+
+  test('finishes right after the cap when the archive answer comes late', async () => {
+    const onFinished = mock(() => {});
+    const startedAt = Date.now();
+
+    render(
+      <BootScreen
+        onFinished={onFinished}
+        lineIntervalMs={100}
+        archiveTimeoutMs={400}
+        finishDelayMs={10}
+      />,
+    );
+
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1), { timeout: 2000 });
+
+    expect(Date.now() - startedAt).toBeLessThan(480);
+  });
 });

@@ -80,16 +80,27 @@ export const BootScreen: React.FC<BootScreenProps> = ({
   }, [visibleLineCount, lineIntervalMs]);
 
   const archiveLineVisible = visibleLineCount > archiveLineIndex;
+  const [archiveShownConnecting, setArchiveShownConnecting] = useState(false);
+
+  if (archiveLineVisible && archiveResult === 'connecting' && !archiveShownConnecting) {
+    setArchiveShownConnecting(true);
+  }
 
   useEffect(() => {
     if (!archiveLineVisible || archiveResult === 'connecting' || bootingShown) {
       return;
     }
 
-    const timer = setTimeout(() => setBootingShown(true), lineIntervalMs);
+    let delayBeforeBooting = lineIntervalMs;
+
+    if (archiveShownConnecting) {
+      delayBeforeBooting = 0;
+    }
+
+    const timer = setTimeout(() => setBootingShown(true), delayBeforeBooting);
 
     return () => clearTimeout(timer);
-  }, [archiveLineVisible, archiveResult, bootingShown, lineIntervalMs]);
+  }, [archiveLineVisible, archiveResult, archiveShownConnecting, bootingShown, lineIntervalMs]);
 
   useEffect(() => {
     if (!bootingShown) {
@@ -104,6 +115,10 @@ export const BootScreen: React.FC<BootScreenProps> = ({
   useEffect(() => {
     const skipOnKey = (event: KeyboardEvent) => {
       if (keysThatDoNotSkip.has(event.key)) {
+        return;
+      }
+
+      if (event.target instanceof Element && event.target.closest('button')) {
         return;
       }
 

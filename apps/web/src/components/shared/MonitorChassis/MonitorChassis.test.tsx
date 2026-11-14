@@ -128,4 +128,21 @@ describe('MonitorChassis', () => {
 
     expect(aperture()).toHaveAttribute('data-power', 'off');
   });
+
+  test('Enter or Space on the PWR button during the boot neither skips it nor powers off', async () => {
+    stubReducedMotion(false);
+    const { user, aperture } = renderChassis();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Power off' }));
+
+    await user.keyboard('{Enter}');
+
+    expect(aperture()).toHaveAttribute('data-power', 'booting');
+
+    await user.keyboard(' ');
+
+    expect(aperture()).toHaveAttribute('data-power', 'booting');
+  });
 });
