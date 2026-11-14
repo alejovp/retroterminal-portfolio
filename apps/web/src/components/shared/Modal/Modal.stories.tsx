@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/components/shared/Button/Button';
 import { ConfirmModal } from '@/components/shared/ConfirmModal/ConfirmModal';
 import { Modal } from './Modal';
-import { openModal, type ModalControlProps } from './open-modal';
 
 const meta = {
   title: 'Shared/Modal',
@@ -36,52 +35,44 @@ export const Danger: Story = {
   args: { color: 'danger', title: 'CONFIRM_DELETION' },
 };
 
-interface SizePickerProps extends ModalControlProps<string> {
-  title: string;
-}
-
-const SizePicker: React.FC<SizePickerProps> = ({ title, onResolve }) => {
-  const pickLarge = async () => {
-    const confirmed = await openModal(ConfirmModal, {
-      title: 'ARE_YOU_SURE',
-      message: 'LARGE uses more memory.',
-    });
-
-    if (confirmed) {
-      onResolve('LARGE');
-    }
-  };
-
-  return (
-    <Modal
-      title={title}
-      onDismiss={() => onResolve('DISMISSED')}
-    >
-      <div className="flex gap-3">
-        <Button onClick={() => onResolve('SMALL')}>SMALL</Button>
-        <Button onClick={pickLarge}>LARGE</Button>
-      </div>
-    </Modal>
-  );
-};
-
-const PickerDemo: React.FC = () => {
+const PickerWithConfirmDemo: React.FC = () => {
+  const [isPicking, setIsPicking] = useState(false);
+  const [isConfirmingLarge, setIsConfirmingLarge] = useState(false);
   const [picked, setPicked] = useState('NONE');
 
-  const pickSize = async () => {
-    const size = await openModal(SizePicker, { title: 'SELECT_SIZE' });
-
+  const pick = (size: string) => {
+    setIsConfirmingLarge(false);
+    setIsPicking(false);
     setPicked(size);
   };
 
   return (
     <div className="grid gap-4 justify-items-start">
-      <Button onClick={pickSize}>OPEN_PICKER</Button>
+      <Button onClick={() => setIsPicking(true)}>OPEN_PICKER</Button>
       <p className="font-terminal text-xl">PICKED: {picked}</p>
+      {isPicking && (
+        <Modal
+          title="SELECT_SIZE"
+          onDismiss={() => setIsPicking(false)}
+        >
+          <div className="flex gap-3">
+            <Button onClick={() => pick('SMALL')}>SMALL</Button>
+            <Button onClick={() => setIsConfirmingLarge(true)}>LARGE</Button>
+          </div>
+          {isConfirmingLarge && (
+            <ConfirmModal
+              title="ARE_YOU_SURE"
+              message="LARGE uses more memory."
+              onConfirm={() => pick('LARGE')}
+              onCancel={() => setIsConfirmingLarge(false)}
+            />
+          )}
+        </Modal>
+      )}
     </div>
   );
 };
 
-export const OpenModalWithNestedConfirm: Story = {
-  render: () => <PickerDemo />,
+export const PickerWithNestedConfirm: Story = {
+  render: () => <PickerWithConfirmDemo />,
 };

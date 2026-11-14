@@ -1,23 +1,23 @@
-import { act, render, screen } from '@tests/test-utils';
+import { render, screen } from '@tests/test-utils';
 import { describe, expect, mock, test } from 'bun:test';
-import { openModal } from '@/components/shared/Modal/open-modal';
 import { ConfirmModal } from './ConfirmModal';
 
 function renderConfirm() {
-  const onResolve = mock((_confirmed: boolean) => {});
+  const onConfirm = mock(() => {});
+  const onCancel = mock(() => {});
   const result = render(
     <ConfirmModal
-      onResolve={onResolve}
-      onReject={() => {}}
       title="CONFIRM_DELETION"
       message="Erase?"
       confirmLabel="DELETE"
       cancelLabel="KEEP"
       color="danger"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
     />,
   );
 
-  return { ...result, onResolve };
+  return { ...result, onConfirm, onCancel };
 }
 
 describe('ConfirmModal', () => {
@@ -29,27 +29,22 @@ describe('ConfirmModal', () => {
     expect(screen.getByRole('button', { name: 'KEEP' })).toBeInTheDocument();
   });
 
-  test('resolves true on confirm and false on cancel or Escape', async () => {
-    const { user, onResolve } = renderConfirm();
+  test('calls onConfirm from the confirm button', async () => {
+    const { user, onConfirm, onCancel } = renderConfirm();
 
     await user.click(screen.getByRole('button', { name: 'DELETE' }));
+
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  test('calls onCancel from the cancel button and from Escape', async () => {
+    const { user, onConfirm, onCancel } = renderConfirm();
+
     await user.click(screen.getByRole('button', { name: 'KEEP' }));
     await user.keyboard('{Escape}');
 
-    expect(onResolve.mock.calls).toEqual([[true], [false], [false]]);
-  });
-
-  test('works through openModal', async () => {
-    const opened: { answer?: Promise<boolean> } = {};
-
-    await act(async () => {
-      opened.answer = openModal(ConfirmModal, { title: 'ARE_YOU_SURE', message: 'Proceed?' });
-    });
-
-    const { user } = render(<></>);
-
-    await user.click(await screen.findByRole('button', { name: 'CONFIRM' }));
-
-    expect(await opened.answer).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 });

@@ -15,6 +15,83 @@ const COLOR_CLASSES: Record<ModalColor, string> = {
   danger: 'border-red-500 text-red-500 shadow-[0_0_20px_rgba(255,0,0,0.3)]',
 };
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button',
+  'input:not([type="hidden"])',
+  'textarea',
+  'select',
+  '[tabindex]',
+].join(', ');
+
+function isHidden(element: HTMLElement, container: HTMLElement): boolean {
+  if (getComputedStyle(element).visibility === 'hidden') {
+    return true;
+  }
+
+  let current: HTMLElement | null = element;
+
+  while (current && current !== container) {
+    if (current.hidden || getComputedStyle(current).display === 'none') {
+      return true;
+    }
+
+    current = current.parentElement;
+  }
+
+  return false;
+}
+
+function canTakeFocus(element: HTMLElement, container: HTMLElement): boolean {
+  if (element.tabIndex < 0) {
+    return false;
+  }
+
+  if (element.matches(':disabled') || element.closest('fieldset[disabled]')) {
+    return false;
+  }
+
+  return !isHidden(element, container);
+}
+
+function focusableElementsIn(container: HTMLElement): HTMLElement[] {
+  const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+
+  return candidates.filter((element) => canTakeFocus(element, container));
+}
+
+function keepFocusInside(dialog: HTMLElement, event: KeyboardEvent): void {
+  const focusableElements = focusableElementsIn(dialog);
+
+  if (focusableElements.length === 0) {
+    event.preventDefault();
+    dialog.focus();
+    return;
+  }
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+  const focusIsInside = dialog.contains(document.activeElement);
+
+  if (event.shiftKey) {
+    if (
+      !focusIsInside ||
+      document.activeElement === firstElement ||
+      document.activeElement === dialog
+    ) {
+      event.preventDefault();
+      lastElement.focus();
+    }
+
+    return;
+  }
+
+  if (!focusIsInside || document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
+}
+
 function isTopModal(backdrop: HTMLElement | null): boolean {
   const openBackdrops = document.querySelectorAll('[data-modal-backdrop]');
 
@@ -32,7 +109,7 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
     dialogRef.current?.focus();
 
     return () => {
-      if (previouslyFocused instanceof HTMLElement) {
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
         previouslyFocused.focus();
       }
     };
@@ -40,8 +117,17 @@ export const Modal: React.FC<ModalProps> = ({ title, color = 'amber', onDismiss,
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isTopModal(backdropRef.current)) {
+      if (!isTopModal(backdropRef.current)) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
         onDismiss();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        keepFocusInside(dialogRef.current, event);
       }
     };
 

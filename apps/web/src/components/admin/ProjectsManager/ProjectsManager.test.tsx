@@ -162,4 +162,19 @@ describe('ProjectsManager', () => {
     expect(calls.find((call) => call.method === 'DELETE')).toBeUndefined();
     expect(onStatus).not.toHaveBeenCalled();
   });
+
+  test('removes the confirmation when the manager unmounts', async () => {
+    const calls = stubFetch(() => jsonResponse([]));
+    const { user, unmount, onStatus } = renderManager();
+
+    await user.click(screen.getByRole('button', { name: '[DELETE]' }));
+
+    expect(screen.getByRole('dialog', { name: 'CONFIRM_DELETION' })).toBeInTheDocument();
+
+    unmount();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'DELETE')).toBeUndefined();
+    expect(onStatus).not.toHaveBeenCalled();
+  });
 });

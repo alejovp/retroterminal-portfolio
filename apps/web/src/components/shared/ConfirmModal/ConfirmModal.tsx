@@ -1,29 +1,31 @@
 import React from 'react';
 import { Button } from '@/components/shared/Button/Button';
 import { Modal, type ModalColor } from '@/components/shared/Modal/Modal';
-import type { ModalControlProps } from '@/components/shared/Modal/open-modal';
 
-export interface ConfirmModalProps extends ModalControlProps<boolean> {
+export interface ConfirmModalProps {
   title: React.ReactNode;
   message: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   color?: ModalColor;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
-  onResolve,
   title,
   message,
   confirmLabel = 'CONFIRM',
   cancelLabel = 'CANCEL',
   color = 'amber',
+  onConfirm,
+  onCancel,
 }) => {
   return (
     <Modal
       title={title}
       color={color}
-      onDismiss={() => onResolve(false)}
+      onDismiss={onCancel}
     >
       <div className="grid gap-6">
         <p className="font-prime text-sm md:text-base">{message}</p>
@@ -31,13 +33,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <Button
             variant="outlined"
             color={color}
-            onClick={() => onResolve(false)}
+            onClick={onCancel}
           >
             {cancelLabel}
           </Button>
           <Button
             color={color}
-            onClick={() => onResolve(true)}
+            onClick={onConfirm}
           >
             {confirmLabel}
           </Button>
