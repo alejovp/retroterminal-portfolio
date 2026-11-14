@@ -1,3 +1,4 @@
+import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import type { ChatMessage } from '../types';
 
 export const GREETING =
@@ -19,6 +20,39 @@ export function appendChunk(messages: ChatMessage[], chunk: string): ChatMessage
     return messages;
   }
   return [...messages.slice(0, -1), { ...last, text: last.text + chunk }];
+}
+
+export function setReplyDetails(messages: ChatMessage[], details: ChatReplyDetails): ChatMessage[] {
+  const last = messages.at(-1);
+  if (!last || last.role !== 'model') {
+    return messages;
+  }
+
+  return [...messages.slice(0, -1), { ...last, details }];
+}
+
+export function markStopped(messages: ChatMessage[]): ChatMessage[] {
+  const last = messages.at(-1);
+  if (!last || last.role !== 'model') {
+    return messages;
+  }
+
+  return [...messages.slice(0, -1), { ...last, stopped: true }];
+}
+
+export function conversationTokens(messages: ChatMessage[]): number | undefined {
+  let total = 0;
+  let hasUsage = false;
+
+  for (const message of messages) {
+    const usage = message.details?.usage;
+    if (usage) {
+      total += usage.inputTokens + usage.outputTokens;
+      hasUsage = true;
+    }
+  }
+
+  return hasUsage ? total : undefined;
 }
 
 export function dropEmptyPlaceholder(messages: ChatMessage[]): ChatMessage[] {
