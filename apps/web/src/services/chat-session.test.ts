@@ -125,6 +125,12 @@ describe('reply details', () => {
     expect(messages.at(-1)!.stopped).toBe(true);
   });
 
+  test('stopAtShownLength never splits an emoji', () => {
+    const messages = stopAtShownLength([user('hi'), model('Hi 😀 there')], 4);
+
+    expect(messages.at(-1)!.text).toBe('Hi ');
+  });
+
   test('stopAtShownLength ignores a last user message', () => {
     const messages = [model('greeting'), user('hi')];
 

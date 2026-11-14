@@ -41,6 +41,16 @@ export function advanceTypewriter(
   return { position, charsPerSecond };
 }
 
+export function sliceWholeCharacters(text: string, length: number): string {
+  const lastCodeUnit = text.charCodeAt(length - 1);
+
+  if (length < text.length && lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+    return text.slice(0, length - 1);
+  }
+
+  return text.slice(0, length);
+}
+
 export function typedLength(progress: TypewriterProgress): number {
   return Math.floor(progress.position);
 }

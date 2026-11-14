@@ -1,5 +1,6 @@
 import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import type { ChatMessage } from '../types';
+import { sliceWholeCharacters } from './typewriter';
 
 export const GREETING =
   'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ABOUT HIS EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
@@ -48,7 +49,7 @@ export function stopAtShownLength(messages: ChatMessage[], shownLength: number):
 
   const cutMessages = [
     ...messages.slice(0, -1),
-    { ...last, text: last.text.slice(0, shownLength) },
+    { ...last, text: sliceWholeCharacters(last.text, shownLength) },
   ];
 
   return markStopped(cutMessages);

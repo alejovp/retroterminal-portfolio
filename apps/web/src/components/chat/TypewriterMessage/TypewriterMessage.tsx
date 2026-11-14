@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   TYPEWRITER_START,
   advanceTypewriter,
+  sliceWholeCharacters,
   typedLength,
   type TypewriterProgress,
 } from '@/services/typewriter';
@@ -116,7 +117,7 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   return (
     <ChatMessage
       {...messageProps}
-      message={text.slice(0, shownLength)}
+      message={sliceWholeCharacters(text, shownLength)}
       footerLines={shownFooterLines}
     />
   );

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { advanceTypewriter, TYPEWRITER_START, typedLength } from './typewriter';
+import {
+  advanceTypewriter,
+  sliceWholeCharacters,
+  TYPEWRITER_START,
+  typedLength,
+} from './typewriter';
 
 describe('advanceTypewriter', () => {
   test('types 50 characters per second', () => {
@@ -46,5 +51,19 @@ describe('advanceTypewriter', () => {
 describe('typedLength', () => {
   test('floors the position', () => {
     expect(typedLength({ position: 10.9, charsPerSecond: 50 })).toBe(10);
+  });
+});
+
+describe('sliceWholeCharacters', () => {
+  test('cuts plain text at the given length', () => {
+    expect(sliceWholeCharacters('Hello world', 5)).toBe('Hello');
+  });
+
+  test('steps back instead of splitting an emoji', () => {
+    expect(sliceWholeCharacters('Hi 😀 there', 4)).toBe('Hi ');
+  });
+
+  test('keeps a whole emoji', () => {
+    expect(sliceWholeCharacters('Hi 😀 there', 5)).toBe('Hi 😀');
   });
 });
