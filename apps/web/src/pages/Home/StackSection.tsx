@@ -9,7 +9,7 @@ const SkillChips: React.FC<{ skills: string[] }> = ({ skills }) => {
       {skills.map((skill) => (
         <span
           key={skill}
-          className="shrink-0 border border-[#ffb000] px-4 py-2 md:px-6 md:py-3 font-terminal text-2xl md:text-4xl text-[#ffb000] bg-[#1a1815]/80"
+          className="shrink-0 border border-[#ffb000] px-3 py-1.5 md:px-6 md:py-3 font-terminal text-lg md:text-4xl text-[#ffb000] bg-[#1a1815]/80"
         >
           {skill}
         </span>
@@ -24,12 +24,12 @@ const StackRow: React.FC<{ skills: string[]; direction: 'left' | 'right' }> = ({
 }) => {
   return (
     <div
-      className="stack-row flex gap-3 md:gap-6 whitespace-nowrap"
+      className="stack-row flex gap-3 md:gap-6"
       data-direction={direction}
     >
       <SkillChips skills={skills} />
       <div
-        className="flex gap-3 md:gap-6"
+        className="stack-row-copy gap-3 md:gap-6"
         aria-hidden="true"
       >
         <SkillChips skills={skills} />
