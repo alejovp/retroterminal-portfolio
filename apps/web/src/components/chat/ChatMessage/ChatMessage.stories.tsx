@@ -33,3 +33,21 @@ export const Assistant: Story = {
     message: 'The portfolio itself uses a curved Three.js grid behind the CRT screen.',
   },
 };
+
+export const AssistantWithDetails: Story = {
+  args: {
+    ...Assistant.args,
+    footerLines: [
+      'THOUGHT FOR 38 S · NEMOTRON-3.5-LIGHTNING',
+      'TOKENS: 1,834 IN (1,500 CACHED) / 412 OUT (290 REASONING)',
+    ],
+  },
+};
+
+export const AssistantStopped: Story = {
+  args: {
+    ...Assistant.args,
+    message: 'The portfolio itself uses a curved',
+    footerLines: ['[STOPPED]'],
+  },
+};

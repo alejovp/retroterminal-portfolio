@@ -9,6 +9,7 @@ export interface ChatMessageProps {
   sender: string;
   timestamp: Date;
   message: string;
+  footerLines?: string[];
 }
 
 const ALIGN_CLASSES: Record<ChatMessageAlign, string> = {
@@ -36,6 +37,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   sender,
   timestamp,
   message,
+  footerLines,
 }) => {
   const bubbleClasses = `max-w-[85%] md:max-w-[80%] p-2 md:p-3 border ${COLOR_CLASSES[color]} ${CORNER_CLASSES[align]}`;
 
@@ -46,6 +48,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           {sender} [{formatTime(timestamp)}]
         </div>
         <div className="whitespace-pre-wrap leading-relaxed">{message}</div>
+        {footerLines && footerLines.length > 0 && (
+          <div className="text-[10px] md:text-xs opacity-50 mt-1 border-t border-dashed border-current pt-1">
+            {footerLines.map((line) => (
+              <div key={line}>{line}</div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
