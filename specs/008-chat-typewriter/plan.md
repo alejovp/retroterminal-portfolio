@@ -10,6 +10,8 @@
 
 **Spec:** `specs/008-chat-typewriter/spec.md`
 
+**Status:** implemented; the local walkthrough is the owner's.
+
 ## Global Constraints
 
 - Constants: `TYPEWRITER_BASE_CHARS_PER_SECOND = 50`, `TYPEWRITER_CATCH_UP_MS = 2000`.

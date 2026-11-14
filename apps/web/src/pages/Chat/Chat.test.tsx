@@ -1,9 +1,11 @@
-import { render, screen } from '@tests/test-utils';
-import { describe, expect, test } from 'bun:test';
+import { render, screen, stubReducedMotion } from '@tests/test-utils';
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { GREETING } from '@/services/chat-session';
 import { Chat } from './Chat';
 
 describe('Chat', () => {
+  beforeEach(() => stubReducedMotion(true));
+
   test('opens the terminal chat with the greeting', () => {
     render(<Chat />);
 

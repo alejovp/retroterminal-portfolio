@@ -24,6 +24,7 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
   - `tags.ts` and `error-line.ts`: helpers for the Admin panel (`components/admin/*`)
   - `chat-session.ts` + `components/chat/ChatSessionProvider`: the chat conversation kept across navigation (memory only)
   - `chat.ts`: streaming client for `POST /api/chat`; reads the SSE events (format and parser in `@portfolio/shared/chat-stream`) and yields `delta` and `done` events
+  - `typewriter.ts`: the pure reveal step for typed chat text (`advanceTypewriter`, base rate and catch-up constants), used by `components/chat/TypewriterMessage`
   - `reply-details-format.ts`: the footer lines under a reply (`THOUGHT FOR <n> S`, token counts, truncation and filter notes); `chat-session.ts` also holds the reply-details, `[STOPPED]` and token-total helpers
 
 ## Tests
@@ -41,6 +42,7 @@ Other components use these instead of writing their own button, field, panel, al
 - `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, Tab stays inside the top modal, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
 - Render modals inside the component that uses them, e.g. `{projectToDelete && <ConfirmModal … onConfirm={…} onCancel={…} />}`. The portal draws them over the page, and they unmount with their owner (for example on navigation). A modal opened from another one is rendered inside it. Use them instead of `window.confirm`/`alert`
 - `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`, `footerLines`); `TerminalChat` maps each role to them
+- `chat/ChatInput` owns the field's text and the `Send`/`STOP` button (`busy`, `onSend`, `onStop`); `chat/TypewriterMessage` types one message out frame by frame (shown length, `> THINKING...`, footer lines after typing, `onTypingDone`, full text under reduced motion); `TerminalChat` renders the greeting on its first showing and the reply in progress with it
 
 ## Storybook
 

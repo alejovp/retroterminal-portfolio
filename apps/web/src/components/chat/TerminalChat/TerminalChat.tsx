@@ -7,14 +7,20 @@ import {
   conversationTokens,
   dropEmptyPlaceholder,
   finishWithError,
-  markStopped,
   setReplyDetails,
+  stopAtShownLength,
 } from '@/services/chat-session';
 import { formatTokenTotal, replyFooterLines } from '@/services/reply-details-format';
-import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
+import {
+  useChatMessages,
+  useTypeGreeting,
+} from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
 import { ChatInput } from '@/components/chat/ChatInput/ChatInput';
+import { TypewriterMessage } from '@/components/chat/TypewriterMessage/TypewriterMessage';
+
+type ReplyInProgress = { complete: boolean; errorLine?: string };
 
 type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
 
@@ -28,14 +34,22 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
 
 export const TerminalChat: React.FC = () => {
   const [messages, setMessages] = useChatMessages();
-  const [isLoading, setIsLoading] = useState(false);
+  const typeGreeting = useTypeGreeting();
+  const [greetingTyping, setGreetingTyping] = useState(typeGreeting);
+  const [replyInProgress, setReplyInProgress] = useState<ReplyInProgress | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const shownLengthRef = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const busy = replyInProgress !== null;
   const totalTokens = conversationTokens(messages);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const followTyping = () => {
+    messagesEndRef.current?.scrollIntoView({ block: 'end' });
   };
 
   useEffect(() => {
@@ -53,28 +67,47 @@ export const TerminalChat: React.FC = () => {
   }, [setMessages]);
 
   const handleStop = () => {
-    const controller = abortRef.current;
-
-    if (!controller || controller.signal.aborted) {
+    if (!busy) {
       return;
     }
 
-    controller.abort();
-    setMessages(markStopped);
-    setIsLoading(false);
+    const controller = abortRef.current;
+
+    if (controller && !controller.signal.aborted) {
+      controller.abort();
+    }
+
+    setMessages((prev) => stopAtShownLength(prev, shownLengthRef.current));
+    setReplyInProgress(null);
+  };
+
+  const handleTypingDone = () => {
+    const errorLine = replyInProgress?.errorLine;
+
+    if (errorLine !== undefined) {
+      setMessages((prev) => finishWithError(prev, errorLine, new Date()));
+    }
+
+    setReplyInProgress(null);
+  };
+
+  const handleGreetingTyped = () => {
+    setGreetingTyping(false);
   };
 
   const sendMessage = async (text: string) => {
-    if (isLoading) {
+    if (busy) {
       return;
     }
 
     const history = appendUser(messages, text, new Date());
     const controller = new AbortController();
     abortRef.current = controller;
+    shownLengthRef.current = 0;
 
     setMessages(() => appendPlaceholder(history, new Date()));
-    setIsLoading(true);
+    setReplyInProgress({ complete: false });
+    setGreetingTyping(false);
 
     let received = false;
     try {
@@ -91,6 +124,10 @@ export const TerminalChat: React.FC = () => {
           setMessages((prev) => setReplyDetails(prev, details));
         }
       }
+
+      if (!controller.signal.aborted) {
+        setReplyInProgress({ complete: true });
+      }
     } catch (error) {
       if (controller.signal.aborted) {
         return;
@@ -103,14 +140,18 @@ export const TerminalChat: React.FC = () => {
       } else if (received) {
         text = 'ERR: CONNECTION_LOST.';
       }
+
+      if (received) {
+        setReplyInProgress({ complete: true, errorLine: text });
+
+        return;
+      }
+
       setMessages((prev) => finishWithError(prev, text, new Date()));
+      setReplyInProgress(null);
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
-      }
-
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
       }
     }
   };
@@ -133,6 +174,37 @@ export const TerminalChat: React.FC = () => {
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 font-mono text-xs md:text-base scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-transparent">
         {messages.map((msg, idx) => {
+          const isReplyInProgress = replyInProgress !== null && idx === messages.length - 1;
+
+          if (isReplyInProgress) {
+            return (
+              <TypewriterMessage
+                key={idx}
+                {...bubbleStyleFor(msg.role)}
+                timestamp={msg.timestamp}
+                text={msg.text}
+                complete={replyInProgress.complete}
+                footerLines={replyFooterLines(msg)}
+                shownLengthRef={shownLengthRef}
+                onReveal={followTyping}
+                onTypingDone={handleTypingDone}
+              />
+            );
+          }
+
+          if (greetingTyping && idx === 0) {
+            return (
+              <TypewriterMessage
+                key={idx}
+                {...bubbleStyleFor(msg.role)}
+                timestamp={msg.timestamp}
+                text={msg.text}
+                complete
+                onTypingDone={handleGreetingTyped}
+              />
+            );
+          }
+
           if (msg.text || msg.details || msg.stopped) {
             return (
               <ChatMessage
@@ -146,16 +218,12 @@ export const TerminalChat: React.FC = () => {
           }
           return null;
         })}
-        {isLoading && messages[messages.length - 1]?.text === '' && (
-          <div className="flex justify-start">
-            <div className="text-green-500 animate-pulse text-xs md:text-sm">{'>'} THINKING...</div>
-          </div>
-        )}
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Input Area */}
       <ChatInput
-        busy={isLoading}
+        busy={busy}
         onSend={sendMessage}
         onStop={handleStop}
       />

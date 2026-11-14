@@ -1,6 +1,17 @@
-import { jsonResponse, render, screen, sseResponse, stubFetch } from '@tests/test-utils';
-import { describe, expect, test } from 'bun:test';
+import {
+  act,
+  jsonResponse,
+  render,
+  screen,
+  sseResponse,
+  stubAnimationFrames,
+  stubFetch,
+  stubReducedMotion,
+  waitFor,
+} from '@tests/test-utils';
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { encodeChatEvent, type ChatStreamEvent } from '@portfolio/shared/chat-stream';
+import { GREETING } from '@/services/chat-session';
 import { useChatMessages } from '../ChatSessionProvider/ChatSessionProvider';
 import { TerminalChat } from './TerminalChat';
 
@@ -30,6 +41,8 @@ function SessionProbe() {
 }
 
 describe('TerminalChat', () => {
+  beforeEach(() => stubReducedMotion(true));
+
   test('sends the message and shows the streamed reply', async () => {
     const calls = stubFetch(() =>
       sseResponse([{ type: 'delta', text: 'Hello from SYS_99' }, done]),
@@ -176,7 +189,9 @@ describe('TerminalChat', () => {
     secondReply.send({ type: 'delta', text: 'Second reply' });
     secondReply.send(done);
 
-    expect(await screen.findByText('Second reply')).toBeInTheDocument();
+    await screen.findByRole('button', { name: 'Send' });
+
+    expect(screen.getByText('Second reply')).toBeInTheDocument();
     expect(screen.getByText('First part')).toBeInTheDocument();
     expect(screen.queryByText(/LEAKED/)).not.toBeInTheDocument();
     expect(screen.getAllByText('[STOPPED]')).toHaveLength(1);
@@ -303,5 +318,158 @@ describe('TerminalChat', () => {
     await user.type(input(), '   {Enter}');
 
     expect(calls).toHaveLength(0);
+  });
+});
+
+const LONG_REPLY = 'ABCDEFGHIJ'.repeat(20);
+
+const detailedDone: ChatStreamEvent = {
+  type: 'done',
+  finishReason: 'stop',
+  model: 'test/model',
+  thinkingMs: 1000,
+};
+
+function shownReplyText(): string {
+  const shownTexts = document.querySelectorAll('.whitespace-pre-wrap');
+
+  return shownTexts[shownTexts.length - 1]?.textContent ?? '';
+}
+
+async function flushStream() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+describe('TerminalChat typewriter', () => {
+  beforeEach(() => stubReducedMotion(false));
+
+  test('types the greeting on the first mount and shows it in full after a remount', () => {
+    const frames = stubAnimationFrames();
+    const { rerender } = render(<TerminalChat />);
+
+    expect(screen.queryByText(GREETING)).not.toBeInTheDocument();
+
+    frames.advance(5000);
+
+    expect(screen.getByText(GREETING)).toBeInTheDocument();
+
+    rerender(<></>);
+    rerender(<TerminalChat />);
+
+    expect(screen.getByText(GREETING)).toBeInTheDocument();
+  });
+
+  test('sending a message shows the rest of the greeting at once', async () => {
+    const frames = stubAnimationFrames();
+    const reply = openStream();
+    stubFetch(() => reply.response);
+    const { user } = render(<TerminalChat />);
+
+    frames.advance(100);
+
+    expect(screen.queryByText(GREETING)).not.toBeInTheDocument();
+
+    await user.type(input(), 'hello{Enter}');
+
+    expect(screen.getByText(GREETING)).toBeInTheDocument();
+  });
+
+  test('shows the details lines only after the reply is typed', async () => {
+    const frames = stubAnimationFrames();
+    const reply = openStream();
+    const calls = stubFetch(() => reply.response);
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    reply.send({ type: 'delta', text: LONG_REPLY });
+    reply.send(detailedDone);
+    await flushStream();
+    frames.advance(100);
+
+    expect(screen.queryByText('THOUGHT FOR 1 S · MODEL')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'STOP' })).toBeInTheDocument();
+
+    frames.advance(5000);
+
+    expect(screen.getByText('THOUGHT FOR 1 S · MODEL')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  test('STOP while typing keeps the shown text, even after the stream ended', async () => {
+    const frames = stubAnimationFrames();
+    const firstReply = openStream();
+    const secondReply = openStream();
+    const replies = [firstReply.response, secondReply.response];
+    const calls = stubFetch(() => replies.shift() ?? new Response(null, { status: 500 }));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    firstReply.send({ type: 'delta', text: LONG_REPLY });
+    firstReply.send(detailedDone);
+    await flushStream();
+    frames.advance(200);
+    await user.click(screen.getByRole('button', { name: 'STOP' }));
+
+    expect(screen.getByText('[STOPPED]')).toBeInTheDocument();
+
+    const shownText = shownReplyText();
+
+    expect(shownText.length).toBeGreaterThan(0);
+    expect(shownText.length).toBeLessThan(LONG_REPLY.length);
+    expect(LONG_REPLY.startsWith(shownText)).toBe(true);
+
+    await user.type(input(), 'next{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(2));
+
+    expect(JSON.parse(calls[1].body).messages).toEqual([
+      { role: 'user', content: 'hello' },
+      { role: 'assistant', content: shownText },
+      { role: 'user', content: 'next' },
+    ]);
+  });
+
+  test('an error partway is shown after the received text is typed', async () => {
+    const frames = stubAnimationFrames();
+    const reply = openStream();
+    const calls = stubFetch(() => reply.response);
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    reply.send({ type: 'delta', text: LONG_REPLY });
+    reply.send({ type: 'error', error: 'UPSTREAM_ERROR' });
+    await flushStream();
+    frames.advance(100);
+
+    expect(screen.queryByText('ERR: CONNECTION_LOST.')).not.toBeInTheDocument();
+
+    frames.advance(5000);
+
+    expect(screen.getByText('ERR: CONNECTION_LOST.')).toBeInTheDocument();
+    expect(screen.getByText(LONG_REPLY)).toBeInTheDocument();
+  });
+
+  test('leaving mid-typing keeps the full reply with its details', async () => {
+    const frames = stubAnimationFrames();
+    const reply = openStream();
+    const calls = stubFetch(() => reply.response);
+    const { user, rerender } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    reply.send({ type: 'delta', text: LONG_REPLY });
+    reply.send(detailedDone);
+    await flushStream();
+    frames.advance(100);
+    rerender(<></>);
+    rerender(<TerminalChat />);
+
+    expect(screen.getByText(LONG_REPLY)).toBeInTheDocument();
+    expect(screen.getByText('THOUGHT FOR 1 S · MODEL')).toBeInTheDocument();
+    expect(screen.queryByText('[STOPPED]')).not.toBeInTheDocument();
   });
 });
