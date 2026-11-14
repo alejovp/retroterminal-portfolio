@@ -2,7 +2,7 @@ import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import type { ChatMessage } from '../types';
 
 export const GREETING =
-  'SYSTEM_99 ONLINE. ASK ME ABOUT ALEJANDRO: EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
+  'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ABOUT HIS EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
 
 type Update = (messages: ChatMessage[]) => ChatMessage[];
 
