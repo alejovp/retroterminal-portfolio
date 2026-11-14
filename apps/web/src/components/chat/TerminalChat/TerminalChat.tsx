@@ -55,7 +55,7 @@ export const TerminalChat: React.FC = () => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages.length]);
+  }, [messages.length, busy]);
 
   useEffect(() => {
     return () => {

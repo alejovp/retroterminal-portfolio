@@ -40,6 +40,18 @@ function SessionProbe() {
   return <div data-testid="session-roles">{messages.map((message) => message.role).join(',')}</div>;
 }
 
+function scrollsWhileTextIsShown(text: string): () => number {
+  let scrollCount = 0;
+
+  spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {
+    if (document.body.textContent?.includes(text)) {
+      scrollCount += 1;
+    }
+  });
+
+  return () => scrollCount;
+}
+
 describe('TerminalChat', () => {
   beforeEach(() => stubReducedMotion(true));
 
@@ -309,6 +321,30 @@ describe('TerminalChat', () => {
     await user.type(input(), 'hello{Enter}');
 
     expect(await screen.findByText('ERR: INPUT_REJECTED.')).toBeInTheDocument();
+  });
+
+  test('scrolls the error line into view when an error replaces the thinking line', async () => {
+    const scrollsWithBubbleShown = scrollsWhileTextIsShown('ERR: CONNECTION_LOST. PLEASE RETRY.');
+    stubFetch(() => sseResponse([], { endWithoutDone: true }));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await screen.findByText('ERR: CONNECTION_LOST. PLEASE RETRY.');
+
+    expect(scrollsWithBubbleShown()).toBeGreaterThan(0);
+  });
+
+  test('scrolls the stopped line into view when STOP comes before any text', async () => {
+    const scrollsWithBubbleShown = scrollsWhileTextIsShown('[STOPPED]');
+    stubFetch(() => sseResponse([], { pings: true }));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+    await screen.findByText('> THINKING...');
+    await user.click(screen.getByRole('button', { name: 'STOP' }));
+
+    expect(screen.getByText('[STOPPED]')).toBeInTheDocument();
+    expect(scrollsWithBubbleShown()).toBeGreaterThan(0);
   });
 
   test('does not send a blank message', async () => {
