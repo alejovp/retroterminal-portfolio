@@ -30,3 +30,8 @@ test('the rules forbid citing where the information comes from', () => {
   expect(prompt).toContain('Never tell the visitor where your information comes from');
   expect(prompt).toContain('do not suggest what to ask next');
 });
+
+test('the rules forbid signing replies with the assistant name', () => {
+  const prompt = buildSystemPrompt('KNOWLEDGE_XYZ');
+  expect(prompt).toContain('Never sign your replies');
+});
