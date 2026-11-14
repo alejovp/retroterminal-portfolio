@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
-import { Outlet, createRootRoute, useRouter } from '@tanstack/react-router';
+import { Outlet, createRootRoute } from '@tanstack/react-router';
 import { Navigation } from '@/components/shared/Navigation/Navigation';
 import { NotFound } from '@/components/shared/NotFound/NotFound';
 import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { healthQuery } from '../services/queries';
 import { MonitorChassis } from '@/components/shared/MonitorChassis/MonitorChassis';
-import { closeAllModals } from '@/components/shared/Modal/open-modal';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -15,21 +14,10 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   useEffect(() => {
     queryClient.prefetchQuery(healthQuery);
   }, [queryClient]);
-
-  useEffect(() => {
-    const unsubscribe = router.subscribe('onResolved', (event) => {
-      if (event.pathChanged) {
-        closeAllModals();
-      }
-    });
-
-    return unsubscribe;
-  }, [router]);
 
   return (
     <MonitorChassis>

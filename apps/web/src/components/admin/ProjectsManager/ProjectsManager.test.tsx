@@ -1,5 +1,4 @@
 import {
-  act,
   createTestQueryClient,
   jsonResponse,
   render,
@@ -12,7 +11,6 @@ import { describe, expect, mock, test } from 'bun:test';
 import { queryKeys } from '@/services/queries';
 import type { Project } from '@/types';
 import type { Guard } from '@/components/admin/types';
-import { closeAllModals } from '@/components/shared/Modal/open-modal';
 import { ProjectsManager } from './ProjectsManager';
 
 const project: Project = {
@@ -165,21 +163,17 @@ describe('ProjectsManager', () => {
     expect(onStatus).not.toHaveBeenCalled();
   });
 
-  test('does nothing when the confirmation is closed from outside', async () => {
+  test('removes the confirmation when the manager unmounts', async () => {
     const calls = stubFetch(() => jsonResponse([]));
-    const { user, onStatus } = renderManager();
+    const { user, unmount, onStatus } = renderManager();
 
     await user.click(screen.getByRole('button', { name: '[DELETE]' }));
 
     expect(screen.getByRole('dialog', { name: 'CONFIRM_DELETION' })).toBeInTheDocument();
 
-    await act(async () => {
-      closeAllModals();
-    });
+    unmount();
 
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls.find((call) => call.method === 'DELETE')).toBeUndefined();
     expect(onStatus).not.toHaveBeenCalled();
   });

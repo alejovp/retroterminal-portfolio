@@ -29,8 +29,7 @@ presentational components so they can be seen and tried in isolation.
 | Button variants | Two: `contained` (solid fill) and `outlined` (border only) | Owner's choice; covers every current button |
 | Button colours | `amber` (default), `danger` (red) and `cyan` | Red is used for login, logout and delete; cyan for `[EDIT]` (owner asked to keep it) |
 | Cursor | Enabled buttons and links use `cursor-pointer`; disabled ones `cursor-not-allowed` | Owner request; Tailwind v4 resets button cursors to default |
-| Confirmation | A promised portal modal: `Modal` renders through `createPortal` into `document.body` and only the top-most (last opened) modal reacts to Escape; modals nest through `openModal`, not JSX; `openModal(Component, props)` (in `Modal/open-modal.tsx`) mounts the given component in its own root with the props plus `onResolve` and `onReject`, and returns a promise settled by them. No provider, hook or `open` prop; replaces `window.confirm` | Owner request: one promise API that renders any modal component, usable from anywhere, including from inside another modal |
-| Modal lifecycle | `open-modal.tsx` tracks open modals; `closeAllModals()` resolves each with `undefined` ("no answer") and unmounts it at once, newest first, so `openModal` returns `Promise<Result \| undefined>`. `__root.tsx` calls it on `onResolved` when the path changed, and the test preload (inside `act`) after each test | A modal must not outlive the page that opened it, every promise settles, and callers need no extra error handling: `undefined` reads as a cancel |
+| Confirmation | A portal modal rendered inside the component that uses it: `Modal` draws itself into `document.body` with `createPortal`, but the caller owns it (`{projectToDelete && <ConfirmModal … />}`), so it unmounts with its owner, for example on navigation. Only the top-most (last opened) modal reacts to Escape; a modal opened from inside another one is rendered inside it. No provider, hook, promise helper or `open` prop; replaces `window.confirm` | Owner request: the modal goes away with the component that opened it, without extra lifecycle code |
 | Modal focus | The top modal keeps Tab and Shift+Tab inside the elements that can take focus (skipping disabled, hidden and `tabindex="-1"` ones), or on the dialog when it has none, and gives focus back on close if that element is still on the page | Keyboard users stay in the dialog |
 | 3D scene loading | `MonitorChassis` loads `ThreeScene` with `React.lazy` and `Suspense`, inside a shared `ErrorBoundary`, all with no fallback, so a failed chunk load only loses the background; a build test keeps Three.js out of the entry chunk | Entry chunk from ~1.2 MB to ~355 kB |
 | Chat bubble | `ChatMessage` takes plain props (`align`, `color`, `sender`, `timestamp`, `message`); `TerminalChat` maps each role to them | Owner request: presentational component with no knowledge of chat roles |
@@ -55,9 +54,8 @@ presentational components so they can be seen and tried in isolation.
 | `Alert` | `tone` (`error`/`success`), `children` | `ErrorBox` (removed from `admin/`) and the ContentEditor status line |
 | `Tag` | `children` | Project tag chips |
 | `StatusMessage` | `pulse?`, `children`, optional `action` node | `NO_RECORDS_FOUND.`, ArchiveStatus lines, 404 line |
-| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; rendered in a portal on `document.body`, gives focus back on close, Escape only reaches the top (last opened) modal; nest modals through `openModal`, not JSX; `role="dialog"`, `aria-modal`, named by its title, focused on open, dismissed by Escape or a backdrop click | New |
-| `openModal(Component, props)` | Renders `Component` with `props` plus `ModalControlProps` (`onResolve(result)`, `onReject(reason)`); the promise result type comes from the component's `onResolve`; unmounts once settled. Rendered content has no app context (router, query client), so it gets what it needs through props | `window.confirm` in ProjectsManager |
-| `ConfirmModal` | `title`, `message`, `confirmLabel?`, `cancelLabel?`, `color?` plus `ModalControlProps<boolean>`; confirm resolves `true`, cancel, Escape and backdrop resolve `false`. Used as `await openModal(ConfirmModal, { title, message })` | The delete confirmation |
+| `Modal` | `title`, `color?` (`amber`/`danger`), `onDismiss`, `children`; rendered in a portal on `document.body` and removed when its owner unmounts; gives focus back on close, Escape only reaches the top (last opened) modal | New |
+| `ConfirmModal` | `title`, `message`, `confirmLabel?`, `cancelLabel?`, `color?`, `onConfirm`, `onCancel`; cancel, Escape and a backdrop click call `onCancel` | `window.confirm` in ProjectsManager |
 
 Button mapping:
 
@@ -70,11 +68,11 @@ Button mapping:
 
 - `ContentEditor` clears its status message from an effect whose cleanup cancels the timer.
 - The admin tabs are a `tablist` of `tab`s with `aria-selected`.
-- Deleting a project asks through `openModal(ConfirmModal, …)`.
+- Deleting a project keeps the project in state and renders a `ConfirmModal` for it.
 
 ## Stories
 
-Shared components: `Button`, `Modal` (plus an `openModal` picker with a nested confirm), `ConfirmModal` (plus an `openModal` demo), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
+Shared components: `Button`, `Modal` (plus a picker with a nested confirm), `ConfirmModal` (plus an open-from-button demo), `TextField`, `TextArea`, `Panel`, `Alert`, `Tag`,
 `StatusMessage`, plus `ArchiveStatus`, `Navigation`, `NotFound`.
 Presentational components: `ProjectCard`, `ChatMessage`.
 

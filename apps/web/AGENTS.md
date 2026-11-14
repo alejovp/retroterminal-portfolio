@@ -38,8 +38,7 @@ Other components use these instead of writing their own button, field, panel, al
 - `Button`: `variant` `contained`/`outlined`, `color` `amber`/`danger`/`cyan`, `size` `sm`/`md`/`lg`, `fullWidth`, `disabled`. With `to` it renders a router `Link`, with `href` an `<a>`, otherwise a `<button>`; a disabled link renders an `aria-disabled` span
 - `TextField`, `TextArea` (label, optional hint, `amber`/`danger`), `Panel` (`single`/`double` border, optional title), `Alert` (`error`/`success`), `Tag`, `StatusMessage`
 - `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, Tab stays inside the top modal, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
-- Open modals with `openModal(Component, props)` from `components/shared/Modal/open-modal.tsx`: it renders the component with the props plus `onResolve`/`onReject` (`ModalControlProps<Result>`) and returns a promise settled by them, e.g. `await openModal(ConfirmModal, { title, message })`. No provider and no `open` prop. To open a modal from another modal, call `openModal` from it; don't write one `<Modal>` inside another's JSX. The component renders in its own React root without app context, so pass it what it needs through props. Use it instead of `window.confirm`/`alert`
-- `closeAllModals()` (same file) resolves every open modal with `undefined` and removes it, newest first, so `openModal` returns `Promise<Result | undefined>` and `undefined` means "closed without an answer"; `__root.tsx` calls it after a navigation that changed the path, and `tests/testing-library.ts` after each test
+- Render modals inside the component that uses them, e.g. `{projectToDelete && <ConfirmModal … onConfirm={…} onCancel={…} />}`. The portal draws them over the page, and they unmount with their owner (for example on navigation). A modal opened from another one is rendered inside it. Use them instead of `window.confirm`/`alert`
 - `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`, `footerLines`); `TerminalChat` maps each role to them
 
 ## Storybook
@@ -49,7 +48,7 @@ Other components use these instead of writing their own button, field, panel, al
 
 ## Decisions
 
-- Modals: the owner rejected a provider + hook, a render-callback API and an `open` prop; `openModal(Component, props)` is the one API
+- Modals: the owner rejected a provider + hook, a render-callback API, an `open` prop and a promise helper that mounts modals in their own React root (it outlived the page and needed cleanup code); modals are rendered in their owner
 - Home boot lines stay deliberately simple: `healthQuery` is prefetched in `__root.tsx` and `Home.tsx` runs its own timer. The owner rejected a separate store and a phase hook
 
 ## Styling conventions

@@ -10,7 +10,6 @@ import { formatTags, parseTags } from '@/services/tags';
 import { Alert } from '@/components/shared/Alert/Alert';
 import { Button } from '@/components/shared/Button/Button';
 import { ConfirmModal } from '@/components/shared/ConfirmModal/ConfirmModal';
-import { openModal } from '@/components/shared/Modal/open-modal';
 import { Panel } from '@/components/shared/Panel/Panel';
 import { TextArea } from '@/components/shared/TextArea/TextArea';
 import { TextField } from '@/components/shared/TextField/TextField';
@@ -26,6 +25,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
   const [editForm, setEditForm] = useState<Partial<Project>>({});
   const [orderText, setOrderText] = useState('0');
   const [tagsText, setTagsText] = useState('');
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
   useEffect(() => {
     if (isError) {
@@ -81,16 +81,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
   };
 
   const handleDelete = async (project: Project) => {
-    const confirmed = await openModal(ConfirmModal, {
-      title: 'CONFIRM_DELETION',
-      message: `ERASE "${project.title}" FROM THE ARCHIVE?`,
-      confirmLabel: 'DELETE',
-      color: 'danger',
-    });
-
-    if (!confirmed) {
-      return;
-    }
+    setProjectToDelete(null);
 
     const done = await guard(async () => {
       await deleteProject(project.id);
@@ -204,7 +195,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
                 variant="outlined"
                 color="danger"
                 size="sm"
-                onClick={() => handleDelete(p)}
+                onClick={() => setProjectToDelete(p)}
               >
                 [DELETE]
               </Button>
@@ -212,6 +203,16 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
           </div>
         ))}
       </div>
+      {projectToDelete && (
+        <ConfirmModal
+          title="CONFIRM_DELETION"
+          message={`ERASE "${projectToDelete.title}" FROM THE ARCHIVE?`}
+          confirmLabel="DELETE"
+          color="danger"
+          onConfirm={() => handleDelete(projectToDelete)}
+          onCancel={() => setProjectToDelete(null)}
+        />
+      )}
     </div>
   );
 };

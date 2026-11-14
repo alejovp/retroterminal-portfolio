@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/components/shared/Button/Button';
-import { openModal } from '@/components/shared/Modal/open-modal';
 import { ConfirmModal } from './ConfirmModal';
 
 const meta = {
@@ -13,8 +12,8 @@ const meta = {
     confirmLabel: 'DELETE',
     cancelLabel: 'CANCEL',
     color: 'danger',
-    onResolve: () => {},
-    onReject: () => {},
+    onConfirm: () => {},
+    onCancel: () => {},
   },
   argTypes: {
     color: { control: 'inline-radio', options: ['amber', 'danger'] },
@@ -27,22 +26,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const PromiseDemo: React.FC = () => {
+const OpenFromButtonDemo: React.FC = () => {
+  const [isAsking, setIsAsking] = useState(false);
   const [lastAnswer, setLastAnswer] = useState('NONE');
 
-  const askToDelete = async () => {
-    const confirmed = await openModal(ConfirmModal, {
-      title: 'CONFIRM_DELETION',
-      message: 'ERASE "Retro Terminal Portfolio" FROM THE ARCHIVE?',
-      confirmLabel: 'DELETE',
-      color: 'danger',
-    });
-
-    if (confirmed) {
-      setLastAnswer('CONFIRMED');
-    } else {
-      setLastAnswer('CANCELLED');
-    }
+  const answer = (text: string) => {
+    setIsAsking(false);
+    setLastAnswer(text);
   };
 
   return (
@@ -50,15 +40,25 @@ const PromiseDemo: React.FC = () => {
       <Button
         color="danger"
         variant="outlined"
-        onClick={askToDelete}
+        onClick={() => setIsAsking(true)}
       >
         [DELETE]
       </Button>
       <p className="font-terminal text-xl">LAST_ANSWER: {lastAnswer}</p>
+      {isAsking && (
+        <ConfirmModal
+          title="CONFIRM_DELETION"
+          message='ERASE "Retro Terminal Portfolio" FROM THE ARCHIVE?'
+          confirmLabel="DELETE"
+          color="danger"
+          onConfirm={() => answer('CONFIRMED')}
+          onCancel={() => answer('CANCELLED')}
+        />
+      )}
     </div>
   );
 };
 
-export const WithOpenModal: Story = {
-  render: () => <PromiseDemo />,
+export const OpenFromButton: Story = {
+  render: () => <OpenFromButtonDemo />,
 };
