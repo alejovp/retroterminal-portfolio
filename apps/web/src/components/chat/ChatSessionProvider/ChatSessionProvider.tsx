@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ChatMessage } from '@/types';
 import { createChatStore, type ChatStore } from '@/services/chat-session';
 
@@ -16,4 +16,19 @@ export function useChatMessages(): [ChatMessage[], ChatStore['set']] {
   }
   const messages = useSyncExternalStore(store.subscribe, store.get, store.get);
   return [messages, store.set];
+}
+
+export function useTypeGreeting(): boolean {
+  const store = useContext(ChatStoreContext);
+  if (!store) {
+    throw new Error('useTypeGreeting must be used inside ChatSessionProvider');
+  }
+
+  const [shouldType] = useState(() => !store.isGreetingShown());
+
+  useEffect(() => {
+    store.markGreetingShown();
+  }, [store]);
+
+  return shouldType;
 }

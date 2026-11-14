@@ -11,6 +11,7 @@ import {
   conversationTokens,
   markStopped,
   setReplyDetails,
+  stopAtShownLength,
 } from './chat-session';
 
 const at = new Date(0);
@@ -106,6 +107,38 @@ describe('reply details', () => {
   test('markStopped marks the last model message, also when its text is empty', () => {
     expect(markStopped([user('hi'), model('Hel')]).at(-1)!.stopped).toBe(true);
     expect(markStopped([user('hi'), model('')]).at(-1)!.stopped).toBe(true);
+  });
+
+  test('stopAtShownLength cuts the reply and marks it stopped', () => {
+    const first = user('hi');
+    const messages = stopAtShownLength([first, model('Hello world')], 5);
+
+    expect(messages[0]).toBe(first);
+    expect(messages.at(-1)!.text).toBe('Hello');
+    expect(messages.at(-1)!.stopped).toBe(true);
+  });
+
+  test('stopAtShownLength with nothing shown keeps an empty stopped reply', () => {
+    const messages = stopAtShownLength([user('hi'), model('Hello')], 0);
+
+    expect(messages.at(-1)!.text).toBe('');
+    expect(messages.at(-1)!.stopped).toBe(true);
+  });
+
+  test('stopAtShownLength ignores a last user message', () => {
+    const messages = [model('greeting'), user('hi')];
+
+    expect(stopAtShownLength(messages, 3)).toBe(messages);
+  });
+
+  test('the greeting flag starts unset and stays set', () => {
+    const store = createChatStore();
+
+    expect(store.isGreetingShown()).toBe(false);
+    store.markGreetingShown();
+    expect(store.isGreetingShown()).toBe(true);
+    store.markGreetingShown();
+    expect(store.isGreetingShown()).toBe(true);
   });
 
   test('conversationTokens sums input and output tokens over replies with usage', () => {

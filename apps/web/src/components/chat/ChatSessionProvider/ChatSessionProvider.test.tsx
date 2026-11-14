@@ -2,7 +2,7 @@ import { render, screen } from '@tests/test-utils';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { render as renderWithoutProviders } from '@testing-library/react';
 import { appendUser } from '@/services/chat-session';
-import { ChatSessionProvider, useChatMessages } from './ChatSessionProvider';
+import { ChatSessionProvider, useChatMessages, useTypeGreeting } from './ChatSessionProvider';
 
 function MessageCount() {
   const [messages] = useChatMessages();
@@ -19,6 +19,10 @@ function AddMessage() {
       ADD
     </button>
   );
+}
+
+function GreetingProbe() {
+  return <div>{String(useTypeGreeting())}</div>;
 }
 
 describe('ChatSessionProvider', () => {
@@ -41,5 +45,24 @@ describe('ChatSessionProvider', () => {
     expect(() => renderWithoutProviders(<MessageCount />)).toThrow(
       'useChatMessages must be used inside ChatSessionProvider',
     );
+  });
+
+  test('useTypeGreeting is true on the first mount only', () => {
+    const { rerender } = render(
+      <ChatSessionProvider>
+        <GreetingProbe />
+      </ChatSessionProvider>,
+    );
+
+    expect(screen.getByText('true')).toBeInTheDocument();
+
+    rerender(<ChatSessionProvider>{null}</ChatSessionProvider>);
+    rerender(
+      <ChatSessionProvider>
+        <GreetingProbe />
+      </ChatSessionProvider>,
+    );
+
+    expect(screen.getByText('false')).toBeInTheDocument();
   });
 });
