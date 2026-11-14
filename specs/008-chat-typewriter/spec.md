@@ -1,6 +1,6 @@
 # Spec 008 — Chat typewriter reveal
 
-- Status: draft, awaiting approval
+- Status: approved 2026-11-14
 - Date: 2026-11-14
 - Branch: `feat/chat-typewriter`
 - Depends on: spec 004 (component layout and tests), spec 006 (chat SSE events, reply details, `STOP`), spec 007 (props-only `ChatMessage`)
@@ -46,7 +46,7 @@ This work fails, even if it runs, when:
 
 - **Which reply:** only the `SYS_99` reply in progress (the one started by the current `handleSubmit`), and the greeting on its first showing. Every other message renders in full, as today.
 - **Greeting:** typed with the same pace rule from the moment `TerminalChat` first mounts after a page load. Its whole text counts as backlog, so it finishes in about 2–3 s. A flag in the chat store records that it has been shown, so it renders in full when the visitor comes back to `/chat`; a page reload types it again. The input works while it types; sending a message shows the rest of the greeting at once. It has no details lines and is never sent to the API, so nothing is cut. _(My call.)_
-- **Pace:** a base rate of 50 characters per second. When the hidden backlog (received minus shown) is large, the rate rises so the backlog is shown within about 2 s. In other words: `rate = max(50, backlog / 2 s)`. _(My call; the numbers are constants that can be tuned in review.)_
+- **Pace:** a base rate of 50 characters per second. When the hidden backlog (received minus shown) is large, the rate rises to `backlog / 2 s`, so the backlog is shown within about 2 s. The raised rate holds (it only goes up while a backlog remains) and drops back to 50 once the reveal has caught up; recomputing it every frame would slow down as the backlog shrinks and stretch a long reply far past 2 s. _(My call; the numbers are constants that can be tuned in review.)_
 - **Timing:** driven by `requestAnimationFrame`, advancing by elapsed time, so the pace stays the same whatever the frame rate is, and a background tab catches up when it returns.
 - **Thinking line:** `> THINKING...` shows until the first character is shown (today: until the first text arrives).
 - **Details lines:** the footer lines from `replyFooterLines` render only after the reveal has caught up with the full text and `done` has arrived. A reply with `done` but no text shows its lines at once, as today.
@@ -84,9 +84,9 @@ State lives in the smallest component that renders it (the owner's rule, added t
 
 | File | Checks |
 | --- | --- |
-| `services/typewriter.test.ts` | Base rate over a given elapsed time; catch-up rate with a large backlog; never past the received length; no change when caught up; a long gap (background tab) catches up fully |
+| `services/typewriter.test.ts` | Base rate over a given elapsed time; a large backlog is shown within 2 s, with the raised rate held until caught up; never past the received length; no change when caught up; a long gap (background tab) catches up fully |
 | `services/chat-session.test.ts` | Cutting the last reply to the shown length and marking it stopped; no change to other messages; the greeting flag starts unset and stays set once set |
-| `ChatInput.test.tsx` | Sends the trimmed text and clears the field; ignores empty input; shows `STOP` while busy and calls `onStop`; Enter does nothing while busy |
+| `ChatInput.test.tsx` | Sends the text as typed and clears the field; ignores empty input; shows `STOP` while busy and calls `onStop`; Enter does nothing while busy |
 | `TypewriterMessage.test.tsx` | Shows a growing prefix as frames advance (stubbed `requestAnimationFrame`); `> THINKING...` while nothing is shown; footer lines only once caught up; `onTypingDone` called once; full text at once with reduced motion |
 | `TerminalChat.test.tsx` | A streamed reply ends with its full text and then its details lines; details lines are not shown while the text is still being typed; `STOP` mid-typing keeps the shown prefix and `[STOPPED]`, and the next request sends only that prefix; with reduced motion the text appears at once; the greeting types on the first mount, renders in full on a remount, and finishes at once when a message is sent; existing tests still pass (with reduced motion stubbed on, or by advancing the frame loop) |
 
