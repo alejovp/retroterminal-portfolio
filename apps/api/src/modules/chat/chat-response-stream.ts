@@ -13,6 +13,8 @@ export const CHAT_HEARTBEAT_MS = 10_000;
 export type ChatStreamOutcome = {
   status: 200 | 502;
   sentText: boolean;
+  usage?: ChatReplyUsage;
+  finishReason?: ChatFinishReason;
   details?: ChatReplyDetails;
 };
 
@@ -70,12 +72,26 @@ export function createChatResponseStream({
   let reportedUsage: ChatReplyUsage | undefined;
   let finishReason: ChatFinishReason | undefined;
 
-  function finish(outcome: ChatStreamOutcome) {
+  function finish(status: 200 | 502, details?: ChatReplyDetails) {
     if (finished) {
       return;
     }
 
     finished = true;
+
+    const outcome: ChatStreamOutcome = { status, sentText };
+
+    if (reportedUsage) {
+      outcome.usage = reportedUsage;
+    }
+
+    if (details) {
+      outcome.details = details;
+      outcome.finishReason = details.finishReason;
+    } else if (finishReason) {
+      outcome.finishReason = finishReason;
+    }
+
     onFinish(outcome);
   }
 
@@ -148,7 +164,7 @@ export function createChatResponseStream({
 
             streamController.enqueue(encodeEvent({ type: 'done', ...details }));
             streamController.close();
-            finish({ status: 200, sentText, details });
+            finish(200, details);
 
             return;
           }
@@ -183,15 +199,15 @@ export function createChatResponseStream({
         streamController.close();
 
         if (sentText) {
-          finish({ status: 200, sentText });
+          finish(200);
         } else {
-          finish({ status: 502, sentText });
+          finish(502);
         }
       }
     },
     cancel() {
       onCancel();
-      finish({ status: 200, sentText });
+      finish(200);
     },
   });
 }

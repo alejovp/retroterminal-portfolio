@@ -194,6 +194,51 @@ describe('chat routes', () => {
     expect('finishReason' in stopped.logs[0]!).toBe(false);
   });
 
+  test('a failure after usage still logs that usage', async () => {
+    const usage = { inputTokens: 10, outputTokens: 20, reasoningTokens: 5, cachedInputTokens: 3 };
+    const { post, logs } = await setup(async function* () {
+      yield text('Hel');
+      yield { type: 'usage', usage };
+      throw new Error('boom');
+    });
+
+    const events = parseEvents(await (await post(valid)).text());
+
+    expect(events.at(-1)).toEqual({ type: 'error', error: 'UPSTREAM_ERROR' });
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(200);
+    expect(logs[0]!.usage).toEqual(usage);
+  });
+
+  test('a reply cancelled after usage still logs that usage', async () => {
+    const usage = { inputTokens: 10, outputTokens: 20 };
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let usageTaken!: () => void;
+    const tookUsage = new Promise<void>((resolve) => (usageTaken = resolve));
+    const { post, logs } = await setup(async function* () {
+      yield text('Hel');
+      yield { type: 'usage', usage };
+      usageTaken();
+      await released;
+      yield text('late');
+    });
+
+    const res = await post(valid);
+    const reader = res.body!.getReader();
+    await reader.read();
+    await reader.read();
+    await tookUsage;
+
+    await reader.cancel();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(200);
+    expect(logs[0]!.usage).toEqual(usage);
+  });
+
   test('responds with a heartbeat before the provider sends anything', async () => {
     let release!: () => void;
     const released = new Promise<void>((r) => (release = r));

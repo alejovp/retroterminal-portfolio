@@ -44,16 +44,16 @@ export function createChatRoutes({
         clientSignal.addEventListener('abort', () => providerAbort.abort(), { once: true });
       }
 
-      function logReply({ status, sentText, details }: ChatStreamOutcome) {
+      function logReply({ status, sentText, usage, finishReason }: ChatStreamOutcome) {
         const replyWasEmpty = status === 200 && !sentText;
         const fields: ChatReplyLogFields = { status, empty: replyWasEmpty };
 
-        if (details?.usage) {
-          fields.usage = details.usage;
+        if (usage) {
+          fields.usage = usage;
         }
 
-        if (details && details.finishReason !== 'stop') {
-          fields.finishReason = details.finishReason;
+        if (finishReason && finishReason !== 'stop') {
+          fields.finishReason = finishReason;
         }
 
         logChatReply(fields);
