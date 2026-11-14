@@ -35,7 +35,7 @@ _Last updated: 2026-11-14_
   - spec 007 (shared UI kit, modals and Storybook): merged in PR #8 on 2026-11-13
   - spec 006 (chat stream events and token usage): done; the local walkthrough and the production streaming check (text arriving gradually through Cloudflare and Render) are the owner's
   - later spec: move session, login and logout from `/api/admin/*` to `/api/auth/*` (project and about writes stay under `/api/admin`). Covers the web `services/admin.ts` URLs, the same-origin, body-limit, JSON and logging guards on `/api/auth/*`, and the short gap between the Pages and Render deploys
-- Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device)
+- Rejected: Vercel AI SDK (openai SDK is simpler), Prisma, passkeys (no suitable device), allowing Pages preview origins in the API (2026-11-14: previews stay UI-only; see the README's Operating notes)
 
 ## Known issues and follow-ups
 
