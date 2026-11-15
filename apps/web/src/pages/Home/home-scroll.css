@@ -1,5 +1,15 @@
 .home-scroll {
+  --screen-padding: 1rem;
+}
+
+.hero-section {
   overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .home-scroll {
+    --screen-padding: 2rem;
+  }
 }
 
 .home-section {
@@ -134,28 +144,16 @@
   overflow-x: clip;
 }
 
-.actions-section {
-  padding-block: 10cqh;
+.reveal-content {
+  min-height: 100cqh;
 }
 
-.action-card {
-  padding-block: 2cqh;
+.reveal-mask {
+  display: none;
 }
 
-.action-card[data-card-index="0"] {
-  --card-index: 0;
-}
-
-.action-card[data-card-index="1"] {
-  --card-index: 1;
-}
-
-.action-card[data-card-index="2"] {
-  --card-index: 2;
-}
-
-.action-card[data-card-index="3"] {
-  --card-index: 3;
+.reveal-pixels {
+  display: none;
 }
 
 .stack-row {
@@ -279,45 +277,68 @@
       animation-range: contain 0% contain 100%;
     }
 
-    .actions-deck {
-      view-timeline-name: --actions-deck;
+    .reveal-section {
+      height: 450cqh;
+      view-timeline-name: --reveal;
     }
 
-    .action-card {
+    .reveal-frame {
       position: sticky;
-      top: calc(var(--card-index) * 1.25rem);
-      height: 100cqh;
-      padding-block: 0;
+      top: calc(-1 * var(--screen-padding));
+      height: calc(100cqh + 2 * var(--screen-padding));
+      margin-inline: calc((100% - 100cqw) / 2 - var(--screen-padding));
+      padding-block: var(--screen-padding);
+      padding-inline: calc((100cqw - 100%) / 2 + var(--screen-padding));
       display: flex;
-      align-items: center;
+      flex-direction: column;
     }
 
-    .action-panel {
-      position: relative;
-      width: 100%;
-      transform-origin: center top;
-      animation: card-recede linear both;
-      animation-timeline: --actions-deck;
-      animation-range: contain calc(var(--card-index) * 33.333%) contain
-        calc((var(--card-index) + 1) * 33.333%);
+    .reveal-content {
+      flex: 1;
+      min-height: 0;
+      animation: reveal-content-in linear both;
+      animation-timeline: --reveal;
+      animation-range: contain 0% contain 96%;
     }
 
-    .action-panel::after {
-      content: "";
+    .reveal-mask {
+      display: flex;
       position: absolute;
       inset: 0;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       pointer-events: none;
-      background: #0a0806;
-      opacity: 0;
-      animation: card-dim linear both;
-      animation-timeline: --actions-deck;
-      animation-range: contain calc(var(--card-index) * 33.333%) contain
-        calc((var(--card-index) + 1) * 33.333%);
     }
 
-    .action-card[data-card-index="3"] .action-panel,
-    .action-card[data-card-index="3"] .action-panel::after {
-      animation: none;
+    .reveal-word {
+      font-size: 22cqw;
+      line-height: 1;
+      color: #ffb000;
+      text-shadow: 0 0 24px rgba(255, 176, 0, 0.55);
+      transform-origin: 47% 50%;
+      animation: reveal-zoom linear both;
+      animation-timeline: --reveal;
+      animation-range: contain 0% contain 96%;
+    }
+
+    .reveal-pixels {
+      display: block;
+      position: absolute;
+      inset: -50%;
+      background-color: #120c02;
+      background-image: radial-gradient(
+        circle at center,
+        #ffe7a8 0,
+        #ffb000 32%,
+        rgba(255, 176, 0, 0.35) 48%,
+        rgba(18, 12, 2, 0) 62%
+      );
+      background-size: 14px 14px;
+      background-position: calc(50% + 7px) calc(50% + 7px);
+      animation: reveal-pixels-fly linear both;
+      animation-timeline: --reveal;
+      animation-range: contain 0% contain 96%;
     }
 
     .cta-item {
@@ -455,14 +476,77 @@
   }
 }
 
-@keyframes card-recede {
-  to {
-    transform: scale(0.9);
+@keyframes reveal-zoom {
+  0%,
+  6% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  22% {
+    transform: scale(1.8);
+    opacity: 1;
+  }
+
+  34% {
+    transform: scale(5);
+    opacity: 1;
+  }
+
+  42% {
+    transform: scale(20);
+    opacity: 1;
+  }
+
+  48% {
+    transform: scale(80);
+    opacity: 1;
+  }
+
+  54%,
+  100% {
+    transform: scale(80);
+    opacity: 0;
   }
 }
 
-@keyframes card-dim {
-  to {
-    opacity: 0.7;
+@keyframes reveal-pixels-fly {
+  0%,
+  46% {
+    transform: scale(1);
+    opacity: 0;
+  }
+
+  52% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  64% {
+    transform: scale(5);
+    opacity: 1;
+  }
+
+  72% {
+    transform: scale(16);
+    opacity: 0.6;
+  }
+
+  77%,
+  100% {
+    transform: scale(26);
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-content-in {
+  0%,
+  85% {
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    opacity: 1;
   }
 }

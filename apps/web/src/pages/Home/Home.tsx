@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActionsSection } from './ActionsSection';
+import { MaskRevealSection } from './MaskRevealSection';
 import { CallToActionSection } from './CallToActionSection';
 import { HeroSection } from './HeroSection';
 import { ProjectsSection } from './ProjectsSection';
@@ -13,7 +13,7 @@ export const Home: React.FC = () => {
       <HeroSection />
       <StatementSection />
       <StackSection />
-      <ActionsSection />
+      <MaskRevealSection />
       <ProjectsSection />
       <CallToActionSection />
     </div>

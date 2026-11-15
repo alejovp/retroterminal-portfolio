@@ -24,7 +24,7 @@ describe('Home', () => {
       section.getAttribute('data-section'),
     );
 
-    expect(sectionNames).toEqual(['hero', 'statement', 'actions', 'cta']);
+    expect(sectionNames).toEqual(['hero', 'statement', 'reveal', 'cta']);
   });
 
   test('uses HELLO_WORLD as the page heading', async () => {
