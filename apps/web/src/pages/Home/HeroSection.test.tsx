@@ -32,4 +32,13 @@ describe('HeroSection', () => {
     expect(container.querySelectorAll('.hero-band').length).toBe(0);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('HELLO_WORLD');
   });
+
+  test('pulses the bold scroll hint only when motion is allowed', () => {
+    render(<HeroSection />);
+
+    const hint = screen.getByText('SCROLL ↓');
+
+    expect(hint).toHaveClass('font-bold');
+    expect(hint).toHaveClass('motion-safe:animate-pulse');
+  });
 });

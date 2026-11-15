@@ -109,4 +109,12 @@ describe('Home', () => {
     expect(wordRules.length).toBe(wordCount);
     expect(stylesheet).toContain(`--word-count: ${wordCount};`);
   });
+
+  test('uses the same outlined look for every call to action button', async () => {
+    render(<Home />, { route: '/' });
+
+    for (const name of ['VIEW_PROJECTS', 'TALK_TO_AI', 'SOURCE']) {
+      expect(await screen.findByRole('link', { name })).toHaveClass('bg-transparent');
+    }
+  });
 });

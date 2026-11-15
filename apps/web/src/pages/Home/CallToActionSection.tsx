@@ -25,6 +25,7 @@ export const CallToActionSection: React.FC = () => {
         >
           <Button
             to="/projects"
+            variant="outlined"
             size="lg"
             icon={<FolderIcon />}
           >
