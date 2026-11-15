@@ -4,6 +4,7 @@
 
 [data-power="off"] .screen-picture {
   visibility: hidden;
+  opacity: 0;
 }
 
 .screen-power-line {

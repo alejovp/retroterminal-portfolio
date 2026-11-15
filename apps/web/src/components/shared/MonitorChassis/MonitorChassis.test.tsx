@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, stubFetch, waitFor } from '@tests/test-utils';
 import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { powerOffMs } from './screen-power';
 
 mock.module('@/components/shared/ThreeScene/ThreeScene', () => ({
@@ -144,5 +146,14 @@ describe('MonitorChassis', () => {
     await user.keyboard(' ');
 
     expect(aperture()).toHaveAttribute('data-power', 'booting');
+  });
+
+  test('hides the whole picture with opacity while off, so child transitions cannot show through', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
+    const offRule =
+      stylesheet.match(/\[data-power="off"\] \.screen-picture \{([^}]*)\}/)?.[1] ?? '';
+
+    expect(offRule).toContain('visibility: hidden;');
+    expect(offRule).toContain('opacity: 0;');
   });
 });
