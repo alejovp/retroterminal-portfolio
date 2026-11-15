@@ -15,7 +15,7 @@ describe('HeroSection', () => {
 
     expect(frame).toContainElement(screen.getByRole('heading', { level: 1 }));
     expect(frame).toContainElement(
-      screen.getByText('A portfolio built as a working retro computer.'),
+      screen.getByText('My portfolio, built as a working retro computer.'),
     );
     expect(frame).toContainElement(screen.getByText('SCROLL ↓'));
   });

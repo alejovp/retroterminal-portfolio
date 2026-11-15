@@ -24,7 +24,7 @@ describe('Home', () => {
       section.getAttribute('data-section'),
     );
 
-    expect(sectionNames).toEqual(['hero', 'statement', 'cta']);
+    expect(sectionNames).toEqual(['hero', 'statement', 'actions', 'cta']);
   });
 
   test('uses HELLO_WORLD as the page heading', async () => {
@@ -39,7 +39,7 @@ describe('Home', () => {
     render(<Home />, { route: '/' });
 
     expect(
-      await screen.findByText('A portfolio built as a working retro computer.'),
+      await screen.findByText('My portfolio, built as a working retro computer.'),
     ).toBeInTheDocument();
   });
 

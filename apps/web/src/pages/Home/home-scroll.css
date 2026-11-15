@@ -134,6 +134,30 @@
   overflow-x: clip;
 }
 
+.actions-section {
+  padding-block: 10cqh;
+}
+
+.action-card {
+  padding-block: 2cqh;
+}
+
+.action-card[data-card-index="0"] {
+  --card-index: 0;
+}
+
+.action-card[data-card-index="1"] {
+  --card-index: 1;
+}
+
+.action-card[data-card-index="2"] {
+  --card-index: 2;
+}
+
+.action-card[data-card-index="3"] {
+  --card-index: 3;
+}
+
 .stack-row {
   flex-wrap: wrap;
   justify-content: center;
@@ -253,6 +277,47 @@
       animation: track-slide linear both;
       animation-timeline: --projects;
       animation-range: contain 0% contain 100%;
+    }
+
+    .actions-deck {
+      view-timeline-name: --actions-deck;
+    }
+
+    .action-card {
+      position: sticky;
+      top: calc(var(--card-index) * 1.25rem);
+      height: 100cqh;
+      padding-block: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .action-panel {
+      position: relative;
+      width: 100%;
+      transform-origin: center top;
+      animation: card-recede linear both;
+      animation-timeline: --actions-deck;
+      animation-range: contain calc(var(--card-index) * 33.333%) contain
+        calc((var(--card-index) + 1) * 33.333%);
+    }
+
+    .action-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: #0a0806;
+      opacity: 0;
+      animation: card-dim linear both;
+      animation-timeline: --actions-deck;
+      animation-range: contain calc(var(--card-index) * 33.333%) contain
+        calc((var(--card-index) + 1) * 33.333%);
+    }
+
+    .action-card[data-card-index="3"] .action-panel,
+    .action-card[data-card-index="3"] .action-panel::after {
+      animation: none;
     }
 
     .cta-item {
@@ -387,5 +452,17 @@
 
   to {
     transform: translateX(calc(-100% + 100cqw));
+  }
+}
+
+@keyframes card-recede {
+  to {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes card-dim {
+  to {
+    opacity: 0.7;
   }
 }
