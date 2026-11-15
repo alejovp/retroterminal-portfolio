@@ -88,12 +88,12 @@ Each section is about one screen tall (the visible height of `main`), in this or
 
 - Changes to the monitor frame, navigation or other pages (beyond `container-type: size` on `main`), the typewriter effect, CMS-editable statement text, new dependencies.
 
-## Revision 2 — power button, boot screen and signal-loss hero
+## Revision 2 — power button, boot screen and glitch-and-wipe hero
 
 Owner feedback on revision 1: the hero zoom should be something monitor-related. A trial of a
 scroll-driven CRT power-off on the hero looked good, but the owner wants that effect on the
 chassis `PWR` button for the whole screen, run as a complete timed animation, a boot screen on
-first load that hides the API wake-up, and the "signal loss" effect on the hero. Where this
+first load that hides the API wake-up, and a monitor-style hero exit (a "signal loss" band effect was tried and replaced by a glitch-and-wipe of the whole hero). Where this
 section and revision 1 disagree, this section wins.
 
 ### Power states
@@ -133,21 +133,21 @@ section and revision 1 disagree, this section wins.
 | Screen readers      | The boot screen is `role="status"` with the visually hidden text `Starting up`; the BIOS lines are `aria-hidden`; during the boot the only focusable control is the PWR button (presses ignored)                                                                                   | Assistive tech hears one short message, not a stream of lines         |
 | No latency number   | The archive line shows `OK`, not milliseconds (the health query does not measure time on this branch)                                                                                                                                                                              | Keeps the health query unchanged                                      |
 
-### Hero signal loss
+### Hero glitch and wipe
 
-| Topic       | Decision                                                                                                                                                                                                                                                                                        | Reason                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Markup      | The `h1` keeps the accessible name `HELLO_WORLD` (a visually hidden copy of the text) and renders 6 `aria-hidden` copies of the title, stacked exactly on top of each other, each clipped to one horizontal band (`clip-path: inset(...)` set per band by `:nth-child` rules in the stylesheet) | At rest the bands line up, so the static look is a normal title |
-| Effect      | As the hero leaves (`view()` exit range), each band jumps sideways in hard steps (`steps()` timing) by a different amount and direction, and bands drop out one after another until the title is gone; the tagline and hint fade first as before                                                | "Channel losing signal"                                         |
-| Band layout | One invisible, `aria-hidden` copy of the title in normal flow sizes the heading; the 6 bands sit absolutely on top of it; offsets, step counts and drop-out order are tuning left to the builder                                                                                                | Stable layout, simple test                                      |
-| Removed     | The scale-3× zoom of revision 1                                                                                                                                                                                                                                                                 | Replaced                                                        |
+| Topic         | Decision                                                                                                                                                                                                                                                                                                                                                     | Reason                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Markup        | The hero content (title as plain text, tagline, hint) sits in `.hero-content` inside a sticky `.hero-frame`, next to an `aria-hidden` `.hero-scan-line`                                                                                                                                                                                                      | One layer to glitch and clip, one line to sweep                                         |
+| Effect        | The hero pins for one extra screen of scrolling. First the whole content jolts sideways three times (hard `steps(1)` cuts with a slight skew and brightness dip), then a bright scan line flares, sweeps down with a phosphor trail and erases the content behind it (`clip-path: inset()` growing from the top), and finally pinches to a dot at the bottom | A monitor-style exit for the whole hero, chosen by the owner over the signal-loss bands |
+| Static layout | Outside the motion gate the hero is one screen tall, unclipped, with no scan line                                                                                                                                                                                                                                                                            | Unsupported browsers (Firefox today) and reduced motion                                 |
+| Removed       | The scale-3× zoom of revision 1                                                                                                                                                                                                                                                                                                                              | Replaced                                                                                |
 
 ### Testing (revision 2)
 
 - `screen-power`: every transition, ignored presses during animations and boot, reduced motion (instant transitions, boot skipped).
 - `BootScreen`: lines appear in order (fake timers); `OK` when the health check succeeds; `STILL WAKING` after 4 s without an answer or on error; `onFinished` after `BOOTING PORTFOLIO_`; click and key press finish it at once.
 - `MonitorChassis`: starts booting with the content `inert`; the PWR button label switches; after power-off (`animationend` fired) the content is `inert` and `aria-hidden` and the grid is unmounted; power-on restores it; with reduced motion everything is instant.
-- `HeroSection`: the `h1` is named `HELLO_WORLD`; 6 hidden bands each contain the title text.
+- `HeroSection`: the `h1` is named `HELLO_WORLD` as plain text; the content sits in `.hero-content`; the scan line is `aria-hidden`.
 - The existing `page-load` checks on `MonitorChassis` keep passing.
 - Animations are checked by hand in the browser (desktop, phone, reduced motion), plus a throttled `/api/health` to see `STILL WAKING`.
 

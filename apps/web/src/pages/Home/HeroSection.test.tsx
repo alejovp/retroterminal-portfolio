@@ -9,23 +9,27 @@ describe('HeroSection', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'HELLO_WORLD' })).toBeInTheDocument();
   });
 
-  test('draws the title as six hidden bands', () => {
+  test('wraps the whole hero in one frame for the glitch and wipe', () => {
     const { container } = render(<HeroSection />);
-    const bands = Array.from(container.querySelectorAll('.hero-band'));
+    const frame = container.querySelector('.hero-content');
 
-    expect(bands.length).toBe(6);
-
-    for (const band of bands) {
-      expect(band).toHaveAttribute('aria-hidden', 'true');
-      expect(band).toHaveTextContent('HELLO_WORLD');
-    }
+    expect(frame).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(frame).toContainElement(
+      screen.getByText('A portfolio built as a working retro computer.'),
+    );
+    expect(frame).toContainElement(screen.getByText('SCROLL ↓'));
   });
 
-  test('keeps a hidden sizing copy', () => {
+  test('draws a hidden scan line', () => {
     const { container } = render(<HeroSection />);
-    const sizer = container.querySelector('.hero-title-sizer');
 
-    expect(sizer).toHaveAttribute('aria-hidden', 'true');
-    expect(sizer).toHaveTextContent('HELLO_WORLD');
+    expect(container.querySelector('.hero-scan-line')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('renders the title as plain text', () => {
+    const { container } = render(<HeroSection />);
+
+    expect(container.querySelectorAll('.hero-band').length).toBe(0);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('HELLO_WORLD');
   });
 });
