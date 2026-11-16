@@ -8,7 +8,7 @@ import {
   type TypewriterProgress,
 } from './typewriter';
 
-export type TypewriterState = {
+type TypewriterState = {
   shownLength: number;
   shownText: string;
   typingDone: boolean;

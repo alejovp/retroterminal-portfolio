@@ -60,7 +60,7 @@ This work fails, even if it runs, when:
 
 ## Web (`apps/web/src/`)
 
-- `services/typewriter.ts` (new, pure, no React): the reveal step, e.g. `nextShownLength(shown, received, elapsedMs): number`, and the rate constants. Tested without a DOM or timers.
+- `services/typewriter.ts` (new, pure, no React): the reveal step `advanceTypewriter(progress, targetLength, elapsedMs)`, the whole-character helpers and the rate constants. Tested without a DOM or timers.
 - `services/chat-session.ts`: a pure helper to cut the last `model` message to a given length and mark it stopped (the existing `markStopped` keeps its current behaviour for a stop with nothing shown). `createChatStore` gains the "greeting shown" flag (read and set through the store, kept for the page's lifetime like the conversation).
 ### Components
 
