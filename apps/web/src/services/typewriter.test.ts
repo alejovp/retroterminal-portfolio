@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   advanceTypewriter,
+  endsWithHalfCharacter,
   revealTargetLength,
   sliceWholeCharacters,
   TYPEWRITER_START,
-  typedLength,
+  typedLengthOf,
 } from './typewriter';
 
 describe('advanceTypewriter', () => {
@@ -49,9 +50,24 @@ describe('advanceTypewriter', () => {
   });
 });
 
-describe('typedLength', () => {
+describe('typedLengthOf', () => {
   test('floors the position', () => {
-    expect(typedLength({ position: 10.9, charsPerSecond: 50 })).toBe(10);
+    expect(typedLengthOf({ position: 10.9, charsPerSecond: 50 })).toBe(10);
+  });
+});
+
+describe('endsWithHalfCharacter', () => {
+  test('is true when the prefix ends with the first half of an emoji', () => {
+    expect(endsWithHalfCharacter('Hi 😀', 4)).toBe(true);
+  });
+
+  test('is false when the prefix ends with a whole emoji', () => {
+    expect(endsWithHalfCharacter('Hi 😀', 5)).toBe(false);
+  });
+
+  test('is false for plain text and an empty prefix', () => {
+    expect(endsWithHalfCharacter('Hello', 3)).toBe(false);
+    expect(endsWithHalfCharacter('Hello', 0)).toBe(false);
   });
 });
 

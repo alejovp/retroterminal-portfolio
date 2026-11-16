@@ -41,10 +41,14 @@ export function advanceTypewriter(
   return { position, charsPerSecond };
 }
 
-export function sliceWholeCharacters(text: string, length: number): string {
+export function endsWithHalfCharacter(text: string, length: number): boolean {
   const lastCodeUnit = text.charCodeAt(length - 1);
 
-  if (length < text.length && lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+  return lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff;
+}
+
+export function sliceWholeCharacters(text: string, length: number): string {
+  if (length < text.length && endsWithHalfCharacter(text, length)) {
     return text.slice(0, length - 1);
   }
 
@@ -52,15 +56,13 @@ export function sliceWholeCharacters(text: string, length: number): string {
 }
 
 export function revealTargetLength(text: string, complete: boolean): number {
-  const lastCodeUnit = text.charCodeAt(text.length - 1);
-
-  if (!complete && lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+  if (!complete && endsWithHalfCharacter(text, text.length)) {
     return text.length - 1;
   }
 
   return text.length;
 }
 
-export function typedLength(progress: TypewriterProgress): number {
+export function typedLengthOf(progress: TypewriterProgress): number {
   return Math.floor(progress.position);
 }

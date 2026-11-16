@@ -1,12 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  TYPEWRITER_START,
-  advanceTypewriter,
-  revealTargetLength,
-  sliceWholeCharacters,
-  typedLength,
-  type TypewriterProgress,
-} from '@/services/typewriter';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useTypewriter } from '@/services/use-typewriter';
 import { ChatMessage, type ChatMessageProps } from '../ChatMessage/ChatMessage';
 
 export interface TypewriterMessageProps extends Omit<ChatMessageProps, 'message'> {
@@ -15,10 +8,6 @@ export interface TypewriterMessageProps extends Omit<ChatMessageProps, 'message'
   shownLengthRef?: React.RefObject<number>;
   onReveal?: () => void;
   onTypingDone?: () => void;
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
@@ -30,69 +19,19 @@ export const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   onTypingDone,
   ...messageProps
 }) => {
-  const [reducedMotion] = useState(prefersReducedMotion);
-  const [revealedLength, setRevealedLength] = useState(0);
-  const progressRef = useRef<TypewriterProgress>(TYPEWRITER_START);
+  const { shownLength, shownText, typingDone } = useTypewriter({ text, complete });
   const typingDoneReportedRef = useRef(false);
   const onRevealRef = useRef(onReveal);
-  const targetLength = revealTargetLength(text, complete);
-  const targetLengthRef = useRef(targetLength);
-
-  const shownLength = reducedMotion ? targetLength : Math.min(revealedLength, targetLength);
-  const shownText = sliceWholeCharacters(text, shownLength);
-  const behind = shownLength < targetLength;
-  const typingDone = complete && shownLength === text.length;
-
-  useEffect(() => {
-    targetLengthRef.current = targetLength;
-  }, [targetLength]);
 
   useEffect(() => {
     onRevealRef.current = onReveal;
   }, [onReveal]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shownLengthRef) {
       shownLengthRef.current = shownLength;
     }
   }, [shownLength, shownLengthRef]);
-
-  useEffect(() => {
-    if (!behind) {
-      return;
-    }
-
-    let frameHandle = 0;
-    let previousTimestamp: number | null = null;
-
-    const runFrame = (timestamp: number) => {
-      const elapsedMs = previousTimestamp === null ? 0 : timestamp - previousTimestamp;
-      const lengthBefore = typedLength(progressRef.current);
-
-      previousTimestamp = timestamp;
-      progressRef.current = advanceTypewriter(
-        progressRef.current,
-        targetLengthRef.current,
-        elapsedMs,
-      );
-
-      const lengthAfter = typedLength(progressRef.current);
-
-      if (lengthAfter > lengthBefore) {
-        if (shownLengthRef) {
-          shownLengthRef.current = lengthAfter;
-        }
-
-        setRevealedLength(lengthAfter);
-      }
-
-      frameHandle = window.requestAnimationFrame(runFrame);
-    };
-
-    frameHandle = window.requestAnimationFrame(runFrame);
-
-    return () => window.cancelAnimationFrame(frameHandle);
-  }, [behind, shownLengthRef]);
 
   useEffect(() => {
     if (shownLength > 0 || typingDone) {
