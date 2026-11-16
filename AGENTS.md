@@ -40,7 +40,7 @@ Tests run per workspace because Bun reads only the `bunfig.toml` of the folder i
 - Neon Postgres via Drizzle ORM (`drizzle-orm`, `drizzle-kit`) for content; admin login with a single password verified against an argon2id hash (`Bun.password`); tests use `@electric-sql/pglite`
 - API: Bun + Hono, `openai` SDK with a configurable base URL (OpenRouter by default), zod validation, per-IP rate limit, packaged in Docker and deployed on Render
 - Shared: `@portfolio/shared` holds the zod chat schema, limits and error codes used by both apps
-- CI: GitHub Actions (`.github/workflows/ci.yml`) runs lint, format check, typecheck, tests and build on every PR to `main` and every push to it; the `checks` job is a required status check, so a failing PR can't be merged
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs four parallel jobs (`lint` with the format check, `typecheck`, `test`, `build`) on every PR to `main` and every push to it; all four are required status checks, so a failing PR can't be merged
 - Hosting: Cloudflare Pages (web), Render (API, from `render.yaml`), Neon (Postgres); setup steps in the README's Deploy section
 
 ## Layout
