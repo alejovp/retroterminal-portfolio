@@ -2,8 +2,7 @@ export interface VisitorAction {
   number: string;
   title: string;
   description: string;
-  link?: { label: string; to: '/projects' | '/about' | '/chat' };
-  hint?: string;
+  link: { label: string; to: '/projects' | '/about' | '/chat' };
 }
 
 export const visitorActions: VisitorAction[] = [
@@ -24,12 +23,5 @@ export const visitorActions: VisitorAction[] = [
     title: 'ASK_THE_AI',
     description: 'Chat with SYSTEM_99 about my experience, projects and availability.',
     link: { label: 'START_CHAT', to: '/chat' },
-  },
-  {
-    number: '04',
-    title: 'POWER_CYCLE',
-    description:
-      'This computer really works. Switch it off and on again, like any good IT advice says.',
-    hint: '> PRESS PWR ON THE MONITOR ↘',
   },
 ];

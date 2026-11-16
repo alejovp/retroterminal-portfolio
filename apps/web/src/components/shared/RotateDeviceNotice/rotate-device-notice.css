@@ -1,0 +1,10 @@
+.rotate-device-notice {
+  display: none;
+  z-index: 100;
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  .rotate-device-notice {
+    display: flex;
+  }
+}
