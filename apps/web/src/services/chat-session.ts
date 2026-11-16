@@ -1,8 +1,9 @@
 import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import type { ChatMessage } from '../types';
+import { sliceWholeCharacters } from './typewriter';
 
 export const GREETING =
-  'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ABOUT HIS EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
+  'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ANYTHING YOU ARE CURIOUS ABOUT, OR JUST SAY HI.';
 
 type Update = (messages: ChatMessage[]) => ChatMessage[];
 
@@ -40,6 +41,20 @@ export function markStopped(messages: ChatMessage[]): ChatMessage[] {
   return [...messages.slice(0, -1), { ...last, stopped: true }];
 }
 
+export function stopAtShownLength(messages: ChatMessage[], shownLength: number): ChatMessage[] {
+  const last = messages.at(-1);
+  if (!last || last.role !== 'model') {
+    return messages;
+  }
+
+  const cutMessages = [
+    ...messages.slice(0, -1),
+    { ...last, text: sliceWholeCharacters(last.text, shownLength) },
+  ];
+
+  return markStopped(cutMessages);
+}
+
 export function conversationTokens(messages: ChatMessage[]): number | undefined {
   let total = 0;
   let hasUsage = false;
@@ -71,12 +86,15 @@ export type ChatStore = {
   get(): ChatMessage[];
   set(update: Update): void;
   subscribe(listener: () => void): () => void;
+  isGreetingShown(): boolean;
+  markGreetingShown(): void;
 };
 
 export function createChatStore(
   initial: ChatMessage[] = [{ role: 'model', text: GREETING, timestamp: new Date() }],
 ): ChatStore {
   let messages = initial;
+  let greetingShown = false;
   const listeners = new Set<() => void>();
   return {
     get: () => messages,
@@ -89,6 +107,10 @@ export function createChatStore(
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    isGreetingShown: () => greetingShown,
+    markGreetingShown() {
+      greetingShown = true;
     },
   };
 }
