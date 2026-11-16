@@ -154,10 +154,13 @@ hidden.
   provider so tests need no network).
 - GitHub calls: total commits from `GET /repos/{owner}/{repo}/commits?sha=main&per_page=1`
   (the `rel="last"` page number of the `Link` header), last commit date from that first
-  item, CI from `GET /repos/{owner}/{repo}/actions/runs?branch=main&status=completed&per_page=1`
-  restricted to the CI workflow (`/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1`).
-  Conclusion mapping: `success` → passing; `failure`, `timed_out` → failing; anything else
-  (`cancelled`, `skipped`, `neutral`, …) → unknown, never red. The repository is configured
+  item, CI from the last 10 completed runs of the CI workflow on `main` in one request
+  (`GET /repos/{owner}/{repo}/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=10`).
+  The status comes from the newest run with a real verdict: `success` → passing;
+  `failure`, `timed_out` → failing. Runs ending `cancelled`, `skipped`, `neutral` or any
+  other conclusion are skipped, because they say nothing about the code (the workflow's
+  `cancel-in-progress` cancels the older run when two commits land on `main` close
+  together). `unknown` only when none of the 10 runs has a verdict. The repository is configured
   by `GITHUB_REPOSITORY` (`owner/name`, default `alejovp/retroterminal-portfolio`, public and
   already linked from the CTA's SOURCE button).
 - Caching in memory: chat aggregates for 60 s, GitHub for 10 min. When GitHub fails, serve
@@ -205,8 +208,9 @@ hidden.
 
 - API: `chat_events` recording on `done` (including an empty reply; not on cancel or error;
   a failed insert does not break the stream); repository aggregates on PGlite including empty table and
-  zero-filled days; GitHub provider parsing (Link header, missing header = 1 page, run
-  conclusion mapping) with a stubbed `fetch`; service caching and stale fallback with an injected
+  zero-filled days; GitHub provider parsing (Link header, missing header = 1 page; CI status
+  skips cancelled and skipped runs to the newest success, failure or timed out run, and is
+  unknown when none of the 10 has a verdict) with a stubbed `fetch`; service caching and stale fallback with an injected
   clock; route response matches the shared schema.
 - Shared: schema accepts a full and a `code: null` response.
 - Web: format helpers (including the row-bar level formula and the empty states); `StatsSection` renders values, the waking state and `code: null`;
@@ -216,10 +220,10 @@ hidden.
 ## Decisions from the builder check
 
 - Owner: empty chat data shows real zeros and `—`; the static test count is shown plain;
-  the CHAT row bars stay and compare today to the 14-day daily average.
+  the CHAT row bars stay and compare today to the 14-day daily average; the CI status uses
+  the newest run with a real verdict, skipping cancelled and skipped runs.
 - Claude's calls (owner to check): tokens served = output tokens only; an empty reply that
-  reached `done` counts as answered; CI reads only the `ci.yml` workflow and maps anything
-  other than success/failure/timed out to `UNKNOWN`; `/api/stats` has no rate limit, like
+  reached `done` counts as answered; CI reads only the `ci.yml` workflow; `/api/stats` has no rate limit, like
   content reads; `GITHUB_REPOSITORY` defaults to the public repo. Builder to check whether
   the Cloudflare Pages build sees the whole monorepo (root directory); if not, the test
   count falls back to hidden.
