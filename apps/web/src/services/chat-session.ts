@@ -3,7 +3,7 @@ import type { ChatMessage } from '../types';
 import { sliceWholeCharacters } from './typewriter';
 
 export const GREETING =
-  'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ABOUT HIS EXPERIENCE, SKILLS, PROJECTS OR AVAILABILITY.';
+  'HELLO, VISITOR. WELCOME TO THE TERMINAL. I AM SYSTEM_99, AND I KNOW ALL ABOUT ALEJANDRO. ASK ME ANYTHING YOU ARE CURIOUS ABOUT, OR JUST SAY HI.';
 
 type Update = (messages: ChatMessage[]) => ChatMessage[];
 
