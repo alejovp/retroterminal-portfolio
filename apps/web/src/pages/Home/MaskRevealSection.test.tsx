@@ -22,7 +22,7 @@ describe('MaskRevealSection', () => {
     expect(mask).toHaveTextContent('EXPLORE');
   });
 
-  test('shows the four actions behind the mask', async () => {
+  test('shows the three actions behind the mask', async () => {
     const { container } = render(<MaskRevealSection />, { route: '/' });
 
     await screen.findByRole('heading', { level: 2, name: 'WHAT_YOU_CAN_DO' });
@@ -31,7 +31,7 @@ describe('MaskRevealSection', () => {
       (title) => title.textContent,
     );
 
-    expect(titles).toEqual(['01BROWSE_PROJECTS', '02READ_ME', '03ASK_THE_AI', '04POWER_CYCLE']);
+    expect(titles).toEqual(['01BROWSE_PROJECTS', '02READ_ME', '03ASK_THE_AI']);
     expect(screen.getByRole('link', { name: 'OPEN_PROJECTS' })).toHaveAttribute(
       'href',
       '/projects',

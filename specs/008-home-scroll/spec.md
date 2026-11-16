@@ -1,6 +1,6 @@
 # Spec 008 — Home scroll story
 
-- Status: revision 1 implemented 2026-11-14; revisions 2 to 4 implemented 2026-11-15
+- Status: revision 1 implemented 2026-11-14; revisions 2 to 4 implemented 2026-11-15; revision 5 implemented 2026-11-16
 - Date: 2026-11-14
 - Branch: `feat/home-scroll`
 - Depends on: spec 007 (UI kit), the `Button` `icon` prop and pixel icons (carried over from an earlier attempt)
@@ -175,3 +175,10 @@ section and revision 1 disagree, this section wins.
 | Heading   | `WHAT_YOU_CAN_DO` fades out as the zoom speeds up, stays hidden through the dots and the dark, and flickers back on just before the cards | Owner request |
 | FX switch | A `SCROLL_FX` setting in the screen's top status bar, styled as status text (no border or padding, so the bar keeps its height) and separated from `MEM: 64KB` by an amber `|`, rendered by `StatusBar` only on the Home route because it only affects Home (`aria-label` `Scroll animations`, `aria-pressed`; no ON/OFF text: a square light that is green when on and an empty outline when off). It turns every Home scroll animation off; the page then shows the static layout. Its own stylesheet shows it and the `|` only inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, where it has an effect. The choice is saved in `localStorage` (`scroll-effects`), on by default; storage errors fall back to on. It sets `data-scroll-effects` on `<html>` and every rule in the Home motion gate is scoped with `:root:not([data-scroll-effects="off"])`. The chassis and the hero were tried first; the chassis is shared by every page and the hero placed it too close to the scroll hint | Owner request: a way to go flat like Firefox |
 | Hero layout | `SCROLL ↓` sits at the bottom of the hero (auto margins, so it stays in the layout on short screens). The scan line rides a full-frame track (`.hero-scan-track`, `translateY(0)` to `translateY(100%)`) and the frame grows with its content, so the line always meets the wipe edge and ends at the bottom of the content | The wipe and the line drifted apart when the content was taller than the screen |
+
+## Revision 5 — small screens
+
+| Topic     | Decision | Reason |
+| --------- | -------- | ------ |
+| Actions   | `WHAT_YOU_CAN_DO` keeps three actions (`BROWSE_PROJECTS`, `READ_ME`, `ASK_THE_AI`); `POWER_CYCLE` and the card hint are removed. Phones get tighter cards (`px-3 py-2`, `gap-1`, grid `gap-2`), large screens (`lg`) put the three cards in one row, and the cards are centred with `justify-center-safe` so content taller than the screen is cut at the bottom instead of sliding under the heading | With four cards the grid was taller than the screen on small phones and slid under the heading |
+| Landscape | A web page cannot lock the orientation of a normal browser tab, so `RotateDeviceNotice` (rendered by `__root.tsx`) covers the whole site with `ROTATE_DEVICE` on touch screens in landscape that are at most 500px tall | Owner request: no landscape on phones |
