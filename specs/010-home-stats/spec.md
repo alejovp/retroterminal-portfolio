@@ -1,6 +1,6 @@
 # Spec 010 — Home system statistics
 
-- Status: draft, builder check done, awaiting owner approval
+- Status: implemented
 - Date: 2026-11-16
 - Branch: `feat/home-stats`
 - Depends on: spec 008 (Home scroll story), spec 006 (chat `done` event details), spec 007 (UI kit, Storybook)
