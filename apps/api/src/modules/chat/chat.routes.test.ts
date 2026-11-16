@@ -10,6 +10,10 @@ import type { ChatProvider, ChatStreamPart } from './chat-provider';
 import { createSessionRepository } from '../auth/session.repository';
 import { createContentRepository } from '../content/content.repository';
 import { createTestDb } from '../../db/test-db';
+import {
+  createChatEventsRepository,
+  type ChatEventsRepository,
+} from '../stats/chat-events.repository';
 
 async function contentDeps() {
   const db = await createTestDb();
@@ -18,6 +22,7 @@ async function contentDeps() {
     sessions: createSessionRepository(db, { credentialFingerprint: 'fp' }),
     authLimiter: createRateLimiter(),
     siteOrigin: 'https://site.dev',
+    chatEvents: createChatEventsRepository(db),
   };
 }
 
@@ -45,7 +50,11 @@ const countPings = (body: string) => body.split(CHAT_STREAM_PING).length - 1;
 
 const text = (value: string): ChatStreamPart => ({ type: 'text', text: value });
 
-type SetupOptions = { chatHeartbeatMs?: number; now?: () => number };
+type SetupOptions = {
+  chatHeartbeatMs?: number;
+  now?: () => number;
+  wrapChatEvents?: (repository: ChatEventsRepository) => ChatEventsRepository;
+};
 
 async function setup(
   behavior: (input: Input) => AsyncIterable<ChatStreamPart> = async function* () {
@@ -64,9 +73,30 @@ async function setup(
       return behavior(input);
     },
   };
+  const recordings: Promise<void>[] = [];
+  const baseDeps = await contentDeps();
+  let chatEvents = baseDeps.chatEvents;
+
+  if (options.wrapChatEvents) {
+    chatEvents = options.wrapChatEvents(chatEvents);
+  }
+
+  const recordedChatEvents = chatEvents;
+  const trackedChatEvents: ChatEventsRepository = {
+    record(details) {
+      const recording = recordedChatEvents.record(details);
+
+      recordings.push(recording);
+
+      return recording;
+    },
+    summarize: (now) => recordedChatEvents.summarize(now),
+  };
+
   const deps: AppDeps = {
     provider,
-    ...(await contentDeps()),
+    ...baseDeps,
+    chatEvents: trackedChatEvents,
     knowledge: 'SECRET_KNOWLEDGE',
     allowedOrigins: ['https://site.dev'],
     limiter: createRateLimiter(),
@@ -89,7 +119,7 @@ async function setup(
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev', ...headers },
       body: JSON.stringify(body),
     });
-  return { app, inputs, signals, logs, post };
+  return { app, inputs, signals, logs, post, chatEvents: baseDeps.chatEvents, recordings };
 }
 
 const valid = { messages: [{ role: 'user', content: 'SECRET_QUESTION' }] };
@@ -546,5 +576,90 @@ describe('chat routes', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(signals[0]!.aborted).toBe(true);
+  });
+
+  test('records one chat event when the done event is sent', async () => {
+    const { post, chatEvents, recordings } = await setup();
+
+    await (await post(valid)).text();
+    await Promise.all(recordings);
+
+    const stats = await chatEvents.summarize(new Date());
+
+    expect(stats.questionsAnswered).toBe(1);
+  });
+
+  test('records an empty reply that reached done', async () => {
+    const { post, chatEvents, recordings } = await setup(async function* () {
+      yield { type: 'finish', reason: 'stop' };
+    });
+
+    const events = parseEvents(await (await post(valid)).text());
+    await Promise.all(recordings);
+
+    const stats = await chatEvents.summarize(new Date());
+
+    expect(events).toEqual([{ type: 'done', finishReason: 'stop', model: 'test-model' }]);
+    expect(stats.questionsAnswered).toBe(1);
+  });
+
+  test('does not record a reply the client cancelled', async () => {
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const { post, chatEvents, recordings } = await setup(async function* () {
+      await released;
+      yield text('late');
+    });
+
+    const res = await post(valid);
+    const reader = res.body!.getReader();
+    await reader.read();
+
+    await reader.cancel();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const stats = await chatEvents.summarize(new Date());
+
+    expect(recordings.length).toBe(0);
+    expect(stats.questionsAnswered).toBe(0);
+  });
+
+  test('does not record a reply that failed upstream', async () => {
+    const { post, chatEvents, recordings } = await setup(async function* () {
+      yield text('Hel');
+      throw new Error('boom');
+    });
+
+    const events = parseEvents(await (await post(valid)).text());
+
+    const stats = await chatEvents.summarize(new Date());
+
+    expect(events.at(-1)).toEqual({ type: 'error', error: 'UPSTREAM_ERROR' });
+    expect(recordings.length).toBe(0);
+    expect(stats.questionsAnswered).toBe(0);
+  });
+
+  test('still streams the reply when recording fails', async () => {
+    const { post, logs, recordings } = await setup(undefined, {
+      wrapChatEvents: (repository) => ({
+        record: () => Promise.reject(new Error('CHAT_EVENT_SECRET_DETAIL')),
+        summarize: (now) => repository.summarize(now),
+      }),
+    });
+
+    const events = parseEvents(await (await post(valid)).text());
+    await Promise.allSettled(recordings);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const failureEntries = logs.filter((entry) => entry.event === 'chat_event_failed');
+
+    expect(replyText(events)).toBe('Hello');
+    expect(events.at(-1)?.type).toBe('done');
+    expect(recordings.length).toBe(1);
+    expect(failureEntries.length).toBe(1);
+    expect(JSON.stringify(logs)).not.toContain('CHAT_EVENT_SECRET_DETAIL');
+    expect('usage' in failureEntries[0]!).toBe(false);
+    expect('finishReason' in failureEntries[0]!).toBe(false);
   });
 });

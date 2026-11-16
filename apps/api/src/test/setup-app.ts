@@ -7,6 +7,10 @@ import {
   type ContentRepository,
 } from '../modules/content/content.repository';
 import { createTestDb } from '../db/test-db';
+import {
+  createChatEventsRepository,
+  type ChatEventsRepository,
+} from '../modules/stats/chat-events.repository';
 
 export const ORIGIN = 'https://site.dev';
 export const PASSWORD = 'correct horse battery';
@@ -28,6 +32,7 @@ type SetupAppOptions = {
   now?: () => number;
   authWindows?: RateLimitWindow[];
   wrapContent?: (content: ContentRepository) => ContentRepository;
+  wrapChatEvents?: (repository: ChatEventsRepository) => ChatEventsRepository;
 };
 
 type RequestInitOptions = {
@@ -45,6 +50,11 @@ export async function setupApp(options: SetupAppOptions = {}) {
   let content = createContentRepository(db);
   if (options.wrapContent) {
     content = options.wrapContent(content);
+  }
+
+  let chatEvents = createChatEventsRepository(db);
+  if (options.wrapChatEvents) {
+    chatEvents = options.wrapChatEvents(chatEvents);
   }
 
   let adminPasswordHash: string | undefined;
@@ -67,6 +77,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
     limiter: createRateLimiter(),
     content,
     sessions,
+    chatEvents,
     authLimiter: createRateLimiter({ windows: options.authWindows }),
     siteOrigin,
     log: (entry) => logs.push(entry),
@@ -107,7 +118,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
     return setCookie.split(';')[0]!;
   }
 
-  return { app, db, content, sessions, logs, request, cookieOf };
+  return { app, db, content, sessions, chatEvents, logs, request, cookieOf };
 }
 
 export async function sessionCookie(ctx: Awaited<ReturnType<typeof setupApp>>, name = 'session') {

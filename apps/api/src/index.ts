@@ -10,6 +10,7 @@ import { AUTH_RATE_WINDOWS } from './modules/auth/auth-rate-limit';
 import { connectDb } from './db/client';
 import { createContentRepository } from './modules/content/content.repository';
 import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
+import { createChatEventsRepository } from './modules/stats/chat-events.repository';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 
@@ -52,6 +53,7 @@ const appDeps: AppDeps = {
       ? credentialFingerprint(env.adminPasswordHash)
       : undefined,
   }),
+  chatEvents: createChatEventsRepository(db),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
   siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),

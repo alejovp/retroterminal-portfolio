@@ -16,6 +16,8 @@ import { createContentAdminRoutes } from './modules/content/content-admin.routes
 import { createChatService } from './modules/chat/chat.service';
 import { createChatRoutes } from './modules/chat/chat.routes';
 import { CHAT_HEARTBEAT_MS } from './modules/chat/chat-response-stream';
+import type { ChatEventsRepository } from './modules/stats/chat-events.repository';
+import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import { handleError } from './shared/http/error-handler';
 
 export type { LogEntry } from './shared/logging/request-log';
@@ -28,6 +30,7 @@ export type AppDeps = {
   limiter: RateLimiter;
   content: ContentRepository;
   sessions: SessionRepository;
+  chatEvents: ChatEventsRepository;
   authLimiter: RateLimiter;
   adminPasswordHash?: string;
   siteOrigin: string;
@@ -49,6 +52,19 @@ export function createApp(deps: AppDeps) {
   const contentService = createContentService(deps.content);
 
   const chatService = createChatService({ provider: deps.provider, knowledge: deps.knowledge });
+
+  function recordChatEvent(details: ChatReplyDetails) {
+    const startedAt = now();
+
+    deps.chatEvents.record(details).catch(function logChatEventFailure() {
+      log?.({
+        route: '/api/chat',
+        status: 500,
+        latencyMs: now() - startedAt,
+        event: 'chat_event_failed',
+      });
+    });
+  }
 
   const contentRoutesOptions: ContentRoutesOptions = { now };
 
@@ -100,6 +116,7 @@ export function createApp(deps: AppDeps) {
         now,
         heartbeatMs: deps.chatHeartbeatMs ?? CHAT_HEARTBEAT_MS,
         chatModelName: deps.chatModelName,
+        recordChatEvent,
       }),
     )
     .onError(handleError);
