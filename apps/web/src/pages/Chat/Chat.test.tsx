@@ -17,8 +17,6 @@ describe('Chat', () => {
   test('warns under the terminal that the AI can make mistakes', () => {
     render(<Chat />);
 
-    expect(
-      screen.getByText('/// SYSTEM_99 IS AN AI AND CAN MAKE MISTAKES. CHECK IMPORTANT INFO.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('/// AI CAN MAKE MISTAKES.')).toBeInTheDocument();
   });
 });
