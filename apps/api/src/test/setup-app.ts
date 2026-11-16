@@ -11,6 +11,7 @@ import {
   createChatEventsRepository,
   type ChatEventsRepository,
 } from '../modules/stats/chat-events.repository';
+import type { GithubProvider } from '../modules/stats/github-provider';
 
 export const ORIGIN = 'https://site.dev';
 export const PASSWORD = 'correct horse battery';
@@ -19,6 +20,14 @@ export const PASSWORD_HASH = await Bun.password.hash(PASSWORD, {
   memoryCost: 4096,
   timeCost: 2,
 });
+
+const defaultGithub: GithubProvider = {
+  fetchCodeStats: async () => ({
+    commits: 3,
+    lastCommitAt: '2026-11-16T10:00:00.000Z',
+    ciStatus: 'passing',
+  }),
+};
 
 const provider: ChatProvider = {
   stream: async function* () {
@@ -32,6 +41,7 @@ type SetupAppOptions = {
   now?: () => number;
   authWindows?: RateLimitWindow[];
   wrapContent?: (content: ContentRepository) => ContentRepository;
+  github?: GithubProvider;
   wrapChatEvents?: (repository: ChatEventsRepository) => ChatEventsRepository;
 };
 
@@ -78,6 +88,7 @@ export async function setupApp(options: SetupAppOptions = {}) {
     content,
     sessions,
     chatEvents,
+    github: options.github ?? defaultGithub,
     authLimiter: createRateLimiter({ windows: options.authWindows }),
     siteOrigin,
     log: (entry) => logs.push(entry),

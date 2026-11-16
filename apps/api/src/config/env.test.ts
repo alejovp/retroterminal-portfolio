@@ -33,6 +33,24 @@ describe('loadEnv', () => {
     expect(env.llmReasoningEffort).toBeUndefined();
   });
 
+  test('defaults GITHUB_REPOSITORY and keeps githubToken undefined when empty', async () => {
+    const env = await loadEnv({ ...valid, GITHUB_TOKEN: '', GITHUB_REPOSITORY: '' });
+    expect(env.githubRepository).toBe('alejovp/retroterminal-portfolio');
+    expect(env.githubToken).toBeUndefined();
+  });
+
+  test('parses GITHUB_REPOSITORY and GITHUB_TOKEN', async () => {
+    const env = await loadEnv({ ...valid, GITHUB_REPOSITORY: 'a/b.c', GITHUB_TOKEN: 'ghp_x' });
+    expect(env.githubRepository).toBe('a/b.c');
+    expect(env.githubToken).toBe('ghp_x');
+  });
+
+  test('rejects an invalid GITHUB_REPOSITORY', async () => {
+    await expect(loadEnv({ ...valid, GITHUB_REPOSITORY: 'not a repo' })).rejects.toThrow(
+      'GITHUB_REPOSITORY',
+    );
+  });
+
   test('parses LLM_MAX_TOKENS and LLM_REASONING_EFFORT', async () => {
     const env = await loadEnv({ ...valid, LLM_MAX_TOKENS: '800', LLM_REASONING_EFFORT: 'low' });
     expect(env.llmMaxTokens).toBe(800);

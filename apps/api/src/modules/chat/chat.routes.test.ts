@@ -23,6 +23,13 @@ async function contentDeps() {
     authLimiter: createRateLimiter(),
     siteOrigin: 'https://site.dev',
     chatEvents: createChatEventsRepository(db),
+    github: {
+      fetchCodeStats: async () => ({
+        commits: 1,
+        lastCommitAt: null,
+        ciStatus: 'unknown' as const,
+      }),
+    },
   };
 }
 

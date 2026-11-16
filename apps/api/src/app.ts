@@ -18,6 +18,9 @@ import { createChatRoutes } from './modules/chat/chat.routes';
 import { CHAT_HEARTBEAT_MS } from './modules/chat/chat-response-stream';
 import type { ChatEventsRepository } from './modules/stats/chat-events.repository';
 import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
+import type { GithubProvider } from './modules/stats/github-provider';
+import { createStatsService } from './modules/stats/stats.service';
+import { createStatsRoutes, type StatsRoutesOptions } from './modules/stats/stats.routes';
 import { handleError } from './shared/http/error-handler';
 
 export type { LogEntry } from './shared/logging/request-log';
@@ -31,6 +34,7 @@ export type AppDeps = {
   content: ContentRepository;
   sessions: SessionRepository;
   chatEvents: ChatEventsRepository;
+  github: GithubProvider;
   authLimiter: RateLimiter;
   adminPasswordHash?: string;
   siteOrigin: string;
@@ -66,6 +70,21 @@ export function createApp(deps: AppDeps) {
     });
   }
 
+  const statsService = createStatsService({
+    chatEvents: deps.chatEvents,
+    github: deps.github,
+    now,
+    onGithubFailure: function logGithubFailure() {
+      log?.({ route: '/api/stats', status: 200, latencyMs: 0, event: 'github_failed' });
+    },
+  });
+
+  const statsRoutesOptions: StatsRoutesOptions = { now };
+
+  if (log) {
+    statsRoutesOptions.log = log;
+  }
+
   const contentRoutesOptions: ContentRoutesOptions = { now };
 
   if (log) {
@@ -84,6 +103,7 @@ export function createApp(deps: AppDeps) {
     )
     .get('/api/health', (c) => c.json({ ok: true }))
     .route('/api', createContentRoutes(contentService, contentRoutesOptions))
+    .route('/api', createStatsRoutes(statsService, statsRoutesOptions))
     .use(
       '/api/admin/*',
       createRequestLogger(log, now),

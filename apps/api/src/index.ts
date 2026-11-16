@@ -11,6 +11,7 @@ import { connectDb } from './db/client';
 import { createContentRepository } from './modules/content/content.repository';
 import { createSessionRepository, credentialFingerprint } from './modules/auth/session.repository';
 import { createChatEventsRepository } from './modules/stats/chat-events.repository';
+import { createGithubProvider, type GithubProviderOptions } from './modules/stats/github-provider';
 
 let env: Awaited<ReturnType<typeof loadEnv>>;
 
@@ -41,6 +42,12 @@ if (env.llmMaxTokens) {
   providerOptions.maxTokens = env.llmMaxTokens;
 }
 
+const githubOptions: GithubProviderOptions = { repository: env.githubRepository };
+
+if (env.githubToken) {
+  githubOptions.token = env.githubToken;
+}
+
 const appDeps: AppDeps = {
   provider: createOpenAIProvider(providerOptions),
   knowledge: env.knowledge,
@@ -54,6 +61,7 @@ const appDeps: AppDeps = {
       : undefined,
   }),
   chatEvents: createChatEventsRepository(db),
+  github: createGithubProvider(githubOptions),
   authLimiter: createRateLimiter({ windows: AUTH_RATE_WINDOWS }),
   siteOrigin: env.siteOrigin,
   log: (entry) => console.log(JSON.stringify(entry)),
