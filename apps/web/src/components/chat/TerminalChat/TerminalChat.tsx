@@ -35,7 +35,6 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
 export const TerminalChat: React.FC = () => {
   const [messages, setMessages] = useChatMessages();
   const greetingNotShownYet = useGreetingNotShownYet();
-  const [greetingTyping, setGreetingTyping] = useState(greetingNotShownYet);
   const [replyInProgress, setReplyInProgress] = useState<ReplyInProgress | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const shownLengthRef = useRef(0);
@@ -43,6 +42,7 @@ export const TerminalChat: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const busy = replyInProgress !== null;
+  const greetingTyping = greetingNotShownYet && messages.length === 1;
   const totalTokens = conversationTokens(messages);
 
   const scrollToBottom = () => {
@@ -103,10 +103,6 @@ export const TerminalChat: React.FC = () => {
     setReplyInProgress(null);
   };
 
-  const handleGreetingTyped = () => {
-    setGreetingTyping(false);
-  };
-
   const sendMessage = async (text: string) => {
     if (busy) {
       return;
@@ -119,7 +115,6 @@ export const TerminalChat: React.FC = () => {
 
     setMessages(() => appendPlaceholder(history, new Date()));
     setReplyInProgress({ complete: false });
-    setGreetingTyping(false);
 
     let received = false;
     try {
@@ -213,7 +208,6 @@ export const TerminalChat: React.FC = () => {
                 timestamp={message.timestamp}
                 text={message.text}
                 complete
-                onTypingDone={handleGreetingTyped}
               />
             );
           }

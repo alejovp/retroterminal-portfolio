@@ -43,7 +43,7 @@ Other components use these instead of writing their own button, field, panel, al
 - `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, Tab stays inside the top modal, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
 - Render modals inside the component that uses them, e.g. `{projectToDelete && <ConfirmModal … onConfirm={…} onCancel={…} />}`. The portal draws them over the page, and they unmount with their owner (for example on navigation). A modal opened from another one is rendered inside it. Use them instead of `window.confirm`/`alert`
 - `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`, `footerLines`); `TerminalChat` maps each role to them
-- `chat/ChatInput` owns the field's text and the `Send`/`STOP` button (`busy`, `onSend`, `onStop`); `chat/TypewriterMessage` types one message out frame by frame (shown length, `> THINKING...`, footer lines after typing, `onTypingDone`, full text under reduced motion); `TerminalChat` renders the greeting on its first showing and the reply in progress with it
+- `chat/ChatInput` holds no state: the field is uncontrolled and its text is read from the field on submit and the field is then cleared; it renders the `Send`/`STOP` button (`busy`, `onSend`, `onStop`); `chat/TypewriterMessage` types one message out frame by frame (shown length, `> THINKING...`, footer lines after typing, `onTypingDone`, full text under reduced motion); `TerminalChat` renders the greeting on its first showing and the reply in progress with it
 
 ## Storybook
 
