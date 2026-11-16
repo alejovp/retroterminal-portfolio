@@ -1,8 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { AboutData, Project, SessionState } from '@portfolio/shared/content-types';
+import type { StatsResponse } from '@portfolio/shared/stats';
 import { ApiError } from './api-error';
 import { getAbout, getProjects, wakeApi } from './content';
 import { getSession } from './admin';
+import { getStats } from './stats';
 import { REQUEST_TIMEOUT_MS, runWithTimeout } from './query-client';
 
 export const queryKeys = {
@@ -10,6 +12,7 @@ export const queryKeys = {
   about: ['about'],
   session: ['admin', 'session'],
   health: ['health'],
+  stats: ['stats'],
 } as const;
 
 export function createHealthQuery(
@@ -34,6 +37,7 @@ export type QueryDeps = {
   getProjects: (signal?: AbortSignal) => Promise<Project[]>;
   getAbout: (signal?: AbortSignal) => Promise<AboutData>;
   getSession: (signal?: AbortSignal) => Promise<SessionState>;
+  getStats: (signal?: AbortSignal) => Promise<StatsResponse>;
 };
 
 export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEOUT_MS) {
@@ -60,11 +64,17 @@ export function createQueries(deps: QueryDeps, timeoutMs: number = REQUEST_TIMEO
       staleTime: 0,
       queryFn: ({ signal }) => runWithTimeout(signal, timeoutMs, deps.getSession),
     }),
+    statsQuery: queryOptions({
+      queryKey: queryKeys.stats,
+      staleTime: 60_000,
+      queryFn: ({ signal }) => runWithTimeout(signal, timeoutMs, deps.getStats),
+    }),
   };
 }
 
-export const { projectsQuery, aboutQuery, sessionQuery } = createQueries({
+export const { projectsQuery, aboutQuery, sessionQuery, statsQuery } = createQueries({
   getProjects,
   getAbout,
   getSession,
+  getStats,
 });

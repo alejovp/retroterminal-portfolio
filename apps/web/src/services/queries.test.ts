@@ -4,6 +4,16 @@ import { createHealthQuery, createQueries, queryKeys } from './queries';
 import { createQueryClient, RequestTimeoutError } from './query-client';
 
 const about = { bio: ['Hello'], skills: ['TS'] };
+const statsFixture = {
+  chat: {
+    questionsAnswered: 0,
+    averageThinkingMs: null,
+    tokensServed: 0,
+    lastQuestionAt: null,
+    days: [],
+  },
+  code: null,
+};
 
 function context() {
   return { signal: new AbortController().signal } as Parameters<
@@ -18,6 +28,7 @@ describe('queryKeys', () => {
       about: ['about'],
       session: ['admin', 'session'],
       health: ['health'],
+      stats: ['stats'],
     });
   });
 
@@ -26,6 +37,7 @@ describe('queryKeys', () => {
       getProjects: async () => [],
       getAbout: async () => about,
       getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
     });
     expect([...queries.projectsQuery.queryKey]).toEqual(['projects']);
     expect([...queries.aboutQuery.queryKey]).toEqual(['about']);
@@ -37,8 +49,20 @@ describe('queryKeys', () => {
       getProjects: async () => [],
       getAbout: async () => about,
       getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
     });
     expect(queries.sessionQuery.staleTime).toBe(0);
+  });
+
+  test('the statistics stay fresh for a minute', () => {
+    const queries = createQueries({
+      getProjects: async () => [],
+      getAbout: async () => about,
+      getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
+    });
+    expect(queries.statsQuery.staleTime).toBe(60_000);
+    expect([...queries.statsQuery.queryKey]).toEqual(['stats']);
   });
 });
 
@@ -50,6 +74,7 @@ describe('aboutQuery', () => {
         throw new ApiError('NOT_FOUND');
       },
       getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
     });
     expect(await aboutQuery.queryFn!(context())).toBeNull();
   });
@@ -61,6 +86,7 @@ describe('aboutQuery', () => {
         throw new ApiError('UPSTREAM_ERROR');
       },
       getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
     });
     await expect(aboutQuery.queryFn!(context())).rejects.toMatchObject({ code: 'UPSTREAM_ERROR' });
   });
@@ -70,6 +96,7 @@ describe('aboutQuery', () => {
       getProjects: async () => [],
       getAbout: async () => about,
       getSession: async () => ({ authenticated: false }),
+      getStats: async () => statsFixture,
     });
     expect(await aboutQuery.queryFn!(context())).toEqual(about);
   });
@@ -84,7 +111,7 @@ describe('timeouts', () => {
         signal?.addEventListener('abort', () => reject(new ApiError('UPSTREAM_ERROR')));
       });
     const { projectsQuery } = createQueries(
-      { getProjects: hang, getAbout: hang, getSession: hang },
+      { getProjects: hang, getAbout: hang, getSession: hang, getStats: hang },
       20,
     );
     const qc = createQueryClient();
@@ -103,6 +130,7 @@ describe('timeouts', () => {
       getProjects: fail,
       getAbout: fail,
       getSession: fail,
+      getStats: fail,
     });
     const qc = createQueryClient();
     qc.setDefaultOptions({ queries: { ...qc.getDefaultOptions().queries, retryDelay: 1 } });
@@ -122,6 +150,7 @@ describe('request signals', () => {
         },
         getAbout: async () => about,
         getSession: async () => ({ authenticated: false }),
+        getStats: async () => statsFixture,
       },
       20,
     );
