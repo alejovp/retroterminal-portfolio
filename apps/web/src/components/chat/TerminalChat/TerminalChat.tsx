@@ -13,14 +13,14 @@ import {
 import { formatTokenTotal, replyFooterLines } from '@/services/reply-details-format';
 import {
   useChatMessages,
-  useTypeGreeting,
+  useGreetingNotShownYet,
 } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
 import { ChatInput } from '@/components/chat/ChatInput/ChatInput';
 import { TypewriterMessage } from '@/components/chat/TypewriterMessage/TypewriterMessage';
 
-type ReplyInProgress = { complete: boolean; errorLine?: string };
+type ReplyInProgress = { complete: boolean };
 
 type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
 
@@ -34,8 +34,8 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
 
 export const TerminalChat: React.FC = () => {
   const [messages, setMessages] = useChatMessages();
-  const typeGreeting = useTypeGreeting();
-  const [greetingTyping, setGreetingTyping] = useState(typeGreeting);
+  const greetingNotShownYet = useGreetingNotShownYet();
+  const [greetingTyping, setGreetingTyping] = useState(greetingNotShownYet);
   const [replyInProgress, setReplyInProgress] = useState<ReplyInProgress | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const shownLengthRef = useRef(0);
@@ -93,10 +93,10 @@ export const TerminalChat: React.FC = () => {
   };
 
   const handleTypingDone = () => {
-    const errorLine = replyInProgress?.errorLine;
+    const pendingErrorLine = pendingErrorLineRef.current;
 
-    if (errorLine !== undefined) {
-      setMessages((prev) => finishWithError(prev, errorLine, new Date()));
+    if (pendingErrorLine !== null) {
+      setMessages((prev) => finishWithError(prev, pendingErrorLine, new Date()));
     }
 
     pendingErrorLineRef.current = null;
@@ -155,7 +155,7 @@ export const TerminalChat: React.FC = () => {
 
       if (received) {
         pendingErrorLineRef.current = text;
-        setReplyInProgress({ complete: true, errorLine: text });
+        setReplyInProgress({ complete: true });
 
         return;
       }

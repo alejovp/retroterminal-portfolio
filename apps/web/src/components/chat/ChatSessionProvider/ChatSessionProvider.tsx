@@ -18,17 +18,17 @@ export function useChatMessages(): [ChatMessage[], ChatStore['set']] {
   return [messages, store.set];
 }
 
-export function useTypeGreeting(): boolean {
+export function useGreetingNotShownYet(): boolean {
   const store = useContext(ChatStoreContext);
   if (!store) {
-    throw new Error('useTypeGreeting must be used inside ChatSessionProvider');
+    throw new Error('useGreetingNotShownYet must be used inside ChatSessionProvider');
   }
 
-  const [shouldType] = useState(() => !store.isGreetingShown());
+  const [greetingNotShownYet] = useState(() => !store.isGreetingShown());
 
   useEffect(() => {
     store.markGreetingShown();
   }, [store]);
 
-  return shouldType;
+  return greetingNotShownYet;
 }

@@ -2,7 +2,11 @@ import { render, screen } from '@tests/test-utils';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { render as renderWithoutProviders } from '@testing-library/react';
 import { appendUser } from '@/services/chat-session';
-import { ChatSessionProvider, useChatMessages, useTypeGreeting } from './ChatSessionProvider';
+import {
+  ChatSessionProvider,
+  useChatMessages,
+  useGreetingNotShownYet,
+} from './ChatSessionProvider';
 
 function MessageCount() {
   const [messages] = useChatMessages();
@@ -22,7 +26,7 @@ function AddMessage() {
 }
 
 function GreetingProbe() {
-  return <div>{String(useTypeGreeting())}</div>;
+  return <div>{String(useGreetingNotShownYet())}</div>;
 }
 
 describe('ChatSessionProvider', () => {
@@ -47,7 +51,7 @@ describe('ChatSessionProvider', () => {
     );
   });
 
-  test('useTypeGreeting is true on the first mount only', () => {
+  test('useGreetingNotShownYet is true on the first mount only', () => {
     const { rerender } = render(
       <ChatSessionProvider>
         <GreetingProbe />
