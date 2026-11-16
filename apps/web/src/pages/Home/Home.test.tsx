@@ -1,41 +1,124 @@
-import { createTestQueryClient, render, screen } from '@tests/test-utils';
-import { describe, expect, test } from 'bun:test';
+import { createTestQueryClient, render, screen, stubFetch } from '@tests/test-utils';
+import { beforeEach, describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { queryKeys } from '@/services/queries';
+import { splitWords } from './split-words';
+import { statement } from './StatementSection';
 import { Home } from './Home';
 
-function queryClientWithHealthCheckAt(updatedAt: number) {
-  const queryClient = createTestQueryClient();
-  queryClient.setQueryData(queryKeys.health, true, { updatedAt });
-  return queryClient;
-}
+beforeEach(() => {
+  stubFetch(() => new Promise<Response>(() => {}));
+});
 
 describe('Home', () => {
-  test('shows the loading lines right after the health check answers', async () => {
-    render(<Home />, { route: '/', queryClient: queryClientWithHealthCheckAt(Date.now()) });
+  test('renders the sections in order', async () => {
+    const { container } = render(<Home />, { route: '/' });
 
-    expect(await screen.findByText(/INITIALIZING PORTFOLIO SEQUENCE/)).toBeInTheDocument();
-    expect(screen.getByText(/LOADING SKILLS/)).toBeInTheDocument();
-    expect(screen.getByText(/STATUS: READY TO WORK/)).toHaveClass('invisible');
-  });
+    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
 
-  test('shows the ready lines when the health check answered a while ago', async () => {
-    render(<Home />, {
-      route: '/',
-      queryClient: queryClientWithHealthCheckAt(Date.now() - 10_000),
-    });
-
-    expect(await screen.findByText(/PORTFOLIO INITIALIZED/)).toBeInTheDocument();
-    expect(screen.getByText(/SKILLS LOADED/)).toBeInTheDocument();
-    expect(screen.getByText(/STATUS: READY TO WORK/)).not.toHaveClass('invisible');
-  });
-
-  test('links to projects and the chat', async () => {
-    render(<Home />, { route: '/', queryClient: queryClientWithHealthCheckAt(Date.now()) });
-
-    expect(await screen.findByRole('link', { name: 'VIEW_PROJECTS' })).toHaveAttribute(
-      'href',
-      '/projects',
+    const sectionNames = Array.from(container.querySelectorAll('[data-section]')).map((section) =>
+      section.getAttribute('data-section'),
     );
-    expect(screen.getByRole('link', { name: 'TALK_TO_AI' })).toHaveAttribute('href', '/chat');
+
+    expect(sectionNames).toEqual(['hero', 'statement', 'reveal', 'cta']);
+  });
+
+  test('uses HELLO_WORLD as the page heading', async () => {
+    render(<Home />, { route: '/' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' }),
+    ).toBeInTheDocument();
+  });
+
+  test('shows the tagline', async () => {
+    render(<Home />, { route: '/' });
+
+    expect(
+      await screen.findByText('My portfolio, built as a working retro computer.'),
+    ).toBeInTheDocument();
+  });
+
+  test('splits the statement into words that read as the sentence', async () => {
+    const { container } = render(<Home />, { route: '/' });
+
+    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
+
+    const words = container.querySelectorAll('.statement-word');
+
+    expect(words.length).toBe(statement.split(' ').length);
+    expect(words[0]?.closest('p')?.textContent?.trim()).toBe(statement);
+  });
+
+  test('links to projects, chat and source with icons', async () => {
+    render(<Home />, { route: '/' });
+
+    const expectedLinks = [
+      ['VIEW_PROJECTS', '/projects'],
+      ['TALK_TO_AI', '/chat'],
+      ['SOURCE', 'https://github.com/alejovp/retroterminal-portfolio'],
+    ];
+
+    for (const [name, href] of expectedLinks) {
+      const link = await screen.findByRole('link', { name });
+
+      expect(link).toHaveAttribute('href', href);
+      expect(link.querySelector('svg')).not.toBeNull();
+    }
+  });
+
+  test('uses no inline styles', async () => {
+    const queryClient = createTestQueryClient();
+    const projects = [1, 2, 3, 4].map((position) => ({
+      id: `project-${position}`,
+      title: `Project ${position}`,
+      description: 'Description.',
+      year: '2026',
+      tags: [],
+      link: null,
+      sortOrder: position,
+    }));
+
+    queryClient.setQueryData(queryKeys.projects, projects);
+    queryClient.setQueryData(queryKeys.about, { bio: [], skills: ['React', 'TypeScript'] });
+
+    const { container } = render(<Home />, { route: '/', queryClient });
+
+    await screen.findByRole('heading', { level: 2, name: 'SELECTED_WORK' });
+
+    expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  test('has a word position rule in the stylesheet for every statement word', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const wordRules = stylesheet.match(/\.statement-word:nth-of-type\(\d+\)/g) ?? [];
+    const wordCount = splitWords(statement).length;
+
+    expect(wordRules.length).toBe(wordCount);
+    expect(stylesheet).toContain(`--word-count: ${wordCount};`);
+  });
+
+  test('turns every scroll animation off when the FX switch is off', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const motionBlock = stylesheet.slice(
+      stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
+      stylesheet.indexOf('@keyframes'),
+    );
+    const selectors = motionBlock.match(/^ {4}[^ @}][^{]*\{/gm) ?? [];
+
+    expect(selectors.length).toBeGreaterThan(0);
+
+    for (const selector of selectors) {
+      expect(selector.trim()).toStartWith(':root:not([data-scroll-effects="off"]) ');
+    }
+  });
+
+  test('uses the same outlined look for every call to action button', async () => {
+    render(<Home />, { route: '/' });
+
+    for (const name of ['VIEW_PROJECTS', 'TALK_TO_AI', 'SOURCE']) {
+      expect(await screen.findByRole('link', { name })).toHaveClass('bg-transparent');
+    }
   });
 });

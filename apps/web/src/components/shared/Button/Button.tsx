@@ -12,6 +12,7 @@ interface ButtonStyleProps {
   fullWidth?: boolean;
   disabled?: boolean;
   className?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -111,9 +112,24 @@ export const Button: React.FC<ButtonProps> = (props) => {
     fullWidth = false,
     disabled = false,
     className,
+    icon,
     children,
     ...elementProps
   } = props;
+
+  const content = (
+    <>
+      {icon && (
+        <span
+          aria-hidden="true"
+          className="shrink-0"
+        >
+          {icon}
+        </span>
+      )}
+      {children}
+    </>
+  );
 
   const buttonClassName = buildClassName(variant, color, size, fullWidth, disabled, className);
   const isLink = elementProps.to !== undefined || elementProps.href !== undefined;
@@ -124,7 +140,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
         aria-disabled="true"
         className={buttonClassName}
       >
-        {children}
+        {content}
       </span>
     );
   }
@@ -135,7 +151,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
         to={elementProps.to}
         className={buttonClassName}
       >
-        {children}
+        {content}
       </Link>
     );
   }
@@ -146,7 +162,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
         href={elementProps.href}
         className={buttonClassName}
       >
-        {children}
+        {content}
       </a>
     );
   }
@@ -160,7 +176,7 @@ export const Button: React.FC<ButtonProps> = (props) => {
       disabled={disabled}
       className={buttonClassName}
     >
-      {children}
+      {content}
     </button>
   );
 };

@@ -1,6 +1,9 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { withRouter } from '../../../../.storybook/with-router';
+import { ChatIcon } from '../icons/ChatIcon';
+import { CodeIcon } from '../icons/CodeIcon';
+import { FolderIcon } from '../icons/FolderIcon';
 import { Button } from './Button';
 
 const meta = {
@@ -41,6 +44,39 @@ export const Cyan: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+export const WithIcons: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-4">
+      <Button
+        size="lg"
+        icon={<FolderIcon />}
+      >
+        VIEW_PROJECTS
+      </Button>
+      <Button
+        size="lg"
+        variant="outlined"
+        icon={<ChatIcon />}
+      >
+        TALK_TO_AI
+      </Button>
+      <Button
+        size="lg"
+        variant="outlined"
+        icon={<CodeIcon />}
+      >
+        SOURCE
+      </Button>
+      <Button
+        size="sm"
+        icon={<FolderIcon />}
+      >
+        SMALL
+      </Button>
+    </div>
+  ),
 };
 
 export const AllVariants: Story = {

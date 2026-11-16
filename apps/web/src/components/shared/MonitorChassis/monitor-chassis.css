@@ -1,0 +1,157 @@
+.screen-content-hidden {
+  visibility: hidden;
+}
+
+[data-power="off"] .screen-picture {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.screen-power-line {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-power="powering-off"] .screen-picture {
+    animation: screen-power-off 600ms ease-in forwards;
+  }
+
+  [data-power="powering-on"] .screen-picture,
+  [data-power="booting"] .screen-picture {
+    animation: screen-power-on 700ms ease-out;
+  }
+
+  [data-power="powering-off"] .screen-power-line,
+  [data-power="powering-on"] .screen-power-line,
+  [data-power="booting"] .screen-power-line {
+    display: block;
+    position: absolute;
+    z-index: 30;
+    top: 50%;
+    left: 5%;
+    width: 90%;
+    height: 3px;
+    margin-top: -1.5px;
+    pointer-events: none;
+    background: #ffe9b0;
+    box-shadow:
+      0 0 12px 3px rgba(255, 176, 0, 0.85),
+      0 0 40px 8px rgba(255, 176, 0, 0.35);
+    opacity: 0;
+  }
+
+  [data-power="powering-off"] .screen-power-line {
+    animation: screen-line-off 600ms ease-in forwards;
+  }
+
+  [data-power="powering-on"] .screen-power-line,
+  [data-power="booting"] .screen-power-line {
+    animation: screen-line-on 700ms ease-out;
+  }
+}
+
+@keyframes screen-power-off {
+  0% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.02, 0.006);
+    opacity: 1;
+  }
+
+  58% {
+    transform: scale(1.02, 0.006);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.02, 0.006);
+    opacity: 0;
+  }
+}
+
+@keyframes screen-line-off {
+  0%,
+  45% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  88% {
+    transform: scaleX(0.012);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes screen-power-on {
+  0%,
+  35% {
+    transform: scale(1.02, 0.006);
+    opacity: 0;
+  }
+
+  40% {
+    transform: scale(1.02, 0.006);
+    opacity: 1;
+  }
+
+  72% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.55;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes screen-line-on {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  8% {
+    transform: scaleX(0.012);
+    opacity: 1;
+  }
+
+  35% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  45% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

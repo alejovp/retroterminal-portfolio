@@ -1,0 +1,19 @@
+.scroll-effects-switch {
+  display: none;
+}
+
+.scroll-effects-separator {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-effects-switch {
+      display: flex;
+    }
+
+    .scroll-effects-separator {
+      display: inline;
+    }
+  }
+}
