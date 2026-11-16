@@ -1,0 +1,76 @@
+.terminal-window {
+  border: 1px solid #ffb000;
+  background: rgb(26 24 21 / 0.9);
+  color: #ffb000;
+}
+
+.terminal-window-viewport {
+  overflow: hidden;
+}
+
+.terminal-window-track {
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-window-card {
+  position: relative;
+  flex: 0 0 100%;
+  padding: 1.75rem 1rem 1rem;
+}
+
+.terminal-window-card + .terminal-window-card {
+  border-top: 1px solid #ffb000;
+}
+
+.terminal-window-card-title {
+  position: absolute;
+  top: 0.4rem;
+  left: 1ch;
+  padding: 0 1ch;
+  background: #ffb000;
+  color: #1a1815;
+  font-family: VT323, monospace;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.terminal-window-statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  padding: 0.1rem 1ch;
+  background: #ffb000;
+  color: #1a1815;
+  font-family: VT323, monospace;
+  font-size: 1.1rem;
+}
+
+.terminal-window-tabs {
+  display: flex;
+  gap: 2ch;
+}
+
+.terminal-window-tab {
+  padding: 0 0.5ch;
+}
+
+.terminal-window-tab[data-active="true"] {
+  background: #1a1815;
+  color: #ffb000;
+}
+
+@media (min-width: 768px) {
+  .terminal-window-card {
+    padding: 2.25rem 2rem 1.25rem;
+  }
+
+  .terminal-window-card-title {
+    top: 0.6rem;
+    font-size: 1.4rem;
+  }
+
+  .terminal-window-statusbar {
+    font-size: 1.4rem;
+  }
+}
