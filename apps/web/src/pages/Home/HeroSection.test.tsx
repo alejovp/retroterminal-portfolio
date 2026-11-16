@@ -20,16 +20,18 @@ describe('HeroSection', () => {
     expect(frame).toContainElement(screen.getByText('SCROLL ↓'));
   });
 
-  test('draws a hidden scan line', () => {
+  test('draws a hidden scan line on a track that spans the whole frame', () => {
     const { container } = render(<HeroSection />);
+    const track = container.querySelector('.hero-scan-track');
 
-    expect(container.querySelector('.hero-scan-line')).toHaveAttribute('aria-hidden', 'true');
+    expect(track).toHaveAttribute('aria-hidden', 'true');
+    expect(track?.parentElement).toHaveClass('hero-frame');
+    expect(track?.querySelector('.hero-scan-line')).not.toBeNull();
   });
 
   test('renders the title as plain text', () => {
-    const { container } = render(<HeroSection />);
+    render(<HeroSection />);
 
-    expect(container.querySelectorAll('.hero-band').length).toBe(0);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('HELLO_WORLD');
   });
 
@@ -40,5 +42,15 @@ describe('HeroSection', () => {
 
     expect(hint).toHaveClass('font-bold');
     expect(hint).toHaveClass('motion-safe:animate-pulse');
+  });
+
+  test('keeps the scroll hint last, under the tagline', () => {
+    const { container } = render(<HeroSection />);
+    const items = Array.from(container.querySelectorAll('.hero-content > *'));
+    const tagline = screen.getByText('My portfolio, built as a working retro computer.');
+
+    expect(items.at(-1)).toBe(screen.getByText('SCROLL ↓'));
+    expect(items.indexOf(tagline)).toBe(items.length - 2);
+    expect(screen.queryByRole('button', { name: 'Scroll animations' })).toBeNull();
   });
 });

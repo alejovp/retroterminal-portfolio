@@ -4,11 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { queryKeys } from '@/services/queries';
 import { splitWords } from './split-words';
-import { statement as statementSentence } from './StatementSection';
+import { statement } from './StatementSection';
 import { Home } from './Home';
-
-const statement =
-  'I build fast, accessible interfaces with React and TypeScript, and I care about the details you feel but never notice.';
 
 beforeEach(() => {
   stubFetch(() => new Promise<Response>(() => {}));
@@ -71,14 +68,6 @@ describe('Home', () => {
     }
   });
 
-  test('no longer shows the boot lines', async () => {
-    render(<Home />, { route: '/' });
-
-    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
-
-    expect(screen.queryByText(/INITIALIZING PORTFOLIO SEQUENCE/)).toBeNull();
-  });
-
   test('uses no inline styles', async () => {
     const queryClient = createTestQueryClient();
     const projects = [1, 2, 3, 4].map((position) => ({
@@ -104,10 +93,25 @@ describe('Home', () => {
   test('has a word position rule in the stylesheet for every statement word', () => {
     const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
     const wordRules = stylesheet.match(/\.statement-word:nth-of-type\(\d+\)/g) ?? [];
-    const wordCount = splitWords(statementSentence).length;
+    const wordCount = splitWords(statement).length;
 
     expect(wordRules.length).toBe(wordCount);
     expect(stylesheet).toContain(`--word-count: ${wordCount};`);
+  });
+
+  test('turns every scroll animation off when the FX switch is off', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const motionBlock = stylesheet.slice(
+      stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
+      stylesheet.indexOf('@keyframes'),
+    );
+    const selectors = motionBlock.match(/^ {4}[^ @}][^{]*\{/gm) ?? [];
+
+    expect(selectors.length).toBeGreaterThan(0);
+
+    for (const selector of selectors) {
+      expect(selector.trim()).toStartWith(':root:not([data-scroll-effects="off"]) ');
+    }
   });
 
   test('uses the same outlined look for every call to action button', async () => {

@@ -24,7 +24,7 @@
   min-height: 100cqh;
 }
 
-.hero-scan-line {
+.hero-scan-track {
   display: none;
 }
 
@@ -176,24 +176,33 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero-section {
+    :root:not([data-scroll-effects="off"]) .hero-section {
       height: 200cqh;
       view-timeline-name: --hero;
     }
 
-    .hero-frame {
+    :root:not([data-scroll-effects="off"]) .hero-frame {
       position: sticky;
       top: 0;
-      height: 100cqh;
     }
 
-    .hero-content {
+    :root:not([data-scroll-effects="off"]) .hero-content {
       animation: hero-glitch-wipe linear both;
       animation-timeline: --hero;
       animation-range: contain 0% contain 85%;
     }
 
-    .hero-scan-line {
+    :root:not([data-scroll-effects="off"]) .hero-scan-track {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: hero-scan-travel linear both;
+      animation-timeline: --hero;
+      animation-range: contain 0% contain 85%;
+    }
+
+    :root:not([data-scroll-effects="off"]) .hero-scan-line {
       display: block;
       position: absolute;
       top: 0;
@@ -210,7 +219,7 @@
       animation-range: contain 0% contain 85%;
     }
 
-    .hero-scan-line::before {
+    :root:not([data-scroll-effects="off"]) .hero-scan-line::before {
       content: "";
       position: absolute;
       left: 0;
@@ -220,18 +229,18 @@
       background: linear-gradient(to top, rgba(255, 176, 0, 0.22), rgba(255, 176, 0, 0));
     }
 
-    .statement-section {
+    :root:not([data-scroll-effects="off"]) .statement-section {
       height: 250cqh;
       view-timeline-name: --statement;
     }
 
-    .statement-frame {
+    :root:not([data-scroll-effects="off"]) .statement-frame {
       position: sticky;
       top: 0;
       height: 100cqh;
     }
 
-    .statement-word {
+    :root:not([data-scroll-effects="off"]) .statement-word {
       opacity: 0.25;
       animation: word-light linear both;
       animation-timeline: --statement;
@@ -239,7 +248,7 @@
         calc((var(--word-index) + 1) / var(--word-count) * 80%);
     }
 
-    .stack-row {
+    :root:not([data-scroll-effects="off"]) .stack-row {
       flex-wrap: nowrap;
       justify-content: flex-start;
       width: max-content;
@@ -249,27 +258,27 @@
       animation-range: cover 0% cover 100%;
     }
 
-    .stack-row[data-direction="right"] {
+    :root:not([data-scroll-effects="off"]) .stack-row[data-direction="right"] {
       animation-name: row-slide-right;
     }
 
-    .stack-row-copy {
+    :root:not([data-scroll-effects="off"]) .stack-row-copy {
       display: flex;
     }
 
-    .projects-section[data-pinned="true"] {
+    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] {
       height: calc(100cqh + var(--card-count) * 70cqh);
       view-timeline-name: --projects;
     }
 
-    .projects-section[data-pinned="true"] .projects-frame {
+    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] .projects-frame {
       position: sticky;
       top: 0;
       height: 100cqh;
       overflow: hidden;
     }
 
-    .projects-section[data-pinned="true"] .projects-track {
+    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] .projects-track {
       width: max-content;
       overflow: visible;
       animation: track-slide linear both;
@@ -277,12 +286,12 @@
       animation-range: contain 0% contain 100%;
     }
 
-    .reveal-section {
+    :root:not([data-scroll-effects="off"]) .reveal-section {
       height: 450cqh;
       view-timeline-name: --reveal;
     }
 
-    .reveal-frame {
+    :root:not([data-scroll-effects="off"]) .reveal-frame {
       position: sticky;
       top: calc(-1 * var(--screen-padding));
       height: calc(100cqh + 2 * var(--screen-padding));
@@ -293,7 +302,13 @@
       flex-direction: column;
     }
 
-    .reveal-content {
+    :root:not([data-scroll-effects="off"]) .reveal-heading {
+      animation: reveal-heading-cycle linear both;
+      animation-timeline: --reveal;
+      animation-range: contain 0% contain 96%;
+    }
+
+    :root:not([data-scroll-effects="off"]) .reveal-content {
       flex: 1;
       min-height: 0;
       animation: reveal-content-in linear both;
@@ -301,7 +316,7 @@
       animation-range: contain 0% contain 96%;
     }
 
-    .reveal-mask {
+    :root:not([data-scroll-effects="off"]) .reveal-mask {
       display: flex;
       position: absolute;
       inset: 0;
@@ -311,7 +326,7 @@
       pointer-events: none;
     }
 
-    .reveal-word {
+    :root:not([data-scroll-effects="off"]) .reveal-word {
       font-size: 22cqw;
       line-height: 1;
       color: #ffb000;
@@ -322,17 +337,17 @@
       animation-range: contain 0% contain 96%;
     }
 
-    .reveal-pixels {
+    :root:not([data-scroll-effects="off"]) .reveal-pixels {
       display: block;
       position: absolute;
-      inset: -50%;
+      inset: 0;
       background-color: #120c02;
       background-image: radial-gradient(
         circle at center,
         #ffe7a8 0,
-        #ffb000 32%,
-        rgba(255, 176, 0, 0.35) 48%,
-        rgba(18, 12, 2, 0) 62%
+        #ffb000 34%,
+        #ffb000 40%,
+        rgba(18, 12, 2, 0) 50%
       );
       background-size: 14px 14px;
       background-position: calc(50% + 7px) calc(50% + 7px);
@@ -341,7 +356,7 @@
       animation-range: contain 0% contain 96%;
     }
 
-    .cta-item {
+    :root:not([data-scroll-effects="off"]) .cta-item {
       animation: rise-in linear both;
       animation-timeline: view();
       animation-range: entry calc(var(--item-index) * 10%) entry calc(60% + var(--item-index) * 10%);
@@ -394,41 +409,43 @@
   }
 }
 
+@keyframes hero-scan-travel {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+
+  88%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
 @keyframes hero-scan-sweep {
   0%,
   11% {
-    transform: translateY(0) scale(1, 1);
+    transform: scale(1, 1);
     opacity: 0;
   }
 
   12% {
-    transform: translateY(0) scale(1, 4);
+    transform: scale(1, 4);
     opacity: 1;
   }
 
-  16% {
-    transform: translateY(4cqh) scale(1, 1);
-    opacity: 1;
-  }
-
+  16%,
   88% {
-    transform: translateY(100cqh) scale(1, 1);
+    transform: scale(1, 1);
     opacity: 1;
   }
 
   95% {
-    transform: translateY(100cqh) scale(0.015, 1);
+    transform: scale(0.015, 1);
     opacity: 1;
   }
 
   100% {
-    transform: translateY(100cqh) scale(0, 1);
-    opacity: 0;
-  }
-}
-
-@keyframes fade-away {
-  to {
+    transform: scale(0, 1);
     opacity: 0;
   }
 }
@@ -513,29 +530,65 @@
 @keyframes reveal-pixels-fly {
   0%,
   46% {
-    transform: scale(1);
+    background-size: 14px 14px;
+    background-position: calc(50% + 7px) calc(50% + 7px);
     opacity: 0;
   }
 
   52% {
-    transform: scale(1);
+    background-size: 14px 14px;
+    background-position: calc(50% + 7px) calc(50% + 7px);
     opacity: 1;
   }
 
   64% {
-    transform: scale(5);
+    background-size: 70px 70px;
+    background-position: calc(50% + 35px) calc(50% + 35px);
     opacity: 1;
   }
 
   72% {
-    transform: scale(16);
-    opacity: 0.6;
+    background-size: 420px 420px;
+    background-position: calc(50% + 210px) calc(50% + 210px);
+    opacity: 1;
   }
 
-  77%,
+  77% {
+    background-size: 2800px 2800px;
+    background-position: calc(50% + 1400px) calc(50% + 1400px);
+    opacity: 1;
+  }
+
+  78%,
   100% {
-    transform: scale(26);
+    background-size: 2800px 2800px;
+    background-position: calc(50% + 1400px) calc(50% + 1400px);
     opacity: 0;
+  }
+}
+
+@keyframes reveal-heading-cycle {
+  0%,
+  30% {
+    opacity: 1;
+  }
+
+  42%,
+  79% {
+    opacity: 0;
+  }
+
+  81% {
+    opacity: 0.8;
+  }
+
+  82% {
+    opacity: 0.1;
+  }
+
+  84%,
+  100% {
+    opacity: 1;
   }
 }
 
