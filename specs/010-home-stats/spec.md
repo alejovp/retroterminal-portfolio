@@ -149,7 +149,7 @@ hidden.
   passes it to `createChatRoutes`. A failed insert is logged and never breaks or delays the
   reply.
 - New module `modules/stats/`: `stats.routes.ts` (`GET /api/stats`), `stats.service.ts`,
-  `stats.repository.ts` (chat aggregates in one or two SQL queries) and
+  `chat-events.repository.ts` (records events and computes the chat aggregates) and
   `github-provider.ts` (an interface plus a `fetch` implementation, injected like the chat
   provider so tests need no network).
 - GitHub calls: total commits from `GET /repos/{owner}/{repo}/commits?sha=main&per_page=1`
@@ -175,11 +175,12 @@ hidden.
 
 ### Web (`apps/web`)
 
-- Build facts: `vite.config.ts` defines `__BUILD_COMMIT__` (from `CF_PAGES_COMMIT_SHA` on
-  Cloudflare Pages, else `git rev-parse --short HEAD`, else `dev`), `__BUILD_DATE__` and
-  `__TEST_COUNT__`. The test count is a static count of `test(` / `it(` calls in the repo's
-  `*.test.ts(x)` files at build time (approximate by design; running the suite during the
-  Pages build is too slow and couples deploy to tests). Typed in a `.d.ts`.
+- Build facts: `vite.config.ts` defines `import.meta.env.VITE_BUILD_COMMIT` (from
+  `CF_PAGES_COMMIT_SHA` on Cloudflare Pages, else `git rev-parse --short HEAD`, else `dev`),
+  `VITE_BUILD_DATE` and `VITE_TEST_COUNT`, read by `services/build-info.ts` with fallbacks
+  (so `bun test`, which has no Vite defines, still works). The test count is a static count
+  of `test(` / `it(` calls in the repo's `*.test.ts(x)` files at build time (approximate by
+  design; running the suite during the Pages build is too slow and couples deploy to tests).
 - `services/stats.ts`: fetches `/api/stats` and parses it with the shared schema;
   `services/stats-format.ts`: pure, tested helpers (short numbers, seconds, relative time
   from a `now`, activity levels 0–10). `statsQuery` added to `services/queries.ts` (key in
