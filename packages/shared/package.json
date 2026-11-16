@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./limits": "./src/limits.ts",
     "./chat-stream": "./src/chat-stream.ts",
-    "./content-types": "./src/content-types.ts"
+    "./content-types": "./src/content-types.ts",
+    "./stats": "./src/stats.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
