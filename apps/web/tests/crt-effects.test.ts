@@ -23,6 +23,12 @@ describe('CRT effects', () => {
     expect(css).toMatch(gatedScanline);
   });
 
+  test('removes the scanline unless the screen is on or booting', () => {
+    expect(css).toMatch(
+      /\[data-power\]:not\(\[data-power="on"\]\):not\(\[data-power="booting"\]\) \.scanline \{\s*display: none;\s*\}/,
+    );
+  });
+
   test('moves the scanline band across the whole screen', () => {
     const scanlineRule = css.match(/^\.scanline \{[^}]*\}/m)?.[0] ?? '';
     const scanlineKeyframes = css.match(/@keyframes scanline \{[\s\S]*?\n\}/)?.[0] ?? '';

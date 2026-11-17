@@ -172,6 +172,10 @@ body {
   }
 }
 
+[data-power]:not([data-power="on"]):not([data-power="booting"]) .scanline {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .crt-flicker {
     animation: flicker 0.15s infinite;
