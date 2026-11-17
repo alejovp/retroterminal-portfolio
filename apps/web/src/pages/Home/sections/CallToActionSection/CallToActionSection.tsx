@@ -3,6 +3,7 @@ import { Button } from '@/components/shared/Button/Button';
 import { ChatIcon } from '@/components/shared/icons/ChatIcon';
 import { CodeIcon } from '@/components/shared/icons/CodeIcon';
 import { FolderIcon } from '@/components/shared/icons/FolderIcon';
+import './call-to-action-section.css';
 
 const repositoryUrl = 'https://github.com/alejovp/retroterminal-portfolio';
 

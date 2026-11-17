@@ -1,0 +1,32 @@
+.cta-item[data-item-index="0"] {
+  --item-index: 0;
+}
+
+.cta-item[data-item-index="1"] {
+  --item-index: 1;
+}
+
+.cta-item[data-item-index="2"] {
+  --item-index: 2;
+}
+
+.cta-item[data-item-index="3"] {
+  --item-index: 3;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-scroll-effects="off"]) .cta-item {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--item-index) * 10%) entry calc(60% + var(--item-index) * 10%);
+    }
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}

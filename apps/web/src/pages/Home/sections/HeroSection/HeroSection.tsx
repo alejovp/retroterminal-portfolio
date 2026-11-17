@@ -1,4 +1,5 @@
 import React from 'react';
+import './hero-section.css';
 
 export const HeroSection: React.FC = () => {
   return (

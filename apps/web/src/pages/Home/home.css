@@ -1,0 +1,19 @@
+.home-scroll {
+  --screen-padding: 1rem;
+}
+
+@media (min-width: 768px) {
+  .home-scroll {
+    --screen-padding: 2rem;
+  }
+}
+
+.home-section {
+  min-height: 100cqh;
+}
+
+@supports (animation-timeline: view()) {
+  :root:not([data-scroll-effects="off"]) .crt-flicker:has(.home-scroll) {
+    animation: none;
+  }
+}

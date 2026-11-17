@@ -1,5 +1,6 @@
 import React from 'react';
 import { splitWords } from './split-words';
+import './statement-section.css';
 
 export const statement =
   'I build fast, accessible interfaces with React and TypeScript, and I care about the details you feel but never notice.';

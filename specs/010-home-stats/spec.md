@@ -199,15 +199,15 @@ hidden.
   `activeIndex` + `onSelect`); `navigation="scroll"` lays every panel in a row and shifts to
   `activeIndex` (Home's scroll animation overrides the shift while it runs) and reports tab
   clicks through `onSelect`. It owns its static look, not the scroll motion. No data fetching.
-- `pages/Home/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
+- `pages/Home/sections/StatsSection/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
   `usePinnedPanelIndex()` and `scrollToPanel()` for the pinned section.
-- `pages/Home/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two
+- `pages/Home/sections/StatsSection/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two
   cards from `statsQuery` + build facts and renders them in `TabPanel`.
   `ProjectsSection.tsx`, its test and its CSS rules are removed.
 - Loading and failure: while the API wakes or is offline, the CHAT and CODE values show
   `ArchiveStatus` inside the window (the BUILD values are always there). `code: null` shows
   `—` for the three GitHub values and `CI main … ● UNKNOWN` in muted amber.
-- Motion and sizing CSS move into `home-scroll.css` (or a sibling file imported by `Home.tsx`),
+- Motion and sizing CSS live in `sections/StatsSection/stats-section.css` (each Home section owns its stylesheet),
   following its existing `@supports` + reduced-motion + `SCROLL_FX` gate.
 
 ### Docs
