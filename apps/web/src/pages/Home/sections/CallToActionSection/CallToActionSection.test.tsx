@@ -21,7 +21,7 @@ describe('CallToActionSection', () => {
 
     const { user, scrollToTop } = await renderInsideScreen();
 
-    await user.click(await screen.findByRole('button', { name: 'Back to top' }));
+    await user.click(await screen.findByRole('button', { name: 'TOP' }));
 
     expect(scrollToTop).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   });
@@ -31,14 +31,32 @@ describe('CallToActionSection', () => {
 
     const { user, scrollToTop } = await renderInsideScreen();
 
-    await user.click(await screen.findByRole('button', { name: 'Back to top' }));
+    await user.click(await screen.findByRole('button', { name: 'TOP' }));
 
     expect(scrollToTop).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
   });
 
-  test('shows the TOP label', async () => {
+  test('styles the TOP hint like the hero scroll hint', async () => {
     await renderInsideScreen();
 
-    expect(await screen.findByRole('button', { name: 'Back to top' })).toHaveTextContent('TOP');
+    const topHint = await screen.findByRole('button', { name: 'TOP' });
+
+    expect(topHint).toHaveTextContent('TOP ↑');
+    expect(topHint).toHaveClass(
+      'font-mono',
+      'font-bold',
+      'opacity-70',
+      'motion-safe:animate-pulse',
+    );
+  });
+
+  test('keeps the TOP hint last, after the links', async () => {
+    const { container } = await renderInsideScreen();
+
+    const section = container.querySelector('[data-section="cta"]') as HTMLElement;
+
+    expect(section.lastElementChild).toContainElement(
+      await screen.findByRole('button', { name: 'TOP' }),
+    );
   });
 });
