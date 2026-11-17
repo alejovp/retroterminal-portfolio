@@ -19,8 +19,8 @@
   padding: 1.75rem 1rem 1rem;
 }
 
-.terminal-window-card + .terminal-window-card {
-  border-top: 1px solid #ffb000;
+.terminal-window-card[hidden] {
+  display: none;
 }
 
 .terminal-window-card-title {
@@ -57,6 +57,20 @@
 
 .terminal-window-tab {
   padding: 0 0.5ch;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.terminal-window-tab:hover {
+  text-decoration: underline;
+}
+
+.terminal-window-tab:focus-visible {
+  outline: 1px solid #1a1815;
+  outline-offset: 1px;
 }
 
 .terminal-window-tab[data-active="true"] {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ChatStats, CodeStats } from '@portfolio/shared/stats';
 import { buildInfo } from '@/services/build-info';
@@ -13,11 +13,12 @@ import {
   shortCountCountUp,
   todayVsAverageLevel,
 } from '@/services/stats-format';
+import { scrollToPanel, useScrollMotion, usePinnedPanelIndex } from '@/services/scroll-motion';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
 import {
   TerminalWindow,
-  type TerminalWindowCard,
+  type TerminalWindowPanel,
 } from '@/components/shared/TerminalWindow/TerminalWindow';
 import { ActivityChart, StatBlock, StatRows, type StatRowData, type StatTone } from './stats-rows';
 import './stats-section.css';
@@ -243,7 +244,39 @@ const CodeCardContent: React.FC<{
   );
 };
 
+const StatsWindow: React.FC<{
+  panels: TerminalWindowPanel[];
+  sectionRef: React.RefObject<HTMLElement | null>;
+  scrollMotion: boolean;
+}> = ({ panels, sectionRef, scrollMotion }) => {
+  const pinnedPanelIndex = usePinnedPanelIndex(sectionRef, scrollMotion);
+  const live = <span className="stats-live">▮ live</span>;
+
+  if (!scrollMotion) {
+    return (
+      <TerminalWindow
+        className="stats-session"
+        panels={panels}
+        statusRight={live}
+      />
+    );
+  }
+
+  return (
+    <TerminalWindow
+      className="stats-session"
+      panels={panels}
+      mode="scroll"
+      activeIndex={pinnedPanelIndex}
+      onSelect={(index) => scrollToPanel(sectionRef.current, index)}
+      statusRight={live}
+    />
+  );
+};
+
 export const StatsSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollMotion = useScrollMotion();
   const query = useQuery(statsQuery);
   const status = useArchiveStatus(query, false);
   const now = query.dataUpdatedAt;
@@ -259,7 +292,7 @@ export const StatsSection: React.FC = () => {
     );
   }
 
-  const cards: TerminalWindowCard[] = [
+  const panels: TerminalWindowPanel[] = [
     {
       id: 'chat',
       title: 'CHAT',
@@ -289,15 +322,17 @@ export const StatsSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       data-section="stats"
+      data-mode={scrollMotion ? 'scroll' : 'click'}
       className="home-section stats-section"
     >
       <div className="stats-frame flex flex-col justify-center gap-3 md:gap-4">
         <h2 className="font-terminal text-3xl md:text-6xl text-[#ffb000]">SYSTEM_STATISTICS</h2>
-        <TerminalWindow
-          className="stats-session"
-          cards={cards}
-          statusRight={<span className="stats-live">▮ live</span>}
+        <StatsWindow
+          panels={panels}
+          sectionRef={sectionRef}
+          scrollMotion={scrollMotion}
         />
       </div>
     </section>

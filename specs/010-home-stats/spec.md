@@ -89,8 +89,12 @@ SYSTEM_STATISTICS                                (same size as other Home headin
   Values shown with one decimal (`16.5s`, `2.3K`, `2.1M`) count in tenths, split with CSS
   `round()` and `mod()`, so the decimal moves too; short counts come from
   `Intl.NumberFormat` compact notation.
-- Outside the gate (Firefox, reduced motion, `SCROLL_FX` off): no pin, cards stacked
-  vertically, final values shown.
+- Outside the gate (Firefox, reduced motion, `SCROLL_FX` off): no pin; the window works as a
+  tab panel, one panel at a time, switched by clicking a tab or with the arrow keys; final
+  values shown.
+- Inside the gate the tab bar stays visible as a position indicator (the active tab follows
+  the slide, switching at 46% of the pin); clicking a tab scrolls the page to that panel
+  (CHAT at 30%, CODE · BUILD at the end of the pin).
 
 ### Sizing rules (learned in the prototype)
 
@@ -190,9 +194,13 @@ hidden.
   from a `now`, activity levels 0–10). `statsQuery` added to `services/queries.ts` (key in
   `queryKeys`), `staleTime` 60 s.
 - Shared presentational component `components/shared/TerminalWindow/` with a Storybook story:
-  a bordered window, a track of cards (title label + content), and a status bar of tabs with
-  an active index and a right-side slot. It renders data attributes the Home CSS animates;
-  it owns its static look, not the scroll motion. Props only, no data fetching.
+  a bordered tab panel (`tablist`, `tab`, `tabpanel`) with the tabs in a bottom status bar
+  and a right-side slot. `mode="click"` shows one panel at a time (its own state, or
+  `activeIndex` + `onSelect`); `mode="scroll"` keeps every panel on the page for the page's
+  scroll CSS to slide and reports tab clicks through `onSelect`. It owns its static look,
+  not the scroll motion. No data fetching.
+- `services/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
+  `usePinnedPanelIndex()` and `scrollToPanel()` for the pinned section.
 - `pages/Home/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two
   cards from `statsQuery` + build facts and renders them in `TerminalWindow`.
   `ProjectsSection.tsx`, its test and its CSS rules are removed.
@@ -219,7 +227,8 @@ hidden.
   clock; route response matches the shared schema.
 - Shared: schema accepts a full and a `code: null` response.
 - Web: format helpers (including the row-bar level formula and the empty states); `StatsSection` renders values, the waking state and `code: null`;
-  `TerminalWindow` renders cards, tabs and the active tab; Home no longer renders
+  `TerminalWindow` shows one panel in click mode, switches by click and arrow keys, keeps all
+  panels in scroll mode and reports clicks; the scroll-motion helpers; Home no longer renders
   `SELECTED_WORK`; the CSS gate test in `Home.test.tsx` still holds for the new rules.
 
 ## Decisions from the builder check

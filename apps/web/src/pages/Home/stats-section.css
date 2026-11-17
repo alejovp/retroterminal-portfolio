@@ -226,10 +226,6 @@
   --line-index: 8;
 }
 
-.stats-session .terminal-window-tabs {
-  display: none;
-}
-
 @media (min-width: 768px) {
   .stats-session {
     --stats-value-size: 2rem;
@@ -346,16 +342,12 @@
       animation: stats-cursor-blink 1s steps(1) infinite;
     }
 
-    :root:not([data-scroll-effects="off"]) .stats-section {
+    :root:not([data-scroll-effects="off"]) .stats-section[data-mode="scroll"] {
       height: 300cqh;
       view-timeline-name: --stats;
     }
 
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tabs {
-      display: flex;
-    }
-
-    :root:not([data-scroll-effects="off"]) .stats-frame {
+    :root:not([data-scroll-effects="off"]) .stats-section[data-mode="scroll"] .stats-frame {
       position: sticky;
       top: 0;
       height: 100cqh;
@@ -367,27 +359,6 @@
       animation: stats-track-slide ease-in-out both;
       animation-timeline: --stats;
       animation-range: contain 36% contain 56%;
-    }
-
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-card {
-      border-top: none;
-    }
-
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tab {
-      background: transparent;
-      color: #1a1815;
-    }
-
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tab[data-tab-index="0"] {
-      animation: stats-tab-active linear backwards;
-      animation-timeline: --stats;
-      animation-range: contain 0% contain 46%;
-    }
-
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tab[data-tab-index="1"] {
-      animation: stats-tab-active linear forwards;
-      animation-timeline: --stats;
-      animation-range: contain 46% contain 100%;
     }
 
     :root:not([data-scroll-effects="off"]) .stats-bar::before {
@@ -440,14 +411,6 @@
 
   to {
     transform: translateX(-100%);
-  }
-}
-
-@keyframes stats-tab-active {
-  0%,
-  100% {
-    background: #1a1815;
-    color: #ffb000;
   }
 }
 

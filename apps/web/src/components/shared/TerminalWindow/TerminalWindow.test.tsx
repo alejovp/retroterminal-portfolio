@@ -1,61 +1,114 @@
 import { render, screen } from '@tests/test-utils';
-import { describe, expect, test } from 'bun:test';
-import { TerminalWindow, type TerminalWindowCard } from './TerminalWindow';
+import { describe, expect, mock, test } from 'bun:test';
+import { TerminalWindow, type TerminalWindowPanel } from './TerminalWindow';
 
-const cards: TerminalWindowCard[] = [
+const panels: TerminalWindowPanel[] = [
   { id: 'chat', title: 'chatbot', tab: 'chat', content: <p>Chat content</p> },
   { id: 'build', title: 'build', tab: 'code·build', content: <p>Build content</p> },
 ];
 
 describe('TerminalWindow', () => {
-  test('renders every card title and content', () => {
-    render(<TerminalWindow cards={cards} />);
+  test('renders a tab for every panel with its index', () => {
+    render(<TerminalWindow panels={panels} />);
 
-    expect(screen.getByText('chatbot')).toBeInTheDocument();
-    expect(screen.getByText('build')).toBeInTheDocument();
-    expect(screen.getByText('Chat content')).toBeInTheDocument();
-    expect(screen.getByText('Build content')).toBeInTheDocument();
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '[0] chat' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '[1] code·build' })).toBeInTheDocument();
   });
 
-  test('renders the tabs with their index', () => {
-    render(<TerminalWindow cards={cards} />);
+  test('shows only the first panel in click mode', () => {
+    render(<TerminalWindow panels={panels} />);
 
-    expect(screen.getByText('[0] chat')).toBeInTheDocument();
-    expect(screen.getByText('[1] code·build')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: '[0] chat' })).toHaveTextContent('Chat content');
+    expect(screen.getByText('Build content').closest('[role="tabpanel"]')).toHaveAttribute(
+      'hidden',
+    );
   });
 
-  test('marks only the first tab active by default', () => {
-    render(<TerminalWindow cards={cards} />);
+  test('switches the panel when a tab is clicked', async () => {
+    const { user } = render(<TerminalWindow panels={panels} />);
 
-    expect(screen.getByText('[0] chat')).toHaveAttribute('data-active', 'true');
-    expect(screen.getByText('[1] code·build')).not.toHaveAttribute('data-active');
+    await user.click(screen.getByRole('tab', { name: '[1] code·build' }));
+
+    expect(screen.getByRole('tab', { name: '[1] code·build' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('tabpanel', { name: '[1] code·build' })).toHaveTextContent(
+      'Build content',
+    );
+    expect(screen.getByText('Chat content').closest('[role="tabpanel"]')).toHaveAttribute('hidden');
   });
 
-  test('marks the tab at activeIndex', () => {
+  test('moves between tabs with the arrow keys', async () => {
+    const { user } = render(<TerminalWindow panels={panels} />);
+
+    await user.click(screen.getByRole('tab', { name: '[0] chat' }));
+    await user.keyboard('{ArrowRight}');
+
+    expect(screen.getByRole('tab', { name: '[1] code·build' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: '[1] code·build' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.keyboard('{ArrowRight}');
+
+    expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveFocus();
+  });
+
+  test('keeps every panel on the page in scroll mode and reports clicks', async () => {
+    const onSelect = mock();
+    const { user } = render(
+      <TerminalWindow
+        panels={panels}
+        mode="scroll"
+        activeIndex={0}
+        onSelect={onSelect}
+      />,
+    );
+
+    expect(screen.getByText('Chat content')).toBeVisible();
+    expect(screen.getByText('Build content').closest('[role="tabpanel"]')).not.toHaveAttribute(
+      'hidden',
+    );
+
+    await user.click(screen.getByRole('tab', { name: '[1] code·build' }));
+
+    expect(onSelect).toHaveBeenCalledWith(1);
+    expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('follows the active index the page gives it', () => {
     render(
       <TerminalWindow
-        cards={cards}
+        panels={panels}
+        mode="scroll"
         activeIndex={1}
       />,
     );
 
-    expect(screen.getByText('[1] code·build')).toHaveAttribute('data-active', 'true');
-    expect(screen.getByText('[0] chat')).not.toHaveAttribute('data-active');
+    expect(screen.getByRole('tab', { name: '[1] code·build' })).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: '[0] chat' })).not.toHaveAttribute('data-active');
   });
 
-  test('renders the status on the right', () => {
-    render(
+  test('renders statusRight in its own slot', () => {
+    const { container } = render(
       <TerminalWindow
-        cards={cards}
-        statusRight="ONLINE"
+        panels={panels}
+        statusRight="LIVE"
       />,
     );
 
-    expect(screen.getByText('ONLINE')).toHaveClass('terminal-window-status-right');
+    expect(container.querySelector('.terminal-window-status-right')).toHaveTextContent('LIVE');
   });
 
-  test('keeps the viewport, track, card and tab DOM contract', () => {
-    const { container } = render(<TerminalWindow cards={cards} />);
+  test('keeps the viewport, track, panel and tab DOM contract', () => {
+    const { container } = render(<TerminalWindow panels={panels} />);
 
     expect(
       container.querySelector(
@@ -67,10 +120,11 @@ describe('TerminalWindow', () => {
         '.terminal-window-statusbar > .terminal-window-tabs > .terminal-window-tab[data-tab-index="1"]',
       ),
     ).not.toBeNull();
+    expect(container.querySelector('.terminal-window[data-mode="click"]')).not.toBeNull();
   });
 
   test('renders no style attribute', () => {
-    const { container } = render(<TerminalWindow cards={cards} />);
+    const { container } = render(<TerminalWindow panels={panels} />);
 
     expect(container.querySelector('[style]')).toBeNull();
   });

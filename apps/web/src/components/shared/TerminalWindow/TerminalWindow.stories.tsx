@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TerminalWindow, type TerminalWindowCard } from './TerminalWindow';
+import { TerminalWindow, type TerminalWindowPanel } from './TerminalWindow';
 
 const renderSampleRows = (rows: string[][]) => (
   <ul className="font-prime">
@@ -11,7 +11,7 @@ const renderSampleRows = (rows: string[][]) => (
   </ul>
 );
 
-const chatCard: TerminalWindowCard = {
+const chatPanel: TerminalWindowPanel = {
   id: 'chat',
   title: 'chat',
   tab: 'chat',
@@ -21,7 +21,7 @@ const chatCard: TerminalWindowCard = {
   ]),
 };
 
-const buildCard: TerminalWindowCard = {
+const buildPanel: TerminalWindowPanel = {
   id: 'build',
   title: 'code·build',
   tab: 'code·build',
@@ -35,10 +35,12 @@ const meta = {
   title: 'Shared/TerminalWindow',
   component: TerminalWindow,
   args: {
-    cards: [chatCard, buildCard],
-    activeIndex: 0,
+    panels: [chatPanel, buildPanel],
     statusRight: 'LIVE',
     className: 'max-w-3xl',
+  },
+  argTypes: {
+    mode: { control: 'inline-radio', options: ['click', 'scroll'] },
   },
 } satisfies Meta<typeof TerminalWindow>;
 
@@ -46,12 +48,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const ClickMode: Story = {};
 
-export const SecondTabActive: Story = {
-  args: { activeIndex: 1 },
+export const ScrollModeIndicator: Story = {
+  args: { mode: 'scroll', activeIndex: 1 },
 };
 
-export const SingleCard: Story = {
-  args: { cards: [chatCard] },
+export const SinglePanel: Story = {
+  args: { panels: [chatPanel] },
 };

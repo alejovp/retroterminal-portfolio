@@ -121,17 +121,6 @@ describe('Home', () => {
     },
   );
 
-  test('shows the stats tabs only while the cards slide', () => {
-    const stylesheet = readFileSync(join(import.meta.dir, 'stats-section.css'), 'utf8');
-    const motionStart = stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)');
-    const hiddenRule = /^\.stats-session \.terminal-window-tabs \{\s*display: none;/m;
-    const shownRule =
-      /:root:not\(\[data-scroll-effects="off"\]\) \.stats-session \.terminal-window-tabs \{\s*display: flex;/;
-
-    expect(stylesheet.slice(0, motionStart)).toMatch(hiddenRule);
-    expect(stylesheet.slice(motionStart)).toMatch(shownRule);
-  });
-
   test('uses the same outlined look for every call to action button', async () => {
     render(<Home />, { route: '/' });
 
