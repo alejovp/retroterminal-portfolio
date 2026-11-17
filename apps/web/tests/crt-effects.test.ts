@@ -42,8 +42,21 @@ describe('CRT effects', () => {
 
   test('draws the scanline band at 4% amber without dimming it further', () => {
     const scanlineRule = css.match(/^\.scanline \{[^}]*\}/m)?.[0] ?? '';
+    const bandRule = css.match(/^\.scanline::after \{[^}]*\}/m)?.[0] ?? '';
 
-    expect(scanlineRule).toContain('rgba(255, 176, 0, 0.04)');
+    expect(bandRule).toContain('height: 100px;');
+    expect(bandRule).toContain('rgba(255, 176, 0, 0.04)');
     expect(scanlineRule).not.toMatch(/^\s*opacity:/m);
+    expect(bandRule).not.toMatch(/^\s*opacity:/m);
+  });
+
+  test('brightens and softens the picture only inside the band, with faded edges', () => {
+    const bandRule = css.match(/^\.scanline::after \{[^}]*\}/m)?.[0] ?? '';
+
+    expect(bandRule).toContain('-webkit-backdrop-filter: brightness(1.12) blur(0.3px);');
+    expect(bandRule).toContain('backdrop-filter: brightness(1.12) blur(0.3px);');
+    expect(bandRule).toMatch(
+      /mask-image: linear-gradient\(to bottom, transparent 0%, black 50%, transparent 100%\);/,
+    );
   });
 });
