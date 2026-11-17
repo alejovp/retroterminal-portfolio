@@ -121,6 +121,14 @@ describe('Home', () => {
     },
   );
 
+  test('stops the screen flicker on Home while scroll effects run', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const flickerRule =
+      /@supports \(animation-timeline: view\(\)\) \{\s*:root:not\(\[data-scroll-effects="off"\]\) \.crt-flicker:has\(\.home-scroll\) \{\s*animation: none;/;
+
+    expect(stylesheet).toMatch(flickerRule);
+  });
+
   test('uses the same outlined look for every call to action button', async () => {
     render(<Home />, { route: '/' });
 

@@ -158,6 +158,12 @@
 }
 
 @supports (animation-timeline: view()) {
+  :root:not([data-scroll-effects="off"]) .crt-flicker:has(.home-scroll) {
+    animation: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-scroll-effects="off"]) .hero-section {
       height: 200cqh;
