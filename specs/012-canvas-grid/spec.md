@@ -64,3 +64,15 @@ period-correct role on the site. The spike drew the same grid in 2.1 KB.
 - Removed: `three`, `@react-three/fiber`, `@react-three/drei` (unused), `@types/three`, the
   `ThreeScene` folder, the 3D-scene chunk check in `tests/no-client-secrets.test.ts`.
 - Docs: `AGENTS.md` (summary, stack), README intro, `apps/web/AGENTS.md`, repo `MEMORY.md`.
+
+## Bundle treemap (added 2026-11-17)
+
+The 845 KB chunk was only found by attributing the build's source maps by hand. To see that at a
+glance next time, the owner approved the dev dependency `rollup-plugin-visualizer`, pinned to
+7.1.1 (7.1.3 was nine days old):
+
+- `bun run analyze` (root) runs `ANALYZE=true vite build` in `apps/web`; only then is the plugin
+  added, so `bun run build`, CI and Pages are unchanged.
+- It writes a treemap with raw, gzip and Brotli sizes per module to `apps/web/stats.html`
+  (gitignored, outside `dist/`, never deployed) and opens it, except when `CI=true`.
+- Rejected: a hand-written source-map treemap script (no dependency, but more code to keep).
