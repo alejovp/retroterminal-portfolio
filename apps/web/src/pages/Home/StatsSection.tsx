@@ -16,10 +16,7 @@ import {
 import { scrollToPanel, useScrollMotion, usePinnedPanelIndex } from './scroll-motion';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
-import {
-  TerminalWindow,
-  type TerminalWindowPanel,
-} from '@/components/shared/TerminalWindow/TerminalWindow';
+import { TabPanel, type TabPanelItem } from '@/components/shared/TabPanel/TabPanel';
 import { ActivityChart, StatBlock, StatRows, type StatRowData, type StatTone } from './stats-rows';
 import './stats-section.css';
 
@@ -245,7 +242,7 @@ const CodeCardContent: React.FC<{
 };
 
 const StatsWindow: React.FC<{
-  panels: TerminalWindowPanel[];
+  panels: TabPanelItem[];
   sectionRef: React.RefObject<HTMLElement | null>;
   scrollMotion: boolean;
 }> = ({ panels, sectionRef, scrollMotion }) => {
@@ -254,7 +251,7 @@ const StatsWindow: React.FC<{
 
   if (!scrollMotion) {
     return (
-      <TerminalWindow
+      <TabPanel
         className="stats-session"
         panels={panels}
         statusRight={live}
@@ -263,10 +260,10 @@ const StatsWindow: React.FC<{
   }
 
   return (
-    <TerminalWindow
+    <TabPanel
       className="stats-session"
       panels={panels}
-      mode="scroll"
+      navigation="scroll"
       activeIndex={pinnedPanelIndex}
       onSelect={(index) => scrollToPanel(sectionRef.current, index)}
       statusRight={live}
@@ -292,7 +289,7 @@ export const StatsSection: React.FC = () => {
     );
   }
 
-  const panels: TerminalWindowPanel[] = [
+  const panels: TabPanelItem[] = [
     {
       id: 'chat',
       title: 'CHAT',
@@ -324,7 +321,7 @@ export const StatsSection: React.FC = () => {
     <section
       ref={sectionRef}
       data-section="stats"
-      data-mode={scrollMotion ? 'scroll' : 'click'}
+      data-navigation={scrollMotion ? 'scroll' : 'tabs'}
       className="home-section stats-section"
     >
       <div className="stats-frame flex flex-col justify-center gap-3 md:gap-4">

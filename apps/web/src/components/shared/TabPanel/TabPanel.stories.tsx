@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TerminalWindow, type TerminalWindowPanel } from './TerminalWindow';
+import { TabPanel, type TabPanelItem } from './TabPanel';
 
 const renderSampleRows = (rows: string[][]) => (
   <ul className="font-prime">
@@ -11,7 +11,7 @@ const renderSampleRows = (rows: string[][]) => (
   </ul>
 );
 
-const chatPanel: TerminalWindowPanel = {
+const chatPanel: TabPanelItem = {
   id: 'chat',
   title: 'chat',
   tab: 'chat',
@@ -21,7 +21,7 @@ const chatPanel: TerminalWindowPanel = {
   ]),
 };
 
-const buildPanel: TerminalWindowPanel = {
+const buildPanel: TabPanelItem = {
   id: 'build',
   title: 'code·build',
   tab: 'code·build',
@@ -32,26 +32,26 @@ const buildPanel: TerminalWindowPanel = {
 };
 
 const meta = {
-  title: 'Shared/TerminalWindow',
-  component: TerminalWindow,
+  title: 'Shared/TabPanel',
+  component: TabPanel,
   args: {
     panels: [chatPanel, buildPanel],
     statusRight: 'LIVE',
     className: 'max-w-3xl',
   },
   argTypes: {
-    mode: { control: 'inline-radio', options: ['click', 'scroll'] },
+    navigation: { control: 'inline-radio', options: ['tabs', 'scroll'] },
   },
-} satisfies Meta<typeof TerminalWindow>;
+} satisfies Meta<typeof TabPanel>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const ClickMode: Story = {};
+export const TabNavigation: Story = {};
 
-export const ScrollModeIndicator: Story = {
-  args: { mode: 'scroll', activeIndex: 1 },
+export const ScrollNavigation: Story = {
+  args: { navigation: 'scroll', activeIndex: 1 },
 };
 
 export const SinglePanel: Story = {

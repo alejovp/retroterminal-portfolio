@@ -1,37 +1,37 @@
-.terminal-window {
+.tab-panel {
   border: 1px solid #ffb000;
   background: rgb(26 24 21 / 0.9);
   color: #ffb000;
 }
 
-.terminal-window-viewport {
+.tab-panel-viewport {
   overflow: hidden;
 }
 
-.terminal-window-track {
+.tab-panel-track {
   display: flex;
   flex-direction: column;
 }
 
-.terminal-window-card {
+.tab-panel-item {
   position: relative;
   flex: 0 0 100%;
   padding: 1.75rem 1rem 1rem;
 }
 
-.terminal-window[data-mode="click"] .terminal-window-track {
+.tab-panel[data-navigation="tabs"] .tab-panel-track {
   display: grid;
 }
 
-.terminal-window[data-mode="click"] .terminal-window-card {
+.tab-panel[data-navigation="tabs"] .tab-panel-item {
   grid-area: 1 / 1;
 }
 
-.terminal-window[data-mode="click"] .terminal-window-card:not([data-active="true"]) {
+.tab-panel[data-navigation="tabs"] .tab-panel-item:not([data-active="true"]) {
   visibility: hidden;
 }
 
-.terminal-window-card-title {
+.tab-panel-item-title {
   position: absolute;
   top: 0.4rem;
   left: 1ch;
@@ -43,7 +43,7 @@
   line-height: 1.2;
 }
 
-.terminal-window-statusbar {
+.tab-panel-bar {
   display: flex;
   justify-content: space-between;
   gap: 2ch;
@@ -54,16 +54,16 @@
   font-size: 1.1rem;
 }
 
-.terminal-window-tabs {
+.tab-panel-tabs {
   display: flex;
   gap: 2ch;
 }
 
-.terminal-window-status-right {
+.tab-panel-status-right {
   margin-left: auto;
 }
 
-.terminal-window-tab {
+.tab-panel-tab {
   padding: 0 0.5ch;
   border: 0;
   background: transparent;
@@ -72,31 +72,31 @@
   cursor: pointer;
 }
 
-.terminal-window-tab:hover {
+.tab-panel-tab:hover {
   text-decoration: underline;
 }
 
-.terminal-window-tab:focus-visible {
+.tab-panel-tab:focus-visible {
   outline: 1px solid #1a1815;
   outline-offset: 1px;
 }
 
-.terminal-window-tab[data-active="true"] {
+.tab-panel-tab[data-active="true"] {
   background: #1a1815;
   color: #ffb000;
 }
 
 @media (min-width: 768px) {
-  .terminal-window-card {
+  .tab-panel-item {
     padding: 2.25rem 2rem 1.25rem;
   }
 
-  .terminal-window-card-title {
+  .tab-panel-item-title {
     top: 0.6rem;
     font-size: 1.4rem;
   }
 
-  .terminal-window-statusbar {
+  .tab-panel-bar {
     font-size: 1.4rem;
   }
 }

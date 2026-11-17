@@ -182,11 +182,11 @@
   --bar-level: 10;
 }
 
-.terminal-window-card[data-card-index="0"] {
+.tab-panel-item[data-item-index="0"] {
   --card-start: 0%;
 }
 
-.terminal-window-card[data-card-index="1"] {
+.tab-panel-item[data-item-index="1"] {
   --card-start: 60%;
 }
 
@@ -276,11 +276,11 @@
     --stats-value-size: 1.5rem;
   }
 
-  .stats-session .terminal-window-card {
+  .stats-session .tab-panel-item {
     padding: 1.9rem 1.5rem 1rem;
   }
 
-  .stats-session .terminal-window-card-title {
+  .stats-session .tab-panel-item-title {
     top: 0.35rem;
     font-size: 1.15rem;
   }
@@ -298,7 +298,7 @@
     font-size: 0.95rem;
   }
 
-  .stats-session .terminal-window-statusbar {
+  .stats-session .tab-panel-bar {
     font-size: 1.15rem;
   }
 }
@@ -317,7 +317,7 @@
     display: none;
   }
 
-  .stats-session .terminal-window-card {
+  .stats-session .tab-panel-item {
     padding: 1.75rem 1.5rem 0.75rem;
   }
 
@@ -342,19 +342,19 @@
       animation: stats-cursor-blink 1s steps(1) infinite;
     }
 
-    :root:not([data-scroll-effects="off"]) .stats-section[data-mode="scroll"] {
+    :root:not([data-scroll-effects="off"]) .stats-section[data-navigation="scroll"] {
       height: 300cqh;
       view-timeline-name: --stats;
     }
 
-    :root:not([data-scroll-effects="off"]) .stats-section[data-mode="scroll"] .stats-frame {
+    :root:not([data-scroll-effects="off"]) .stats-section[data-navigation="scroll"] .stats-frame {
       position: sticky;
       top: 0;
       height: 100cqh;
       overflow: hidden;
     }
 
-    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-track {
+    :root:not([data-scroll-effects="off"]) .stats-session .tab-panel-track {
       flex-direction: row;
       animation: stats-track-slide ease-in-out both;
       animation-timeline: --stats;

@@ -215,6 +215,8 @@
 
 ### Task 8: Shared `TerminalWindow` component and story
 
+> Built as planned, then reworked after review into the `TabPanel` component (`components/shared/TabPanel/`, `navigation` prop); see the spec.
+
 **Files:**
 
 - Create: `apps/web/src/components/shared/TerminalWindow/TerminalWindow.tsx`, `TerminalWindow.test.tsx`, `TerminalWindow.stories.tsx`, `terminal-window.css`

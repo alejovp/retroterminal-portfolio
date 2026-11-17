@@ -1,23 +1,23 @@
 import { render, screen } from '@tests/test-utils';
 import { describe, expect, mock, test } from 'bun:test';
-import { TerminalWindow, type TerminalWindowPanel } from './TerminalWindow';
+import { TabPanel, type TabPanelItem } from './TabPanel';
 
-const panels: TerminalWindowPanel[] = [
+const panels: TabPanelItem[] = [
   { id: 'chat', title: 'chatbot', tab: 'chat', content: <p>Chat content</p> },
   { id: 'build', title: 'build', tab: 'code·build', content: <p>Build content</p> },
 ];
 
-describe('TerminalWindow', () => {
+describe('TabPanel', () => {
   test('renders a tab for every panel with its index', () => {
-    render(<TerminalWindow panels={panels} />);
+    render(<TabPanel panels={panels} />);
 
     expect(screen.getByRole('tablist')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: '[0] chat' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: '[1] code·build' })).toBeInTheDocument();
   });
 
-  test('shows only the first panel in click mode', () => {
-    render(<TerminalWindow panels={panels} />);
+  test('shows only the first panel with tab navigation', () => {
+    render(<TabPanel panels={panels} />);
 
     expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: '[0] chat' })).toHaveTextContent('Chat content');
@@ -25,7 +25,7 @@ describe('TerminalWindow', () => {
   });
 
   test('switches the panel when a tab is clicked', async () => {
-    const { user } = render(<TerminalWindow panels={panels} />);
+    const { user } = render(<TabPanel panels={panels} />);
 
     await user.click(screen.getByRole('tab', { name: '[1] code·build' }));
 
@@ -40,7 +40,7 @@ describe('TerminalWindow', () => {
   });
 
   test('moves between tabs with the arrow keys', async () => {
-    const { user } = render(<TerminalWindow panels={panels} />);
+    const { user } = render(<TabPanel panels={panels} />);
 
     await user.click(screen.getByRole('tab', { name: '[0] chat' }));
     await user.keyboard('{ArrowRight}');
@@ -56,12 +56,12 @@ describe('TerminalWindow', () => {
     expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveFocus();
   });
 
-  test('keeps every panel on the page in scroll mode and reports clicks', async () => {
+  test('keeps every panel on the page with scroll navigation and reports clicks', async () => {
     const onSelect = mock();
     const { user } = render(
-      <TerminalWindow
+      <TabPanel
         panels={panels}
-        mode="scroll"
+        navigation="scroll"
         activeIndex={0}
         onSelect={onSelect}
       />,
@@ -80,9 +80,9 @@ describe('TerminalWindow', () => {
 
   test('follows the active index the page gives it', () => {
     render(
-      <TerminalWindow
+      <TabPanel
         panels={panels}
-        mode="scroll"
+        navigation="scroll"
         activeIndex={1}
       />,
     );
@@ -96,33 +96,33 @@ describe('TerminalWindow', () => {
 
   test('renders statusRight in its own slot', () => {
     const { container } = render(
-      <TerminalWindow
+      <TabPanel
         panels={panels}
         statusRight="LIVE"
       />,
     );
 
-    expect(container.querySelector('.terminal-window-status-right')).toHaveTextContent('LIVE');
+    expect(container.querySelector('.tab-panel-status-right')).toHaveTextContent('LIVE');
   });
 
   test('keeps the viewport, track, panel and tab DOM contract', () => {
-    const { container } = render(<TerminalWindow panels={panels} />);
+    const { container } = render(<TabPanel panels={panels} />);
 
     expect(
       container.querySelector(
-        '.terminal-window-viewport > .terminal-window-track > .terminal-window-card[data-card-index="1"]',
+        '.tab-panel-viewport > .tab-panel-track > .tab-panel-item[data-item-index="1"]',
       ),
     ).not.toBeNull();
     expect(
       container.querySelector(
-        '.terminal-window-statusbar > .terminal-window-tabs > .terminal-window-tab[data-tab-index="1"]',
+        '.tab-panel-bar > .tab-panel-tabs > .tab-panel-tab[data-tab-index="1"]',
       ),
     ).not.toBeNull();
-    expect(container.querySelector('.terminal-window[data-mode="click"]')).not.toBeNull();
+    expect(container.querySelector('.tab-panel[data-navigation="tabs"]')).not.toBeNull();
   });
 
   test('renders no style attribute', () => {
-    const { container } = render(<TerminalWindow panels={panels} />);
+    const { container } = render(<TabPanel panels={panels} />);
 
     expect(container.querySelector('[style]')).toBeNull();
   });

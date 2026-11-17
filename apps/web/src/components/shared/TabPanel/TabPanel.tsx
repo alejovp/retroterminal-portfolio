@@ -1,18 +1,18 @@
 import React, { useId, useRef, useState } from 'react';
-import './terminal-window.css';
+import './tab-panel.css';
 
-export type TerminalWindowPanel = {
+export type TabPanelItem = {
   id: string;
   title: string;
   tab: string;
   content: React.ReactNode;
 };
 
-export type TerminalWindowMode = 'click' | 'scroll';
+export type TabPanelNavigation = 'tabs' | 'scroll';
 
-export interface TerminalWindowProps {
-  panels: TerminalWindowPanel[];
-  mode?: TerminalWindowMode;
+export interface TabPanelProps {
+  panels: TabPanelItem[];
+  navigation?: TabPanelNavigation;
   activeIndex?: number;
   onSelect?: (index: number) => void;
   statusRight?: React.ReactNode;
@@ -26,9 +26,9 @@ const nextIndexForKey: Record<string, (index: number, count: number) => number> 
   End: (_index, count) => count - 1,
 };
 
-export const TerminalWindow: React.FC<TerminalWindowProps> = ({
+export const TabPanel: React.FC<TabPanelProps> = ({
   panels,
-  mode = 'click',
+  navigation = 'tabs',
   activeIndex,
   onSelect,
   statusRight,
@@ -38,14 +38,14 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const [ownActiveIndex, setOwnActiveIndex] = useState(0);
   const currentIndex = activeIndex ?? ownActiveIndex;
-  const classes = ['terminal-window'];
+  const classes = ['tab-panel'];
 
   if (className) {
     classes.push(className);
   }
 
   function selectPanel(index: number) {
-    if (activeIndex === undefined && mode === 'click') {
+    if (activeIndex === undefined && navigation === 'tabs') {
       setOwnActiveIndex(index);
     }
 
@@ -70,10 +70,10 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
   return (
     <div
       className={classes.join(' ')}
-      data-mode={mode}
+      data-navigation={navigation}
     >
-      <div className="terminal-window-viewport">
-        <div className="terminal-window-track">
+      <div className="tab-panel-viewport">
+        <div className="tab-panel-track">
           {panels.map((panel, index) => {
             const isActive = index === currentIndex;
 
@@ -83,22 +83,22 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
                 id={`${idPrefix}-panel-${index}`}
                 role="tabpanel"
                 aria-labelledby={`${idPrefix}-tab-${index}`}
-                inert={mode === 'click' && !isActive}
-                className="terminal-window-card"
-                data-card-index={index}
+                inert={navigation === 'tabs' && !isActive}
+                className="tab-panel-item"
+                data-item-index={index}
                 data-active={isActive ? 'true' : undefined}
               >
-                <h3 className="terminal-window-card-title">{panel.title}</h3>
+                <h3 className="tab-panel-item-title">{panel.title}</h3>
                 {panel.content}
               </section>
             );
           })}
         </div>
       </div>
-      <div className="terminal-window-statusbar">
+      <div className="tab-panel-bar">
         <div
           role="tablist"
-          className="terminal-window-tabs"
+          className="tab-panel-tabs"
         >
           {panels.map((panel, index) => {
             const isActive = index === currentIndex;
@@ -115,7 +115,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
                 aria-selected={isActive}
                 aria-controls={`${idPrefix}-panel-${index}`}
                 tabIndex={isActive ? 0 : -1}
-                className="terminal-window-tab"
+                className="tab-panel-tab"
                 data-tab-index={index}
                 data-active={isActive ? 'true' : undefined}
                 onClick={() => selectPanel(index)}
@@ -126,7 +126,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
             );
           })}
         </div>
-        {statusRight && <span className="terminal-window-status-right">{statusRight}</span>}
+        {statusRight && <span className="tab-panel-status-right">{statusRight}</span>}
       </div>
     </div>
   );

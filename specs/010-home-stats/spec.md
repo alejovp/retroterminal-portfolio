@@ -193,16 +193,16 @@ hidden.
   `services/stats-format.ts`: pure, tested helpers (short numbers, seconds, relative time
   from a `now`, activity levels 0–10). `statsQuery` added to `services/queries.ts` (key in
   `queryKeys`), `staleTime` 60 s.
-- Shared presentational component `components/shared/TerminalWindow/` with a Storybook story:
+- Shared presentational component `components/shared/TabPanel/` with a Storybook story:
   a bordered tab panel (`tablist`, `tab`, `tabpanel`) with the tabs in a bottom status bar
-  and a right-side slot. `mode="click"` shows one panel at a time (its own state, or
-  `activeIndex` + `onSelect`); `mode="scroll"` keeps every panel on the page for the page's
+  and a right-side slot. `navigation="tabs"` shows one panel at a time (its own state, or
+  `activeIndex` + `onSelect`); `navigation="scroll"` keeps every panel on the page for the page's
   scroll CSS to slide and reports tab clicks through `onSelect`. It owns its static look,
   not the scroll motion. No data fetching.
 - `pages/Home/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
   `usePinnedPanelIndex()` and `scrollToPanel()` for the pinned section.
 - `pages/Home/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two
-  cards from `statsQuery` + build facts and renders them in `TerminalWindow`.
+  cards from `statsQuery` + build facts and renders them in `TabPanel`.
   `ProjectsSection.tsx`, its test and its CSS rules are removed.
 - Loading and failure: while the API wakes or is offline, the CHAT and CODE values show
   `ArchiveStatus` inside the window (the BUILD values are always there). `code: null` shows
@@ -227,8 +227,8 @@ hidden.
   clock; route response matches the shared schema.
 - Shared: schema accepts a full and a `code: null` response.
 - Web: format helpers (including the row-bar level formula and the empty states); `StatsSection` renders values, the waking state and `code: null`;
-  `TerminalWindow` shows one panel in click mode, switches by click and arrow keys, keeps all
-  panels in scroll mode and reports clicks; the scroll-motion helpers; Home no longer renders
+  `TabPanel` shows one panel with tab navigation, switches by click and arrow keys, keeps all
+  panels with scroll navigation and reports clicks; the scroll-motion helpers; Home no longer renders
   `SELECTED_WORK`; the CSS gate test in `Home.test.tsx` still holds for the new rules.
 
 ## Decisions from the builder check
@@ -245,5 +245,5 @@ hidden.
 ## Left to the builder
 
 - Exact SQL for the aggregates, the migration name, file split inside `modules/stats/`.
-- `TerminalWindow` prop names and story variants.
+- `TabPanel` prop names and story variants.
 - Exact relative-time wording beyond the examples above.
