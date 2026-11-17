@@ -64,7 +64,7 @@ export const CallToActionSection: React.FC = () => {
         </div>
       </div>
       <div
-        className="cta-item"
+        className="cta-item mb-4 md:mb-6"
         data-item-index="4"
       >
         <button
