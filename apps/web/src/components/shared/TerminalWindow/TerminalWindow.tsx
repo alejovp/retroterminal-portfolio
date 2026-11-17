@@ -83,9 +83,10 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
                 id={`${idPrefix}-panel-${index}`}
                 role="tabpanel"
                 aria-labelledby={`${idPrefix}-tab-${index}`}
-                hidden={mode === 'click' && !isActive}
+                inert={mode === 'click' && !isActive}
                 className="terminal-window-card"
                 data-card-index={index}
+                data-active={isActive ? 'true' : undefined}
               >
                 <h3 className="terminal-window-card-title">{panel.title}</h3>
                 {panel.content}

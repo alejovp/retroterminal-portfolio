@@ -19,8 +19,16 @@
   padding: 1.75rem 1rem 1rem;
 }
 
-.terminal-window-card[hidden] {
-  display: none;
+.terminal-window[data-mode="click"] .terminal-window-track {
+  display: grid;
+}
+
+.terminal-window[data-mode="click"] .terminal-window-card {
+  grid-area: 1 / 1;
+}
+
+.terminal-window[data-mode="click"] .terminal-window-card:not([data-active="true"]) {
+  visibility: hidden;
 }
 
 .terminal-window-card-title {

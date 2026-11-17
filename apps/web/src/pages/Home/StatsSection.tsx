@@ -13,7 +13,7 @@ import {
   shortCountCountUp,
   todayVsAverageLevel,
 } from '@/services/stats-format';
-import { scrollToPanel, useScrollMotion, usePinnedPanelIndex } from '@/services/scroll-motion';
+import { scrollToPanel, useScrollMotion, usePinnedPanelIndex } from './scroll-motion';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
 import {

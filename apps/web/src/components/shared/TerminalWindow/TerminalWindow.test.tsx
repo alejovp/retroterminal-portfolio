@@ -21,9 +21,7 @@ describe('TerminalWindow', () => {
 
     expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: '[0] chat' })).toHaveTextContent('Chat content');
-    expect(screen.getByText('Build content').closest('[role="tabpanel"]')).toHaveAttribute(
-      'hidden',
-    );
+    expect(screen.getByText('Build content').closest('[role="tabpanel"]')).toHaveAttribute('inert');
   });
 
   test('switches the panel when a tab is clicked', async () => {
@@ -38,7 +36,7 @@ describe('TerminalWindow', () => {
     expect(screen.getByRole('tabpanel', { name: '[1] code·build' })).toHaveTextContent(
       'Build content',
     );
-    expect(screen.getByText('Chat content').closest('[role="tabpanel"]')).toHaveAttribute('hidden');
+    expect(screen.getByText('Chat content').closest('[role="tabpanel"]')).toHaveAttribute('inert');
   });
 
   test('moves between tabs with the arrow keys', async () => {
@@ -71,7 +69,7 @@ describe('TerminalWindow', () => {
 
     expect(screen.getByText('Chat content')).toBeVisible();
     expect(screen.getByText('Build content').closest('[role="tabpanel"]')).not.toHaveAttribute(
-      'hidden',
+      'inert',
     );
 
     await user.click(screen.getByRole('tab', { name: '[1] code·build' }));

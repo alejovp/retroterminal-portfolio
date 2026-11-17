@@ -199,7 +199,7 @@ hidden.
   `activeIndex` + `onSelect`); `mode="scroll"` keeps every panel on the page for the page's
   scroll CSS to slide and reports tab clicks through `onSelect`. It owns its static look,
   not the scroll motion. No data fetching.
-- `services/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
+- `pages/Home/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
   `usePinnedPanelIndex()` and `scrollToPanel()` for the pinned section.
 - `pages/Home/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two
   cards from `statsQuery` + build facts and renders them in `TerminalWindow`.
