@@ -78,6 +78,18 @@ describe('TabPanel', () => {
     expect(screen.getByRole('tab', { name: '[0] chat' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  test('tells its CSS which panel to show with scroll navigation', () => {
+    const { container } = render(
+      <TabPanel
+        panels={panels}
+        navigation="scroll"
+        activeIndex={1}
+      />,
+    );
+
+    expect(container.querySelector('.tab-panel-track')).toHaveAttribute('data-active-index', '1');
+  });
+
   test('follows the active index the page gives it', () => {
     render(
       <TabPanel

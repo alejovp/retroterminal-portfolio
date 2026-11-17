@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TabPanel, type TabPanelItem } from './TabPanel';
 
@@ -51,7 +52,18 @@ type Story = StoryObj<typeof meta>;
 export const TabNavigation: Story = {};
 
 export const ScrollNavigation: Story = {
-  args: { navigation: 'scroll', activeIndex: 1 },
+  args: { navigation: 'scroll' },
+  render: function ScrollNavigationStory(args) {
+    const [activeIndex, setActiveIndex] = useState(0);
+
+    return (
+      <TabPanel
+        {...args}
+        activeIndex={activeIndex}
+        onSelect={setActiveIndex}
+      />
+    );
+  },
 };
 
 export const SinglePanel: Story = {

@@ -196,9 +196,9 @@ hidden.
 - Shared presentational component `components/shared/TabPanel/` with a Storybook story:
   a bordered tab panel (`tablist`, `tab`, `tabpanel`) with the tabs in a bottom status bar
   and a right-side slot. `navigation="tabs"` shows one panel at a time (its own state, or
-  `activeIndex` + `onSelect`); `navigation="scroll"` keeps every panel on the page for the page's
-  scroll CSS to slide and reports tab clicks through `onSelect`. It owns its static look,
-  not the scroll motion. No data fetching.
+  `activeIndex` + `onSelect`); `navigation="scroll"` lays every panel in a row and shifts to
+  `activeIndex` (Home's scroll animation overrides the shift while it runs) and reports tab
+  clicks through `onSelect`. It owns its static look, not the scroll motion. No data fetching.
 - `pages/Home/scroll-motion.ts`: `useScrollMotion()` (the same three checks as the CSS gate),
   `usePinnedPanelIndex()` and `scrollToPanel()` for the pinned section.
 - `pages/Home/StatsSection.tsx` replaces `ProjectsSection.tsx` in `Home.tsx`: builds the two

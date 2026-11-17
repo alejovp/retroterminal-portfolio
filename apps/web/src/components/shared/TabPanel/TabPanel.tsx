@@ -73,7 +73,10 @@ export const TabPanel: React.FC<TabPanelProps> = ({
       data-navigation={navigation}
     >
       <div className="tab-panel-viewport">
-        <div className="tab-panel-track">
+        <div
+          className="tab-panel-track"
+          data-active-index={currentIndex}
+        >
           {panels.map((panel, index) => {
             const isActive = index === currentIndex;
 
