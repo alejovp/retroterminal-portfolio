@@ -8,11 +8,13 @@ const jsonFetch = (status: number, body: unknown) => {
   const urls: string[] = [];
   const fn = (async (input: RequestInfo | URL) => {
     urls.push(urlOf(input));
+
     return new Response(JSON.stringify(body), {
       status,
       headers: { 'content-type': 'application/json' },
     });
   }) as unknown as typeof fetch;
+
   return { fn, urls };
 };
 
@@ -22,6 +24,7 @@ const caught = async (promise: Promise<unknown>) => {
   } catch (error) {
     return error;
   }
+
   return undefined;
 };
 

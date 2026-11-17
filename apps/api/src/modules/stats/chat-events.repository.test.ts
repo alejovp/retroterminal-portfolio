@@ -5,6 +5,7 @@ import { chatEvents } from '../../db/schema';
 import { createChatEventsRepository } from './chat-events.repository';
 
 const now = new Date('2026-11-16T12:00:00Z');
+const repliedAt = new Date('2026-11-16T10:00:00Z');
 
 async function setup() {
   const db = await createTestDb();
@@ -29,7 +30,7 @@ describe('chat events repository', () => {
   });
 
   test('records a reply and counts it', async () => {
-    const { repository } = await setup();
+    const { db, repository } = await setup();
 
     await repository.record({
       finishReason: 'stop',
@@ -38,19 +39,21 @@ describe('chat events repository', () => {
       usage: { inputTokens: 9000, outputTokens: 300 },
     });
 
-    const stats = await repository.summarize(new Date());
+    await db.update(chatEvents).set({ createdAt: repliedAt });
+
+    const stats = await repository.summarize(now);
 
     expect(stats.questionsAnswered).toBe(1);
     expect(stats.averageThinkingMs).toBe(1200);
     expect(stats.tokensServed).toBe(300);
-    expect(stats.lastQuestionAt).not.toBeNull();
+    expect(stats.lastQuestionAt).toBe(repliedAt.toISOString());
     expect(stats.days[13]?.questions).toBe(1);
     expect(stats.days[13]?.outputTokens).toBe(300);
     expect(stats.days[13]?.averageThinkingMs).toBe(1200);
   });
 
   test('counts replies without thinking or usage but skips them in the average', async () => {
-    const { repository } = await setup();
+    const { db, repository } = await setup();
 
     await repository.record({
       finishReason: 'stop',
@@ -60,7 +63,9 @@ describe('chat events repository', () => {
     });
     await repository.record({ finishReason: 'other', model: 'm' });
 
-    const stats = await repository.summarize(new Date());
+    await db.update(chatEvents).set({ createdAt: repliedAt });
+
+    const stats = await repository.summarize(now);
 
     expect(stats.questionsAnswered).toBe(2);
     expect(stats.averageThinkingMs).toBe(1000);
@@ -68,11 +73,13 @@ describe('chat events repository', () => {
   });
 
   test('reports a null average when no row has thinking', async () => {
-    const { repository } = await setup();
+    const { db, repository } = await setup();
 
     await repository.record({ finishReason: 'stop', model: 'm' });
 
-    const stats = await repository.summarize(new Date());
+    await db.update(chatEvents).set({ createdAt: repliedAt });
+
+    const stats = await repository.summarize(now);
 
     expect(stats.questionsAnswered).toBe(1);
     expect(stats.averageThinkingMs).toBeNull();

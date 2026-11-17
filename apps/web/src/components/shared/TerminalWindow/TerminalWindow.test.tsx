@@ -54,6 +54,17 @@ describe('TerminalWindow', () => {
     expect(screen.getByText('ONLINE')).toHaveClass('terminal-window-status-right');
   });
 
+  test('keeps the viewport, track, card and tab DOM contract', () => {
+    const { container } = render(<TerminalWindow cards={cards} />);
+
+    expect(
+      container.querySelector(
+        '.terminal-window-viewport > .terminal-window-track > .terminal-window-card[data-card-index="1"]',
+      ),
+    ).not.toBeNull();
+    expect(container.querySelector('.terminal-window-tab[data-tab-index="1"]')).not.toBeNull();
+  });
+
   test('renders no style attribute', () => {
     const { container } = render(<TerminalWindow cards={cards} />);
 

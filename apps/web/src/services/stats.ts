@@ -11,6 +11,7 @@ export function createStatsClient(options: { baseUrl: string; fetch?: typeof fet
       const res = await request(() => client.api.stats.$get(undefined, { init: { signal } }));
 
       let body: unknown;
+
       try {
         body = await res.json();
       } catch {
@@ -18,6 +19,7 @@ export function createStatsClient(options: { baseUrl: string; fetch?: typeof fet
       }
 
       const parsed = statsResponseSchema.safeParse(body);
+
       if (!parsed.success) {
         throw new ApiError('UPSTREAM_ERROR');
       }
@@ -33,6 +35,7 @@ function getDefaultClient() {
   if (!defaultClient) {
     defaultClient = createStatsClient({ baseUrl: defaultBaseUrl() });
   }
+
   return defaultClient;
 }
 
