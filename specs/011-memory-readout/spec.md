@@ -39,7 +39,8 @@ details, `SYSTEM_STATISTICS`) shows something true; this one should too.
   arrives. It never goes down during a visit.
 - Format (base 1024): below 1024 KB, whole KB rounded, at least `1KB` for any positive size
   (`MEM: 412KB`); from 1024 KB on, MB with one decimal (`MEM: 1.2MB`).
-- Fallback: no `PerformanceObserver`, or nothing measured yet (total 0), shows `MEM: --KB`.
+- Fallback: without `PerformanceObserver` it shows the navigation entry's size only; nothing
+  measured (total 0) shows `MEM: --KB`.
 - Known limit: cross-origin responses without `Timing-Allow-Origin` report 0 bytes (the API on
   its `api.` subdomain in production). They are small JSON, so this is accepted.
 
@@ -55,7 +56,9 @@ chose to fix it with `apps/web/public/_headers`:
 - `/fonts/*`: `public, max-age=604800` (not hashed, so one week instead of immutable)
 
 The HTML page still revalidates and counts as 0 on repeat visits (about 1 KB), which is
-accepted. Rejected alternative: a file-size list written at build time and fetched by the page,
+accepted. Also accepted: after a deploy, a stale tab that lazy-loads a deleted old chunk gets
+the SPA fallback `index.html` under that `/assets/` URL with the immutable header; the load fails
+either way and no new page requests that old URL. Rejected alternative: a file-size list written at build time and fetched by the page,
 exact under any caching but about three times the code.
 
 ## Structure
