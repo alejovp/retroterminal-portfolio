@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { aboutQuery } from '@/services/queries';
 import { splitIntoTwoRows } from './split-rows';
+import './stack-section.css';
 
 const SkillChips: React.FC<{ skills: string[] }> = ({ skills }) => {
   return (

@@ -1,11 +1,11 @@
 import React from 'react';
-import { MaskRevealSection } from './MaskRevealSection';
-import { CallToActionSection } from './CallToActionSection';
-import { HeroSection } from './HeroSection';
-import { StackSection } from './StackSection';
-import { StatementSection } from './StatementSection';
-import { StatsSection } from './StatsSection';
-import './home-scroll.css';
+import { MaskRevealSection } from './sections/MaskRevealSection/MaskRevealSection';
+import { CallToActionSection } from './sections/CallToActionSection/CallToActionSection';
+import { HeroSection } from './sections/HeroSection/HeroSection';
+import { StackSection } from './sections/StackSection/StackSection';
+import { StatementSection } from './sections/StatementSection/StatementSection';
+import { StatsSection } from './sections/StatsSection/StatsSection';
+import './home.css';
 
 export const Home: React.FC = () => {
   return (

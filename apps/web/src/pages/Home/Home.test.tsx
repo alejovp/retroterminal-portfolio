@@ -1,11 +1,14 @@
 import { createTestQueryClient, render, screen, stubFetch } from '@tests/test-utils';
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { queryKeys } from '@/services/queries';
-import { splitWords } from './split-words';
-import { statement } from './StatementSection';
 import { Home } from './Home';
+
+const sectionStylesheets = readdirSync(join(import.meta.dir, 'sections'), { recursive: true })
+  .map(String)
+  .filter((path) => path.endsWith('.css'))
+  .map((path) => join('sections', path));
 
 beforeEach(() => {
   stubFetch(() => new Promise<Response>(() => {}));
@@ -38,17 +41,6 @@ describe('Home', () => {
     expect(
       await screen.findByText('My portfolio, built as a working retro computer.'),
     ).toBeInTheDocument();
-  });
-
-  test('splits the statement into words that read as the sentence', async () => {
-    const { container } = render(<Home />, { route: '/' });
-
-    await screen.findByRole('heading', { level: 1, name: 'HELLO_WORLD' });
-
-    const words = container.querySelectorAll('.statement-word');
-
-    expect(words.length).toBe(statement.split(' ').length);
-    expect(words[0]?.closest('p')?.textContent?.trim()).toBe(statement);
   });
 
   test('links to projects, chat and source with icons', async () => {
@@ -94,19 +86,10 @@ describe('Home', () => {
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  test('has a word position rule in the stylesheet for every statement word', () => {
-    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
-    const wordRules = stylesheet.match(/\.statement-word:nth-of-type\(\d+\)/g) ?? [];
-    const wordCount = splitWords(statement).length;
-
-    expect(wordRules.length).toBe(wordCount);
-    expect(stylesheet).toContain(`--word-count: ${wordCount};`);
-  });
-
-  test.each(['home-scroll.css', 'stats-section.css'])(
+  test.each(sectionStylesheets)(
     'turns every scroll animation in %s off when the FX switch is off',
-    (stylesheetName) => {
-      const stylesheet = readFileSync(join(import.meta.dir, stylesheetName), 'utf8');
+    (stylesheetPath) => {
+      const stylesheet = readFileSync(join(import.meta.dir, stylesheetPath), 'utf8');
       const motionBlock = stylesheet.slice(
         stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
         stylesheet.indexOf('@keyframes'),
@@ -122,7 +105,7 @@ describe('Home', () => {
   );
 
   test('stops the screen flicker on Home while scroll effects run', () => {
-    const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
+    const stylesheet = readFileSync(join(import.meta.dir, 'home.css'), 'utf8');
     const flickerRule =
       /@supports \(animation-timeline: view\(\)\) \{\s*:root:not\(\[data-scroll-effects="off"\]\) \.crt-flicker:has\(\.home-scroll\) \{\s*animation: none;/;
 

@@ -1,0 +1,54 @@
+.stack-section {
+  overflow-x: clip;
+}
+
+.stack-row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stack-row-copy {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-scroll-effects="off"]) .stack-row {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      width: max-content;
+      white-space: nowrap;
+      animation: row-slide-left linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    :root:not([data-scroll-effects="off"]) .stack-row[data-direction="right"] {
+      animation-name: row-slide-right;
+    }
+
+    :root:not([data-scroll-effects="off"]) .stack-row-copy {
+      display: flex;
+    }
+  }
+}
+
+@keyframes row-slide-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes row-slide-right {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}

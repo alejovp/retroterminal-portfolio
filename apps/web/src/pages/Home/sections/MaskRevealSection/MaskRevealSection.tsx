@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/shared/Button/Button';
 import { visitorActions } from './visitor-actions';
+import './mask-reveal-section.css';
 
 export const MaskRevealSection: React.FC = () => {
   return (
