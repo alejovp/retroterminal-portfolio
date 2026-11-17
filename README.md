@@ -73,6 +73,8 @@ Production runs on Cloudflare Pages (web, `<domain>`), Render (API, `api.<domain
 
 The build has no `404.html`, so Pages serves the app for every path and reloading a route such as `/projects` works.
 
+`apps/web/public/_headers` lets browsers cache the hashed files in `/assets/` for a year and the fonts for a week without asking Pages again. Pages' default (`max-age=0, must-revalidate`) would revalidate them on every visit, and the status bar's `MEM:` readout counts a revalidated file as 0 bytes.
+
 ### 4. DNS (Cloudflare)
 
 1. Add a `CNAME` record named `api` that points to Render's target, with proxy status **DNS only** (grey cloud), then click **Verify** in Render's Custom Domains.

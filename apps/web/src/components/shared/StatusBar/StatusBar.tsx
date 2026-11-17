@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRouterState } from '@tanstack/react-router';
+import { MemoryReadout } from '@/components/shared/MemoryReadout/MemoryReadout';
 import { ScrollEffectsSwitch } from '@/components/shared/ScrollEffectsSwitch/ScrollEffectsSwitch';
 
 export const StatusBar: React.FC = () => {
@@ -20,7 +21,7 @@ export const StatusBar: React.FC = () => {
             </span>
           </>
         )}
-        <span>MEM: 64KB</span>
+        <MemoryReadout />
       </div>
     </div>
   );

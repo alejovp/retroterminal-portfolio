@@ -11,7 +11,15 @@ describe('StatusBar', () => {
     render(<StatusBar />, { route: '/about' });
 
     expect(await screen.findByText('/// SYSTEM_READY')).toBeInTheDocument();
-    expect(screen.getByText('MEM: 64KB')).toBeInTheDocument();
+    expect(screen.getByText(/^MEM: /)).toBeInTheDocument();
+  });
+
+  test('no longer shows the fixed memory label', async () => {
+    render(<StatusBar />, { route: '/about' });
+
+    await screen.findByText('/// SYSTEM_READY');
+
+    expect(screen.queryByText('MEM: 64KB')).toBeNull();
   });
 
   test('offers the scroll animations switch on Home', async () => {
@@ -23,7 +31,7 @@ describe('StatusBar', () => {
   test('hides the switch on other pages', async () => {
     render(<StatusBar />, { route: '/projects' });
 
-    await screen.findByText('MEM: 64KB');
+    await screen.findByText(/^MEM: /);
 
     expect(screen.queryByRole('button', { name: 'Scroll animations' })).toBeNull();
   });
