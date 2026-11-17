@@ -33,10 +33,17 @@ describe('CRT effects', () => {
     expect(scanlineKeyframes).toContain('transform: translateY(100px);');
   });
 
-  test('draws the scanline band at 6% amber without dimming it further', () => {
+  test('pauses the scanline off screen for half of each 16 s cycle', () => {
+    const scanlineKeyframes = css.match(/@keyframes scanline \{[\s\S]*?\n\}/)?.[0] ?? '';
+
+    expect(css).toMatch(/\.scanline \{\s*animation: scanline 16s linear infinite;/);
+    expect(scanlineKeyframes).toMatch(/50%,\s*100% \{\s*transform: translateY\(100px\);/);
+  });
+
+  test('draws the scanline band at 4% amber without dimming it further', () => {
     const scanlineRule = css.match(/^\.scanline \{[^}]*\}/m)?.[0] ?? '';
 
-    expect(scanlineRule).toContain('rgba(255, 176, 0, 0.06)');
+    expect(scanlineRule).toContain('rgba(255, 176, 0, 0.04)');
     expect(scanlineRule).not.toMatch(/^\s*opacity:/m);
   });
 });

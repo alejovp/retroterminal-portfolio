@@ -134,6 +134,7 @@ body {
   0% {
     transform: translateY(-100%);
   }
+  50%,
   100% {
     transform: translateY(100px);
   }
@@ -146,7 +147,7 @@ body {
   background: linear-gradient(
     to bottom,
     rgba(255, 176, 0, 0) calc(100% - 100px),
-    rgba(255, 176, 0, 0.06) calc(100% - 50px),
+    rgba(255, 176, 0, 0.04) calc(100% - 50px),
     rgba(255, 176, 0, 0) 100%
   );
   transform: translateY(-100%);
@@ -155,7 +156,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .scanline {
-    animation: scanline 8s linear infinite;
+    animation: scanline 16s linear infinite;
   }
 }
 
