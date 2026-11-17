@@ -3,6 +3,7 @@ import { Button } from '@/components/shared/Button/Button';
 import { ChatIcon } from '@/components/shared/icons/ChatIcon';
 import { CodeIcon } from '@/components/shared/icons/CodeIcon';
 import { FolderIcon } from '@/components/shared/icons/FolderIcon';
+import { scrollScreenToTop } from './scroll-to-top';
 import './call-to-action-section.css';
 
 const repositoryUrl = 'https://github.com/alejovp/retroterminal-portfolio';
@@ -59,6 +60,20 @@ export const CallToActionSection: React.FC = () => {
             SOURCE
           </Button>
         </div>
+      </div>
+      <div
+        className="cta-item mt-4 md:mt-8"
+        data-item-index="4"
+      >
+        <Button
+          variant="outlined"
+          size="sm"
+          aria-label="Back to top"
+          icon="▲"
+          onClick={(event) => scrollScreenToTop(event.currentTarget)}
+        >
+          TOP
+        </Button>
       </div>
     </section>
   );
