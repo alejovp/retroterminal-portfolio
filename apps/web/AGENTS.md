@@ -62,4 +62,4 @@ Other components use these instead of writing their own button, field, panel, al
 
 - Amber-on-dark CRT palette, mostly via Tailwind arbitrary values (`text-[#ffb000]`, `bg-[#1a1815]`)
 - Fonts: `font-terminal` (VT323) for headings/UI chrome, `font-prime` (Courier Prime) for body text; self-hosted in `public/fonts/`, declared in `src/index.css` and preloaded in `index.html`
-- Global styles and CRT effects (`body`, `.scanline`, `.crt-flicker`, scrollbar) live in `src/index.css`, unlayered after the Tailwind import; the `.crt-flicker` animation runs only under `prefers-reduced-motion: no-preference` (checked by `tests/crt-effects.test.ts`)
+- Global styles and CRT effects (`body`, `.scanline`, `.crt-flicker`, scrollbar) live in `src/index.css`, unlayered after the Tailwind import; the `.crt-flicker` and `.scanline` animations run only under `prefers-reduced-motion: no-preference` (checked by `tests/crt-effects.test.ts`); `.scanline` is a full-screen layer in the `MonitorChassis` glass that rolls a 100px amber band (6% at its peak) from above the top edge to below the bottom edge every 8 s
