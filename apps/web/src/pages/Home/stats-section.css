@@ -227,7 +227,7 @@
 }
 
 .stats-session .terminal-window-tabs {
-  visibility: hidden;
+  display: none;
 }
 
 @media (min-width: 768px) {
@@ -352,7 +352,7 @@
     }
 
     :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tabs {
-      visibility: visible;
+      display: flex;
     }
 
     :root:not([data-scroll-effects="off"]) .stats-frame {
@@ -420,6 +420,15 @@
     :root:not([data-scroll-effects="off"]) .stats-count::after {
       content: counter(stat) attr(data-suffix);
       font-size: var(--stats-value-size);
+    }
+
+    :root:not([data-scroll-effects="off"]) .stats-count[data-count-unit="tenths"] {
+      counter-reset: stat-whole round(down, var(--stat-count) / 10, 1) stat-tenth
+        mod(var(--stat-count), 10);
+    }
+
+    :root:not([data-scroll-effects="off"]) .stats-count[data-count-unit="tenths"]::after {
+      content: counter(stat-whole) "." counter(stat-tenth) attr(data-suffix);
     }
   }
 }

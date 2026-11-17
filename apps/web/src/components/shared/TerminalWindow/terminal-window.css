@@ -51,6 +51,10 @@
   gap: 2ch;
 }
 
+.terminal-window-status-right {
+  margin-left: auto;
+}
+
 .terminal-window-tab {
   padding: 0 0.5ch;
 }

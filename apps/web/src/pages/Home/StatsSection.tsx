@@ -9,9 +9,9 @@ import {
   formatRelativeTime,
   formatSeconds,
   formatShortCount,
-  shortCountParts,
+  secondsCountUp,
+  shortCountCountUp,
   todayVsAverageLevel,
-  wholeAndRest,
 } from '@/services/stats-format';
 import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
@@ -29,8 +29,8 @@ const codeStatsLineCount = 4;
 function chatRows(chat: ChatStats, now: number): StatRowData[] {
   const today = chat.days[chat.days.length - 1];
   const averageThinking =
-    chat.averageThinkingMs === null ? null : wholeAndRest(chat.averageThinkingMs);
-  const tokensServed = shortCountParts(chat.tokensServed);
+    chat.averageThinkingMs === null ? null : secondsCountUp(chat.averageThinkingMs);
+  const tokensServed = shortCountCountUp(chat.tokensServed);
 
   const thinkingValues: number[] = [];
 
@@ -58,16 +58,18 @@ function chatRows(chat: ChatStats, now: number): StatRowData[] {
     },
     {
       label: 'avg thinking',
-      display: formatSeconds(chat.averageThinkingMs),
-      countTo: averageThinking?.whole,
-      suffix: averageThinking?.rest,
+      display: averageThinking?.display ?? formatSeconds(null),
+      countTo: averageThinking?.countTo,
+      countUnit: averageThinking?.unit,
+      suffix: averageThinking?.suffix,
       level: thinkingLevel,
     },
     {
       label: 'tokens served',
-      display: formatShortCount(chat.tokensServed),
-      countTo: tokensServed.whole,
-      suffix: tokensServed.rest,
+      display: tokensServed?.display ?? formatShortCount(chat.tokensServed),
+      countTo: tokensServed?.countTo,
+      countUnit: tokensServed?.unit,
+      suffix: tokensServed?.suffix,
       level: todayVsAverageLevel(
         today?.outputTokens ?? 0,
         chat.days.map((day) => day.outputTokens),

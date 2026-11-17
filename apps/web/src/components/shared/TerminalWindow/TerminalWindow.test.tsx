@@ -62,7 +62,11 @@ describe('TerminalWindow', () => {
         '.terminal-window-viewport > .terminal-window-track > .terminal-window-card[data-card-index="1"]',
       ),
     ).not.toBeNull();
-    expect(container.querySelector('.terminal-window-tab[data-tab-index="1"]')).not.toBeNull();
+    expect(
+      container.querySelector(
+        '.terminal-window-statusbar > .terminal-window-tabs > .terminal-window-tab[data-tab-index="1"]',
+      ),
+    ).not.toBeNull();
   });
 
   test('renders no style attribute', () => {

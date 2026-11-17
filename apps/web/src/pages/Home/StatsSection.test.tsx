@@ -58,8 +58,15 @@ describe('StatsSection', () => {
 
     const tokensCount = screen.getAllByText('2.1M').find((element) => element.dataset.countTo);
 
-    expect(tokensCount).toHaveAttribute('data-count-to', '2');
-    expect(tokensCount).toHaveAttribute('data-suffix', '.1M');
+    expect(tokensCount).toHaveAttribute('data-count-to', '21');
+    expect(tokensCount).toHaveAttribute('data-count-unit', 'tenths');
+    expect(tokensCount).toHaveAttribute('data-suffix', 'M');
+
+    const thinkingCount = screen.getAllByText('41.2s').find((element) => element.dataset.countTo);
+
+    expect(thinkingCount).toHaveAttribute('data-count-to', '412');
+    expect(thinkingCount).toHaveAttribute('data-count-unit', 'tenths');
+    expect(thinkingCount).toHaveAttribute('data-suffix', 's');
 
     expect(screen.getByText('● PASSING')).toBeInTheDocument();
     expect(screen.getAllByText('214 ✓').length).toBeGreaterThan(0);

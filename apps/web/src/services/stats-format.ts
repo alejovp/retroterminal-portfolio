@@ -7,43 +7,42 @@ export function formatCount(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-function scaleWithSuffix(value: number, divisor: number, suffix: string): string {
-  const scaled = value / divisor;
+const compactCountFormat = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
-  if (scaled < 100) {
-    const tenths = Math.round(scaled * 10);
-
-    if (tenths < 1000) {
-      return `${(tenths / 10).toFixed(1)}${suffix}`;
-    }
-  }
-
-  return `${Math.round(scaled)}${suffix}`;
-}
+export type CountUp = {
+  display: string;
+  countTo: number;
+  unit: 'whole' | 'tenths';
+  suffix: string;
+};
 
 export function formatShortCount(value: number): string {
-  if (value < 1000) {
-    return String(value);
-  }
-
-  if (Math.round(value / 1000) < 1000) {
-    return scaleWithSuffix(value, 1000, 'K');
-  }
-
-  return scaleWithSuffix(value, 1_000_000, 'M');
+  return compactCountFormat.format(value);
 }
 
-export function shortCountParts(value: number): { whole: number; rest: string } {
-  const shortCount = formatShortCount(value);
-  const wholeDigits = /^\d+/.exec(shortCount)?.[0] ?? '0';
+export function shortCountCountUp(value: number): CountUp | null {
+  const display = formatShortCount(value);
+  const parts = /^(\d+)(?:\.(\d))?(\D*)$/.exec(display);
 
-  return { whole: Number(wholeDigits), rest: shortCount.slice(wholeDigits.length) };
+  if (!parts) {
+    return null;
+  }
+
+  const whole = Number(parts[1]);
+  const suffix = parts[3] ?? '';
+
+  if (parts[2] === undefined) {
+    return { display, countTo: whole, unit: 'whole', suffix };
+  }
+
+  return { display, countTo: whole * 10 + Number(parts[2]), unit: 'tenths', suffix };
 }
 
-export function wholeAndRest(milliseconds: number): { whole: number; rest: string } {
-  const tenths = Math.round(milliseconds / 100);
-
-  return { whole: Math.floor(tenths / 10), rest: `.${tenths % 10}s` };
+function tenthsOfSecond(milliseconds: number): number {
+  return Math.round(milliseconds / 100);
 }
 
 export function formatSeconds(milliseconds: number | null): string {
@@ -51,9 +50,18 @@ export function formatSeconds(milliseconds: number | null): string {
     return NO_VALUE;
   }
 
-  const { whole, rest } = wholeAndRest(milliseconds);
+  const tenths = tenthsOfSecond(milliseconds);
 
-  return `${whole}${rest}`;
+  return `${Math.floor(tenths / 10)}.${tenths % 10}s`;
+}
+
+export function secondsCountUp(milliseconds: number): CountUp {
+  return {
+    display: formatSeconds(milliseconds),
+    countTo: tenthsOfSecond(milliseconds),
+    unit: 'tenths',
+    suffix: 's',
+  };
 }
 
 export function formatRelativeTime(isoTime: string | null, now: number): string {

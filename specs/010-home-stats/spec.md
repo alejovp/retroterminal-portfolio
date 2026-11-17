@@ -31,11 +31,11 @@ Projects stay on `/projects` (the CTA and the WHAT_YOU_CAN_DO cards still link t
 
 ## Approaches
 
-| Approach                                                                                                             | Trade-off                                                                                       | Outcome             |
-| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------- |
+| Approach                                                                                                           | Trade-off                                                                                       | Outcome             |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------- |
 | A. Build-time facts + GitHub REST API + chat counts from a new events table, served by one cached `GET /api/stats` | No new tokens for Render or Cloudflare; small API work; chat numbers start from zero on launch  | Chosen by the owner |
-| B. A plus Render deploys and Cloudflare visitors                                                                     | Most impressive; two new secret tokens, two new services in the constitution, more ways to fail | Rejected for v1     |
-| C. Build-time facts only, no API                                                                                     | No runtime work; numbers only change on deploy, nothing feels live                              | Rejected            |
+| B. A plus Render deploys and Cloudflare visitors                                                                   | Most impressive; two new secret tokens, two new services in the constitution, more ways to fail | Rejected for v1     |
+| C. Build-time facts only, no API                                                                                   | No runtime work; numbers only change on deploy, nothing feels live                              | Rejected            |
 
 Display approaches (all prototyped or sketched with the owner):
 
@@ -86,6 +86,9 @@ SYSTEM_STATISTICS                                (same size as other Home headin
   count up (about 60–100%).
 - Count-up: an integer `@property` counter read from a typed `attr()`; browsers without typed
   `attr()` show the final value. During the count, thousands separators are not shown.
+  Values shown with one decimal (`16.5s`, `2.3K`, `2.1M`) count in tenths, split with CSS
+  `round()` and `mod()`, so the decimal moves too; short counts come from
+  `Intl.NumberFormat` compact notation.
 - Outside the gate (Firefox, reduced motion, `SCROLL_FX` off): no pin, cards stacked
   vertically, final values shown.
 

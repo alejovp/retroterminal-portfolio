@@ -6,6 +6,7 @@ export type StatRowData = {
   label: string;
   display: string;
   countTo?: number;
+  countUnit?: 'whole' | 'tenths';
   suffix?: string;
   level?: number;
   tone?: StatTone;
@@ -33,6 +34,7 @@ export const StatValue: React.FC<{ row: StatRowData }> = ({ row }) => {
         aria-hidden="true"
         className="stats-count"
         data-count-to={row.countTo}
+        data-count-unit={row.countUnit}
         data-suffix={row.suffix ?? ''}
       >
         {row.display}

@@ -6,9 +6,9 @@ import {
   formatRelativeTime,
   formatSeconds,
   formatShortCount,
-  shortCountParts,
+  secondsCountUp,
+  shortCountCountUp,
   todayVsAverageLevel,
-  wholeAndRest,
 } from './stats-format';
 
 const now = Date.parse('2026-11-16T12:00:00.000Z');
@@ -35,7 +35,8 @@ describe('formatShortCount', () => {
   });
 
   test('uses one decimal below 100 in the scaled unit', () => {
-    expect(formatShortCount(1_000)).toBe('1.0K');
+    expect(formatShortCount(1_000)).toBe('1K');
+    expect(formatShortCount(2_312)).toBe('2.3K');
     expect(formatShortCount(12_500)).toBe('12.5K');
     expect(formatShortCount(99_949)).toBe('99.9K');
     expect(formatShortCount(2_100_000)).toBe('2.1M');
@@ -49,8 +50,8 @@ describe('formatShortCount', () => {
   });
 
   test('moves up to millions instead of showing 1000K', () => {
-    expect(formatShortCount(999_499)).toBe('999K');
-    expect(formatShortCount(999_950)).toBe('1.0M');
+    expect(formatShortCount(999_499)).toBe('999.5K');
+    expect(formatShortCount(999_950)).toBe('1M');
   });
 });
 
@@ -110,26 +111,71 @@ describe('todayVsAverageLevel', () => {
   });
 });
 
-describe('wholeAndRest', () => {
-  test('splits the seconds for the count-up', () => {
-    expect(wholeAndRest(41234)).toEqual({ whole: 41, rest: '.2s' });
-    expect(wholeAndRest(41960)).toEqual({ whole: 42, rest: '.0s' });
+describe('shortCountCountUp', () => {
+  test('counts plain and whole values as they are', () => {
+    expect(shortCountCountUp(812)).toEqual({
+      display: '812',
+      countTo: 812,
+      unit: 'whole',
+      suffix: '',
+    });
+    expect(shortCountCountUp(840_000)).toEqual({
+      display: '840K',
+      countTo: 840,
+      unit: 'whole',
+      suffix: 'K',
+    });
   });
-});
 
-describe('shortCountParts', () => {
-  test('splits the short count for the count-up', () => {
-    expect(shortCountParts(812)).toEqual({ whole: 812, rest: '' });
-    expect(shortCountParts(12_500)).toEqual({ whole: 12, rest: '.5K' });
-    expect(shortCountParts(840_000)).toEqual({ whole: 840, rest: 'K' });
-    expect(shortCountParts(2_100_000)).toEqual({ whole: 2, rest: '.1M' });
+  test('counts values with a decimal in tenths', () => {
+    expect(shortCountCountUp(2_312)).toEqual({
+      display: '2.3K',
+      countTo: 23,
+      unit: 'tenths',
+      suffix: 'K',
+    });
+    expect(shortCountCountUp(2_100_000)).toEqual({
+      display: '2.1M',
+      countTo: 21,
+      unit: 'tenths',
+      suffix: 'M',
+    });
   });
 
   test('reads back as the short count', () => {
-    for (const value of [0, 999, 1_000, 99_949, 100_000, 999_950, 2_100_000]) {
-      const { whole, rest } = shortCountParts(value);
+    for (const value of [0, 999, 1_000, 2_312, 99_949, 100_000, 999_950, 2_100_000]) {
+      const countUp = shortCountCountUp(value);
 
-      expect(`${whole}${rest}`).toBe(formatShortCount(value));
+      if (countUp === null) {
+        throw new Error(`no count-up for ${value}`);
+      }
+
+      const { display, countTo, unit, suffix } = countUp;
+      let counted = String(countTo);
+
+      if (unit === 'tenths') {
+        counted = `${Math.floor(countTo / 10)}.${countTo % 10}`;
+      }
+
+      expect(`${counted}${suffix}`).toBe(display);
+      expect(display).toBe(formatShortCount(value));
     }
+  });
+});
+
+describe('secondsCountUp', () => {
+  test('counts the seconds in tenths', () => {
+    expect(secondsCountUp(41234)).toEqual({
+      display: '41.2s',
+      countTo: 412,
+      unit: 'tenths',
+      suffix: 's',
+    });
+    expect(secondsCountUp(41960)).toEqual({
+      display: '42.0s',
+      countTo: 420,
+      unit: 'tenths',
+      suffix: 's',
+    });
   });
 });
