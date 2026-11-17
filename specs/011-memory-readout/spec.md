@@ -43,6 +43,21 @@ details, `SYSTEM_STATISTICS`) shows something true; this one should too.
 - Known limit: cross-origin responses without `Timing-Allow-Origin` report 0 bytes (the API on
   its `api.` subdomain in production). They are small JSON, so this is accepted.
 
+## Caching (added 2026-11-17)
+
+A file the browser revalidates and gets back as `304 Not Modified` reports `decodedBodySize` 0.
+Pages sends `Cache-Control: public, max-age=0, must-revalidate` by default, so on a repeat visit
+every file revalidated and the readout showed `MEM: 2KB` on the production build. The owner
+chose to fix it with `apps/web/public/_headers`:
+
+- `/assets/*`: `public, max-age=31536000, immutable` (every file there has a content hash in its
+  name, so a changed file gets a new URL)
+- `/fonts/*`: `public, max-age=604800` (not hashed, so one week instead of immutable)
+
+The HTML page still revalidates and counts as 0 on repeat visits (about 1 KB), which is
+accepted. Rejected alternative: a file-size list written at build time and fetched by the page,
+exact under any caching but about three times the code.
+
 ## Structure
 
 - Logic in `apps/web/src/services/loaded-bytes.ts` (summing, formatting, watching) and a
