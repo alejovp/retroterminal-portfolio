@@ -65,15 +65,15 @@ describe('no client secrets', () => {
     }
   });
 
-  test.each([
-    ['the admin panel', 'RESTRICTED_AREA'],
-    ['the 3D scene', 'WebGLRenderer'],
-  ])('%s is a separate chunk from the entry', (_name, marker) => {
-    expect(buildExitCode).toBe(0);
+  test.each([['the admin panel', 'RESTRICTED_AREA']])(
+    '%s is a separate chunk from the entry',
+    (_name, marker) => {
+      expect(buildExitCode).toBe(0);
 
-    const { entryCode, otherChunks } = readEntryAndOtherChunks();
+      const { entryCode, otherChunks } = readEntryAndOtherChunks();
 
-    expect(entryCode).not.toContain(marker);
-    expect(otherChunks.some((chunkCode) => chunkCode.includes(marker))).toBe(true);
-  });
+      expect(entryCode).not.toContain(marker);
+      expect(otherChunks.some((chunkCode) => chunkCode.includes(marker))).toBe(true);
+    },
+  );
 });

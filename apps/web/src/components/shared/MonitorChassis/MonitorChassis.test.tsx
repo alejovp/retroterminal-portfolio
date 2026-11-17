@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { powerOffMs } from './screen-power';
 
-mock.module('@/components/shared/ThreeScene/ThreeScene', () => ({
-  ThreeScene: () => <div data-testid="three-scene" />,
+mock.module('@/components/shared/CurvedGrid/CurvedGrid', () => ({
+  CurvedGrid: () => <div data-testid="curved-grid" />,
 }));
 
 const { MonitorChassis } = await import('./MonitorChassis');
@@ -75,7 +75,7 @@ describe('MonitorChassis', () => {
     const { user, content, picture, aperture } = renderChassis();
 
     await user.keyboard('a');
-    await screen.findByTestId('three-scene');
+    await screen.findByTestId('curved-grid');
     await user.click(screen.getByRole('button', { name: 'Power off' }));
 
     expect(aperture()).toHaveAttribute('data-power', 'powering-off');
@@ -85,7 +85,7 @@ describe('MonitorChassis', () => {
     expect(aperture()).toHaveAttribute('data-power', 'off');
     expect(content()).toHaveAttribute('inert');
     expect(content()).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByTestId('three-scene')).toBeNull();
+    expect(screen.queryByTestId('curved-grid')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Power on' }));
 
@@ -95,7 +95,7 @@ describe('MonitorChassis', () => {
 
     expect(aperture()).toHaveAttribute('data-power', 'on');
     expect(content()).not.toHaveAttribute('inert');
-    expect(await screen.findByTestId('three-scene')).toBeInTheDocument();
+    expect(await screen.findByTestId('curved-grid')).toBeInTheDocument();
   });
 
   test('ignores animation ends from inside the page', async () => {
