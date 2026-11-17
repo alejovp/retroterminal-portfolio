@@ -159,15 +159,17 @@ hidden.
   other conclusion are skipped, because they say nothing about the code (the workflow's
   `cancel-in-progress` cancels the older run when two commits land on `main` close
   together). `unknown` only when none of the 10 runs has a verdict. The repository is configured
-  by `GITHUB_REPOSITORY` (`owner/name`, default `alejovp/retroterminal-portfolio`, a private
-  repository, so the token below is required).
+  by `GITHUB_REPOSITORY` (`owner/name`, default `alejovp/retroterminal-portfolio`, a public
+  repository; see the token below).
 - Caching in memory: chat aggregates for 60 s, GitHub for 10 min. When GitHub fails, serve
   the last good value; with none, `code: null`. The response sets
   `Cache-Control: public, max-age=60`.
-- `GITHUB_TOKEN` is required while the repository is private (optional only if it becomes
-  public): a fine-grained token limited to that one repository with read-only access to
+- `GITHUB_TOKEN` is recommended: the repository is public, so GitHub answers without it,
+  but unauthenticated calls are limited to 60 per hour per IP and Render shares its outbound
+  IPs. Use a fine-grained token limited to that one repository with read-only access to
   Metadata, Contents and Actions; fine-grained tokens expire, so renew it before the expiry
-  date. Without it GitHub answers 404. It is a secret: API env only, `render.yaml` with
+  date. If the repository is ever private, the token is required (without it GitHub answers
+  404). It is a secret: API env only, `render.yaml` with
   `sync: false`, never logged.
 - Rate limit: none, like the public content reads (which only have the request logger);
   the endpoint is cheap and cached. It does get the request logger.
@@ -224,7 +226,7 @@ hidden.
   the newest run with a real verdict, skipping cancelled and skipped runs.
 - Claude's calls (owner to check): tokens served = output tokens only; an empty reply that
   reached `done` counts as answered; CI reads only the `ci.yml` workflow; `/api/stats` has no rate limit, like
-  content reads; `GITHUB_REPOSITORY` defaults to this private repo, so `GITHUB_TOKEN` is required. Builder to check whether
+  content reads; `GITHUB_REPOSITORY` defaults to this repo (public), with `GITHUB_TOKEN` recommended against the unauthenticated rate limit. Builder to check whether
   the Cloudflare Pages build sees the whole monorepo (root directory); if not, the test
   count falls back to hidden.
 
