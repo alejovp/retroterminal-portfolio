@@ -112,7 +112,7 @@
 **Files:**
 
 - Create: `apps/api/src/modules/stats/github-provider.ts`, `github-provider.test.ts`
-- Modify: `docs/constitution.md` (principle 1: "Spec 010 approves the GitHub REST API (public repository data, optional read-only token).")
+- Modify: `docs/constitution.md` (principle 1: "Spec 010 approves the GitHub REST API (repository commits and CI status, read-only token).")
 
 **Interfaces:**
 
