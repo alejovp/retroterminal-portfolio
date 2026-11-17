@@ -46,11 +46,11 @@
 - `pointerPositionIn(bounds: { left: number; top: number; width: number; height: number }, clientX: number, clientY: number): PointerPosition`
 - `easeTilt(tilt: GridTilt, pointer: PointerPosition): GridTilt`, `isTiltSettled(tilt: GridTilt, pointer: PointerPosition): boolean`
 
-- [ ] **Step 1: Failing tests:** 1681 vertices; corner vertex 0 is `{ x: -25, y: 20, z: -20.5 }`; 4880 edges, none repeated (as unordered pairs); centre vertex at base tilt on 1000 × 500 projects to `screenX` 500 and `screenY` ≈ 342.86 (`(1 + (1 / tan(22.5°)) * 2 / 13) / 2 * 500`), depth 13; height 0 returns `[]`; `isEdgeVisible` false when either depth < 0.1; `edgeAlpha` 0.4375 at depths 4/5, 0 at 20/22, 0.21875 at mean 12.5; `pointerPositionIn({left:0,top:0,width:200,height:100}, 200, 0)` → `{ x: 1, y: 1 }`; `easeTilt(baseGridTilt, { x: 1, y: 0 })` → `{ x: 0.2, y: 0.0025 }`; `isTiltSettled(baseGridTilt, restingPointer)` true, `isTiltSettled(baseGridTilt, { x: 1, y: 0 })` false.
-- [ ] **Step 2: Run** `cd apps/web && bun test src/services/curved-grid.test.ts`: FAIL (module missing).
-- [ ] **Step 3: Implement** with the spike's maths (`spike/canvas-grid`, `CanvasGrid.tsx`): rotation y then x as Three.js `XYZ` Euler; projection `screenX = ((f / aspect) * x / depth + 1) / 2 * width`, `screenY = (1 - f * y / depth) / 2 * height`, `f = 1 / tan(fov / 2)`; settled threshold 0.0001.
-- [ ] **Step 4: Run** again: PASS.
-- [ ] **Step 5: Commit** `feat(web): add the curved grid maths for a 2D canvas`.
+- [x] **Step 1: Failing tests:** 1681 vertices; corner vertex 0 is `{ x: -25, y: 20, z: -20.5 }`; 4880 edges, none repeated (as unordered pairs); centre vertex at base tilt on 1000 × 500 projects to `screenX` 500 and `screenY` ≈ 342.86 (`(1 + (1 / tan(22.5°)) * 2 / 13) / 2 * 500`), depth 13; height 0 returns `[]`; `isEdgeVisible` false when either depth < 0.1; `edgeAlpha` 0.4375 at depths 4/5, 0 at 20/22, 0.21875 at mean 12.5; `pointerPositionIn({left:0,top:0,width:200,height:100}, 200, 0)` → `{ x: 1, y: 1 }`; `easeTilt(baseGridTilt, { x: 1, y: 0 })` → `{ x: 0.2, y: 0.0025 }`; `isTiltSettled(baseGridTilt, restingPointer)` true, `isTiltSettled(baseGridTilt, { x: 1, y: 0 })` false.
+- [x] **Step 2: Run** `cd apps/web && bun test src/services/curved-grid.test.ts`: FAIL (module missing).
+- [x] **Step 3: Implement** with the spike's maths (`spike/canvas-grid`, `CanvasGrid.tsx`): rotation y then x as Three.js `XYZ` Euler; projection `screenX = ((f / aspect) * x / depth + 1) / 2 * width`, `screenY = (1 - f * y / depth) / 2 * height`, `f = 1 / tan(fov / 2)`; settled threshold 0.0001.
+- [x] **Step 4: Run** again: PASS.
+- [x] **Step 5: Commit** `feat(web): add the curved grid maths for a 2D canvas`.
 
 ### Task 2: Canvas component, chassis swap and Three.js removal
 
@@ -62,15 +62,15 @@
 
 **Interfaces:** consumes Task 1; produces `export const CurvedGrid: React.FC` rendering `<div className="absolute inset-0 z-0 opacity-80"><canvas aria-hidden="true" className="block w-full h-full" /></div>`.
 
-- [ ] **Step 1: Failing tests** in `CurvedGrid.test.tsx`: renders a hidden canvas; with reduced motion stubbed on, `window.addEventListener` is never called with `'pointermove'` and `requestAnimationFrame` is never called; with it off, unmount removes the `'pointermove'` listener. In `MonitorChassis.test.tsx` mock `@/components/shared/CurvedGrid/CurvedGrid` (test id `curved-grid`) instead of `ThreeScene`.
-- [ ] **Step 2: Run** `cd apps/web && bun test src/components/shared/CurvedGrid src/components/shared/MonitorChassis`: FAIL.
-- [ ] **Step 3: Implement** `CurvedGrid`: one `useEffect` builds vertices/edges once, sizes the canvas to its client size × capped DPR via `ResizeObserver` (redraw on resize), draws background + visible edges with `edgeAlpha`; unless reduced motion, listens to `pointermove` (mouse and pen) and runs `requestAnimationFrame` until `isTiltSettled`. `MonitorChassis` renders `<CurvedGrid />` inside the existing `power !== 'off'` check, without `lazy`, `Suspense` or `ErrorBoundary`.
-- [ ] **Step 4: Remove** `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` with `bun remove` in `apps/web`; delete `ThreeScene/`; drop the `['the 3D scene', 'WebGLRenderer']` row in `no-client-secrets.test.ts`.
-- [ ] **Step 5: Run** the tests, `bun run typecheck` and `bun run build`: PASS, and no `ThreeScene` chunk in the build output.
-- [ ] **Step 6: Commit** `feat(web): draw the background grid on a 2D canvas and remove Three.js`.
+- [x] **Step 1: Failing tests** in `CurvedGrid.test.tsx`: renders a hidden canvas; with reduced motion stubbed on, `window.addEventListener` is never called with `'pointermove'` and `requestAnimationFrame` is never called; with it off, unmount removes the `'pointermove'` listener. In `MonitorChassis.test.tsx` mock `@/components/shared/CurvedGrid/CurvedGrid` (test id `curved-grid`) instead of `ThreeScene`.
+- [x] **Step 2: Run** `cd apps/web && bun test src/components/shared/CurvedGrid src/components/shared/MonitorChassis`: FAIL.
+- [x] **Step 3: Implement** `CurvedGrid`: one `useEffect` builds vertices/edges once, sizes the canvas to its client size × capped DPR via `ResizeObserver` (redraw on resize), draws background + visible edges with `edgeAlpha`; unless reduced motion, listens to `pointermove` (mouse and pen) and runs `requestAnimationFrame` until `isTiltSettled`. `MonitorChassis` renders `<CurvedGrid />` inside the existing `power !== 'off'` check, without `lazy`, `Suspense` or `ErrorBoundary`.
+- [x] **Step 4: Remove** `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` with `bun remove` in `apps/web`; delete `ThreeScene/`; drop the `['the 3D scene', 'WebGLRenderer']` row in `no-client-secrets.test.ts`.
+- [x] **Step 5: Run** the tests, `bun run typecheck` and `bun run build`: PASS, and no `ThreeScene` chunk in the build output.
+- [x] **Step 6: Commit** `feat(web): draw the background grid on a 2D canvas and remove Three.js`.
 
 ### Task 3: Docs and verification
 
-- [ ] Update `AGENTS.md` (summary line, stack line), README intro, `apps/web/AGENTS.md` (`MonitorChassis` and `CurvedGrid` description, `curved-grid.ts` service), repo `MEMORY.md` (spec 012 line). Commit `docs: describe the canvas grid background`.
-- [ ] Run `bun run test`, `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun run build`: all pass.
-- [ ] In a browser: the grid looks as before, tilts with the mouse and stops redrawing once still.
+- [x] Update `AGENTS.md` (summary line, stack line), README intro, `apps/web/AGENTS.md` (`MonitorChassis` and `CurvedGrid` description, `curved-grid.ts` service), repo `MEMORY.md` (spec 012 line). Commit `docs: describe the canvas grid background`.
+- [x] Run `bun run test`, `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun run build`: all pass.
+- [x] In a browser: the grid looks as before, tilts with the mouse and stops redrawing once still.

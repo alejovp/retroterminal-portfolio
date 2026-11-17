@@ -133,6 +133,10 @@ export function pointerPositionIn(
   clientX: number,
   clientY: number,
 ): PointerPosition {
+  if (bounds.width <= 0 || bounds.height <= 0) {
+    return restingPointer;
+  }
+
   return {
     x: ((clientX - bounds.left) / bounds.width) * 2 - 1,
     y: -(((clientY - bounds.top) / bounds.height) * 2 - 1),

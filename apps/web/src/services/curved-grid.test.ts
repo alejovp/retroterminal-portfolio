@@ -82,6 +82,12 @@ describe('pointerPositionIn', () => {
       y: 1,
     });
   });
+
+  test('keeps the pointer at rest over a canvas without size', () => {
+    expect(pointerPositionIn({ left: 0, top: 0, width: 0, height: 0 }, 50, 50)).toEqual(
+      restingPointer,
+    );
+  });
 });
 
 describe('easeTilt', () => {
