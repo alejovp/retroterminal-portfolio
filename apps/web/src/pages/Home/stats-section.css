@@ -226,6 +226,10 @@
   --line-index: 8;
 }
 
+.stats-session .terminal-window-tabs {
+  visibility: hidden;
+}
+
 @media (min-width: 768px) {
   .stats-session {
     --stats-value-size: 2rem;
@@ -345,6 +349,10 @@
     :root:not([data-scroll-effects="off"]) .stats-section {
       height: 300cqh;
       view-timeline-name: --stats;
+    }
+
+    :root:not([data-scroll-effects="off"]) .stats-session .terminal-window-tabs {
+      visibility: visible;
     }
 
     :root:not([data-scroll-effects="off"]) .stats-frame {

@@ -56,6 +56,11 @@ describe('StatsSection', () => {
       expect(screen.getAllByText(value).length).toBeGreaterThan(0);
     }
 
+    const tokensCount = screen.getAllByText('2.1M').find((element) => element.dataset.countTo);
+
+    expect(tokensCount).toHaveAttribute('data-count-to', '2');
+    expect(tokensCount).toHaveAttribute('data-suffix', '.1M');
+
     expect(screen.getByText('● PASSING')).toBeInTheDocument();
     expect(screen.getAllByText('214 ✓').length).toBeGreaterThan(0);
     expect(screen.getByText('2026-11-16')).toBeInTheDocument();

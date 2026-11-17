@@ -9,6 +9,7 @@ import {
   formatRelativeTime,
   formatSeconds,
   formatShortCount,
+  shortCountParts,
   todayVsAverageLevel,
   wholeAndRest,
 } from '@/services/stats-format';
@@ -29,6 +30,7 @@ function chatRows(chat: ChatStats, now: number): StatRowData[] {
   const today = chat.days[chat.days.length - 1];
   const averageThinking =
     chat.averageThinkingMs === null ? null : wholeAndRest(chat.averageThinkingMs);
+  const tokensServed = shortCountParts(chat.tokensServed);
 
   const thinkingValues: number[] = [];
 
@@ -64,6 +66,8 @@ function chatRows(chat: ChatStats, now: number): StatRowData[] {
     {
       label: 'tokens served',
       display: formatShortCount(chat.tokensServed),
+      countTo: tokensServed.whole,
+      suffix: tokensServed.rest,
       level: todayVsAverageLevel(
         today?.outputTokens ?? 0,
         chat.days.map((day) => day.outputTokens),

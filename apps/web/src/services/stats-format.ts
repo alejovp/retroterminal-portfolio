@@ -33,6 +33,13 @@ export function formatShortCount(value: number): string {
   return scaleWithSuffix(value, 1_000_000, 'M');
 }
 
+export function shortCountParts(value: number): { whole: number; rest: string } {
+  const shortCount = formatShortCount(value);
+  const wholeDigits = /^\d+/.exec(shortCount)?.[0] ?? '0';
+
+  return { whole: Number(wholeDigits), rest: shortCount.slice(wholeDigits.length) };
+}
+
 export function wholeAndRest(milliseconds: number): { whole: number; rest: string } {
   const tenths = Math.round(milliseconds / 100);
 

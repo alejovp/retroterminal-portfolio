@@ -6,6 +6,7 @@ import {
   formatRelativeTime,
   formatSeconds,
   formatShortCount,
+  shortCountParts,
   todayVsAverageLevel,
   wholeAndRest,
 } from './stats-format';
@@ -113,5 +114,22 @@ describe('wholeAndRest', () => {
   test('splits the seconds for the count-up', () => {
     expect(wholeAndRest(41234)).toEqual({ whole: 41, rest: '.2s' });
     expect(wholeAndRest(41960)).toEqual({ whole: 42, rest: '.0s' });
+  });
+});
+
+describe('shortCountParts', () => {
+  test('splits the short count for the count-up', () => {
+    expect(shortCountParts(812)).toEqual({ whole: 812, rest: '' });
+    expect(shortCountParts(12_500)).toEqual({ whole: 12, rest: '.5K' });
+    expect(shortCountParts(840_000)).toEqual({ whole: 840, rest: 'K' });
+    expect(shortCountParts(2_100_000)).toEqual({ whole: 2, rest: '.1M' });
+  });
+
+  test('reads back as the short count', () => {
+    for (const value of [0, 999, 1_000, 99_949, 100_000, 999_950, 2_100_000]) {
+      const { whole, rest } = shortCountParts(value);
+
+      expect(`${whole}${rest}`).toBe(formatShortCount(value));
+    }
   });
 });
