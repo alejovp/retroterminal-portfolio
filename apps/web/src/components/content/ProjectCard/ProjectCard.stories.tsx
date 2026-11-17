@@ -8,8 +8,9 @@ const meta = {
     project: {
       id: '3f2a9c1e-7b4d-4e2a-9c1e-7b4d4e2a9c1e',
       title: 'Retro Terminal Portfolio',
-      description: 'A CRT-styled portfolio with a Three.js background and a terminal chatbot.',
-      tags: ['React', 'Three.js', 'Bun'],
+      description:
+        'A CRT-styled portfolio with a canvas-drawn grid background and a terminal chatbot.',
+      tags: ['React', 'Canvas', 'Bun'],
       link: 'https://example.com',
       year: '2026',
       sortOrder: 0,

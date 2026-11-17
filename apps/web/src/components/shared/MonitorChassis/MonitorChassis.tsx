@@ -101,7 +101,7 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
             className="screen-picture absolute inset-0"
             onAnimationEnd={handleAnimationEnd}
           >
-            {/* 3D Background */}
+            {/* Background grid */}
             {power !== 'off' && <CurvedGrid />}
 
             {/* CONTENT LAYER */}
