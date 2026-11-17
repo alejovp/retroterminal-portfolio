@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { chatRequestSchema } from '@portfolio/shared';
+import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
 import { limitBodySize } from '../../shared/http/body-limit';
 import { jsonBody } from '../../shared/http/json-body';
 import type { RequestLog } from '../../shared/logging/request-log';
@@ -16,6 +17,7 @@ export type ChatRoutesDeps = {
   now: () => number;
   heartbeatMs: number;
   chatModelName: string;
+  recordChatEvent: (details: ChatReplyDetails) => void;
 };
 
 export function createChatRoutes({
@@ -25,6 +27,7 @@ export function createChatRoutes({
   now,
   heartbeatMs,
   chatModelName,
+  recordChatEvent,
 }: ChatRoutesDeps) {
   return new Hono().post(
     '/chat',
@@ -59,6 +62,14 @@ export function createChatRoutes({
         logChatReply(fields);
       }
 
+      function finishReply(outcome: ChatStreamOutcome) {
+        logReply(outcome);
+
+        if (outcome.details) {
+          recordChatEvent(outcome.details);
+        }
+      }
+
       const reply = chatService.startReply(messages, providerAbort.signal);
 
       const stream = createChatResponseStream({
@@ -66,7 +77,7 @@ export function createChatRoutes({
         heartbeatMs,
         now,
         fallbackModel: chatModelName,
-        onFinish: logReply,
+        onFinish: finishReply,
         onCancel: () => providerAbort.abort(),
       });
 

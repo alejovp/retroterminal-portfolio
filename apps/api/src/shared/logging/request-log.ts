@@ -17,6 +17,8 @@ export type LogEntry = {
   finishReason?: ChatFinishReason;
   empty?: true;
   error?: ErrorTag;
+  event?: 'chat_event_failed' | 'github_failed';
+  reason?: number | string;
 };
 
 export type RequestLog = (entry: LogEntry) => void;

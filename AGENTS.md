@@ -58,7 +58,7 @@ Tests run per workspace because Bun reads only the `bunfig.toml` of the folder i
 - `apps/api/.env.production.local` and `apps/web/.env.production.local` (gitignored, optional) hold production values for local use: Bun loads the API one only with `NODE_ENV=production` (e.g. `NODE_ENV=production bun run db:seed`), overriding `.env.local`, so it must define every key; Vite loads the web one on `vite build`. Never run `bun run dev` with `NODE_ENV=production`, never commit or print them, and never write the real domain into tracked files (use `<domain>`)
 - Production values are set in the Render and Cloudflare Pages dashboards, never in tracked files
 - The chatbot knowledge file `apps/api/knowledge/portfolio.md` is gitignored and never served; on Render it is a Secret File
-- `VITE_*` variables are public; secrets (`DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `LLM_API_KEY`) live only in the API's env
+- `VITE_*` variables are public; secrets (`DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `LLM_API_KEY`, `GITHUB_TOKEN`) live only in the API's env
 
 ## Code style
 

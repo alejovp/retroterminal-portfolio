@@ -16,6 +16,11 @@ import { createContentAdminRoutes } from './modules/content/content-admin.routes
 import { createChatService } from './modules/chat/chat.service';
 import { createChatRoutes } from './modules/chat/chat.routes';
 import { CHAT_HEARTBEAT_MS } from './modules/chat/chat-response-stream';
+import type { ChatEventsRepository } from './modules/stats/chat-events.repository';
+import type { ChatReplyDetails } from '@portfolio/shared/chat-stream';
+import type { GithubProvider } from './modules/stats/github-provider';
+import { createStatsService } from './modules/stats/stats.service';
+import { createStatsRoutes, type StatsRoutesOptions } from './modules/stats/stats.routes';
 import { handleError } from './shared/http/error-handler';
 
 export type { LogEntry } from './shared/logging/request-log';
@@ -28,6 +33,8 @@ export type AppDeps = {
   limiter: RateLimiter;
   content: ContentRepository;
   sessions: SessionRepository;
+  chatEvents: ChatEventsRepository;
+  github: GithubProvider;
   authLimiter: RateLimiter;
   adminPasswordHash?: string;
   siteOrigin: string;
@@ -50,6 +57,34 @@ export function createApp(deps: AppDeps) {
 
   const chatService = createChatService({ provider: deps.provider, knowledge: deps.knowledge });
 
+  function recordChatEvent(details: ChatReplyDetails) {
+    const startedAt = now();
+
+    deps.chatEvents.record(details).catch(function logChatEventFailure() {
+      log?.({
+        route: '/api/chat',
+        status: 200,
+        latencyMs: now() - startedAt,
+        event: 'chat_event_failed',
+      });
+    });
+  }
+
+  const statsService = createStatsService({
+    chatEvents: deps.chatEvents,
+    github: deps.github,
+    now,
+    onGithubFailure: function logGithubFailure(reason) {
+      log?.({ route: '/api/stats', status: 200, latencyMs: 0, event: 'github_failed', reason });
+    },
+  });
+
+  const statsRoutesOptions: StatsRoutesOptions = { now };
+
+  if (log) {
+    statsRoutesOptions.log = log;
+  }
+
   const contentRoutesOptions: ContentRoutesOptions = { now };
 
   if (log) {
@@ -68,6 +103,7 @@ export function createApp(deps: AppDeps) {
     )
     .get('/api/health', (c) => c.json({ ok: true }))
     .route('/api', createContentRoutes(contentService, contentRoutesOptions))
+    .route('/api', createStatsRoutes(statsService, statsRoutesOptions))
     .use(
       '/api/admin/*',
       createRequestLogger(log, now),
@@ -100,6 +136,7 @@ export function createApp(deps: AppDeps) {
         now,
         heartbeatMs: deps.chatHeartbeatMs ?? CHAT_HEARTBEAT_MS,
         chatModelName: deps.chatModelName,
+        recordChatEvent,
       }),
     )
     .onError(handleError);

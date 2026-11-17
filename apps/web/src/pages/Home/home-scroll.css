@@ -132,14 +132,6 @@
   --item-index: 3;
 }
 
-.projects-section[data-card-count="3"] {
-  --card-count: 3;
-}
-
-.projects-section[data-card-count="4"] {
-  --card-count: 4;
-}
-
 .stack-section {
   overflow-x: clip;
 }
@@ -165,13 +157,10 @@
   display: none;
 }
 
-.projects-frame {
-  min-height: 100cqh;
-  container-type: inline-size;
-}
-
-.projects-track {
-  overflow-x: auto;
+@supports (animation-timeline: view()) {
+  :root:not([data-scroll-effects="off"]) .crt-flicker:has(.home-scroll) {
+    animation: none;
+  }
 }
 
 @supports (animation-timeline: view()) {
@@ -264,26 +253,6 @@
 
     :root:not([data-scroll-effects="off"]) .stack-row-copy {
       display: flex;
-    }
-
-    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] {
-      height: calc(100cqh + var(--card-count) * 70cqh);
-      view-timeline-name: --projects;
-    }
-
-    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] .projects-frame {
-      position: sticky;
-      top: 0;
-      height: 100cqh;
-      overflow: hidden;
-    }
-
-    :root:not([data-scroll-effects="off"]) .projects-section[data-pinned="true"] .projects-track {
-      width: max-content;
-      overflow: visible;
-      animation: track-slide linear both;
-      animation-timeline: --projects;
-      animation-range: contain 0% contain 100%;
     }
 
     :root:not([data-scroll-effects="off"]) .reveal-section {
@@ -480,16 +449,6 @@
 
   to {
     transform: translateX(0);
-  }
-}
-
-@keyframes track-slide {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(calc(-100% + 100cqw));
   }
 }
 

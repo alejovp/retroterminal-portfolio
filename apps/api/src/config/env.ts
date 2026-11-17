@@ -12,6 +12,8 @@ export type ApiEnv = {
   databaseUrl: string;
   adminPasswordHash?: string;
   siteOrigin: string;
+  githubRepository: string;
+  githubToken?: string;
 };
 
 export const reasoningEfforts = ['none', 'minimal', 'low', 'medium', 'high'] as const;
@@ -37,6 +39,11 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   ADMIN_PASSWORD_HASH: z.string().startsWith('$argon2id$').optional(),
   SITE_ORIGIN: z.url(),
+  GITHUB_REPOSITORY: z
+    .string()
+    .regex(/^[\w.-]+\/[\w.-]+$/)
+    .default('alejovp/retroterminal-portfolio'),
+  GITHUB_TOKEN: z.string().min(1).optional(),
 });
 
 export async function loadEnv(source: Record<string, string | undefined>): Promise<ApiEnv> {
@@ -52,6 +59,8 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     DATABASE_URL: source.DATABASE_URL,
     ADMIN_PASSWORD_HASH: source.ADMIN_PASSWORD_HASH || undefined,
     SITE_ORIGIN: source.SITE_ORIGIN,
+    GITHUB_REPOSITORY: source.GITHUB_REPOSITORY || undefined,
+    GITHUB_TOKEN: source.GITHUB_TOKEN || undefined,
   });
 
   if (!parsed.success) {
@@ -92,6 +101,7 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
     port: env.PORT,
     databaseUrl: env.DATABASE_URL,
     siteOrigin,
+    githubRepository: env.GITHUB_REPOSITORY,
   };
 
   if (env.LLM_MAX_TOKENS) {
@@ -104,6 +114,10 @@ export async function loadEnv(source: Record<string, string | undefined>): Promi
 
   if (env.ADMIN_PASSWORD_HASH) {
     result.adminPasswordHash = env.ADMIN_PASSWORD_HASH;
+  }
+
+  if (env.GITHUB_TOKEN) {
+    result.githubToken = env.GITHUB_TOKEN;
   }
 
   return result;

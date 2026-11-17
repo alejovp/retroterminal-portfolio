@@ -26,3 +26,7 @@ services:
         sync: false
       - key: SITE_ORIGIN
         sync: false
+      - key: GITHUB_REPOSITORY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

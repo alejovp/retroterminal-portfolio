@@ -21,7 +21,7 @@ describe('Home', () => {
       section.getAttribute('data-section'),
     );
 
-    expect(sectionNames).toEqual(['hero', 'statement', 'reveal', 'cta']);
+    expect(sectionNames).toEqual(['hero', 'statement', 'reveal', 'stats', 'cta']);
   });
 
   test('uses HELLO_WORLD as the page heading', async () => {
@@ -70,22 +70,26 @@ describe('Home', () => {
 
   test('uses no inline styles', async () => {
     const queryClient = createTestQueryClient();
-    const projects = [1, 2, 3, 4].map((position) => ({
-      id: `project-${position}`,
-      title: `Project ${position}`,
-      description: 'Description.',
-      year: '2026',
-      tags: [],
-      link: null,
-      sortOrder: position,
-    }));
-
-    queryClient.setQueryData(queryKeys.projects, projects);
     queryClient.setQueryData(queryKeys.about, { bio: [], skills: ['React', 'TypeScript'] });
+    queryClient.setQueryData(queryKeys.stats, {
+      chat: {
+        questionsAnswered: 12,
+        averageThinkingMs: 4000,
+        tokensServed: 900,
+        lastQuestionAt: new Date().toISOString(),
+        days: Array.from({ length: 14 }, (_unused, position) => ({
+          day: `2026-11-${String(position + 1).padStart(2, '0')}`,
+          questions: position,
+          averageThinkingMs: 4000,
+          outputTokens: position * 10,
+        })),
+      },
+      code: { commits: 40, lastCommitAt: new Date().toISOString(), ciStatus: 'passing' },
+    });
 
     const { container } = render(<Home />, { route: '/', queryClient });
 
-    await screen.findByRole('heading', { level: 2, name: 'SELECTED_WORK' });
+    await screen.findByRole('heading', { level: 2, name: 'SYSTEM_STATISTICS' });
 
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
@@ -99,19 +103,30 @@ describe('Home', () => {
     expect(stylesheet).toContain(`--word-count: ${wordCount};`);
   });
 
-  test('turns every scroll animation off when the FX switch is off', () => {
+  test.each(['home-scroll.css', 'stats-section.css'])(
+    'turns every scroll animation in %s off when the FX switch is off',
+    (stylesheetName) => {
+      const stylesheet = readFileSync(join(import.meta.dir, stylesheetName), 'utf8');
+      const motionBlock = stylesheet.slice(
+        stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
+        stylesheet.indexOf('@keyframes'),
+      );
+      const selectors = motionBlock.match(/^ {4}[^ @}][^{]*\{/gm) ?? [];
+
+      expect(selectors.length).toBeGreaterThan(0);
+
+      for (const selector of selectors) {
+        expect(selector.trim()).toStartWith(':root:not([data-scroll-effects="off"]) ');
+      }
+    },
+  );
+
+  test('stops the screen flicker on Home while scroll effects run', () => {
     const stylesheet = readFileSync(join(import.meta.dir, 'home-scroll.css'), 'utf8');
-    const motionBlock = stylesheet.slice(
-      stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
-      stylesheet.indexOf('@keyframes'),
-    );
-    const selectors = motionBlock.match(/^ {4}[^ @}][^{]*\{/gm) ?? [];
+    const flickerRule =
+      /@supports \(animation-timeline: view\(\)\) \{\s*:root:not\(\[data-scroll-effects="off"\]\) \.crt-flicker:has\(\.home-scroll\) \{\s*animation: none;/;
 
-    expect(selectors.length).toBeGreaterThan(0);
-
-    for (const selector of selectors) {
-      expect(selector.trim()).toStartWith(':root:not([data-scroll-effects="off"]) ');
-    }
+    expect(stylesheet).toMatch(flickerRule);
   });
 
   test('uses the same outlined look for every call to action button', async () => {

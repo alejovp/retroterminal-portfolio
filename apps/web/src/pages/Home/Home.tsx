@@ -2,9 +2,9 @@ import React from 'react';
 import { MaskRevealSection } from './MaskRevealSection';
 import { CallToActionSection } from './CallToActionSection';
 import { HeroSection } from './HeroSection';
-import { ProjectsSection } from './ProjectsSection';
 import { StackSection } from './StackSection';
 import { StatementSection } from './StatementSection';
+import { StatsSection } from './StatsSection';
 import './home-scroll.css';
 
 export const Home: React.FC = () => {
@@ -14,7 +14,7 @@ export const Home: React.FC = () => {
       <StatementSection />
       <StackSection />
       <MaskRevealSection />
-      <ProjectsSection />
+      <StatsSection />
       <CallToActionSection />
     </div>
   );

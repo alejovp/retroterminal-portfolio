@@ -5,6 +5,7 @@ import type { ChatProvider } from './modules/chat/chat-provider';
 import { createSessionRepository } from './modules/auth/session.repository';
 import { createContentRepository } from './modules/content/content.repository';
 import { createTestDb } from './db/test-db';
+import { createChatEventsRepository } from './modules/stats/chat-events.repository';
 
 async function contentDeps() {
   const db = await createTestDb();
@@ -13,6 +14,14 @@ async function contentDeps() {
     sessions: createSessionRepository(db, { credentialFingerprint: 'fp' }),
     authLimiter: createRateLimiter(),
     siteOrigin: 'https://site.dev',
+    chatEvents: createChatEventsRepository(db),
+    github: {
+      fetchCodeStats: async () => ({
+        commits: 1,
+        lastCommitAt: null,
+        ciStatus: 'unknown' as const,
+      }),
+    },
   };
 }
 

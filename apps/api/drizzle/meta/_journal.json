@@ -22,6 +22,13 @@
       "when": 1794319354338,
       "tag": "0002_lying_warhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794853586378,
+      "tag": "0003_low_micromacro",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ Non-negotiable principles. A change that breaks one is rejected, or this file is
    (tests), and the Neon service. Spec 003 approves `@tanstack/react-router`,
    `@tanstack/router-plugin` (dev) and `@tanstack/react-query`. Spec 004 approves the test-only dev
    dependencies `@testing-library/*` and `@happy-dom/global-registrator`. Spec 007 approves the
-   dev dependencies `storybook` and `@storybook/react-vite`. Any other new runtime dependency or service needs explicit
+   dev dependencies `storybook` and `@storybook/react-vite`. Spec 010 approves the GitHub REST API (repository commits and CI status, read-only token). Any other new runtime dependency or service needs explicit
    approval and a justification in the plan.
 2. **Spec before code.** Every feature traces to an approved spec in `specs/NNN-name/`, or,
    for a small change, a user-approved `/feature` plan. Code does nothing the spec or plan
