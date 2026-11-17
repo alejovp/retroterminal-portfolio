@@ -1,12 +1,10 @@
 # Spec 010 — Home system statistics
 
-- Status: implemented
+- Status: implemented 2026-11-17
 - Date: 2026-11-16
 - Branch: `feat/home-stats`
 - Depends on: spec 008 (Home scroll story), spec 006 (chat `done` event details), spec 007 (UI kit, Storybook)
-- Reference: the throwaway prototype `apps/web/src/pages/Home/StatsSection.tsx` +
-  `stats-section.css` (uncommitted on this branch) shows the approved look with sample numbers.
-  The real build replaces it; only its layout, motion and sizing rules carry over.
+- Reference: a throwaway prototype informed the look; it is not part of the code.
 
 ## Goal
 
@@ -35,7 +33,7 @@ Projects stay on `/projects` (the CTA and the WHAT_YOU_CAN_DO cards still link t
 
 | Approach                                                                                                             | Trade-off                                                                                       | Outcome             |
 | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------- |
-| A. Build-time facts + GitHub public API + chat counts from a new events table, served by one cached `GET /api/stats` | No new tokens for Render or Cloudflare; small API work; chat numbers start from zero on launch  | Chosen by the owner |
+| A. Build-time facts + GitHub REST API + chat counts from a new events table, served by one cached `GET /api/stats` | No new tokens for Render or Cloudflare; small API work; chat numbers start from zero on launch  | Chosen by the owner |
 | B. A plus Render deploys and Cloudflare visitors                                                                     | Most impressive; two new secret tokens, two new services in the constitution, more ways to fail | Rejected for v1     |
 | C. Build-time facts only, no API                                                                                     | No runtime work; numbers only change on deploy, nothing feels live                              | Rejected            |
 
@@ -161,15 +159,16 @@ hidden.
   other conclusion are skipped, because they say nothing about the code (the workflow's
   `cancel-in-progress` cancels the older run when two commits land on `main` close
   together). `unknown` only when none of the 10 runs has a verdict. The repository is configured
-  by `GITHUB_REPOSITORY` (`owner/name`, default `alejovp/retroterminal-portfolio`, public and
-  already linked from the CTA's SOURCE button).
+  by `GITHUB_REPOSITORY` (`owner/name`, default `alejovp/retroterminal-portfolio`, a private
+  repository, so the token below is required).
 - Caching in memory: chat aggregates for 60 s, GitHub for 10 min. When GitHub fails, serve
   the last good value; with none, `code: null`. The response sets
   `Cache-Control: public, max-age=60`.
-- Optional `GITHUB_TOKEN` (fine-grained, public read only) raises GitHub's limit from 60 to
-  5,000 requests per hour; without it the API works unauthenticated. Render's outbound IPs
-  are shared, so the token is recommended in production. It is a secret: API env only,
-  `render.yaml` with `sync: false`, never logged.
+- `GITHUB_TOKEN` is required while the repository is private (optional only if it becomes
+  public): a fine-grained token limited to that one repository with read-only access to
+  Metadata, Contents and Actions; fine-grained tokens expire, so renew it before the expiry
+  date. Without it GitHub answers 404. It is a secret: API env only, `render.yaml` with
+  `sync: false`, never logged.
 - Rate limit: none, like the public content reads (which only have the request logger);
   the endpoint is cheap and cached. It does get the request logger.
 
@@ -200,8 +199,8 @@ hidden.
 
 ### Docs
 
-- Constitution principle 1: approve the GitHub REST API as a service (public data, optional
-  read-only token).
+- Constitution principle 1: approve the GitHub REST API as a service (repository commits and
+  CI status, read-only token).
 - `apps/api/AGENTS.md`, `apps/web/AGENTS.md`, root `AGENTS.md` (secrets list gains
   `GITHUB_TOKEN`), both `.env.example` files, README deploy section, `MEMORY.md` status.
 
@@ -225,7 +224,7 @@ hidden.
   the newest run with a real verdict, skipping cancelled and skipped runs.
 - Claude's calls (owner to check): tokens served = output tokens only; an empty reply that
   reached `done` counts as answered; CI reads only the `ci.yml` workflow; `/api/stats` has no rate limit, like
-  content reads; `GITHUB_REPOSITORY` defaults to the public repo. Builder to check whether
+  content reads; `GITHUB_REPOSITORY` defaults to this private repo, so `GITHUB_TOKEN` is required. Builder to check whether
   the Cloudflare Pages build sees the whole monorepo (root directory); if not, the test
   count falls back to hidden.
 
