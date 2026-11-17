@@ -1,14 +1,9 @@
 import { fireEvent, render, screen, stubFetch, waitFor } from '@tests/test-utils';
-import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MonitorChassis } from './MonitorChassis';
 import { powerOffMs } from './screen-power';
-
-mock.module('@/components/shared/ThreeScene/ThreeScene', () => ({
-  ThreeScene: () => <div data-testid="three-scene" />,
-}));
-
-const { MonitorChassis } = await import('./MonitorChassis');
 
 function stubReducedMotion(reduced: boolean) {
   spyOn(window, 'matchMedia').mockImplementation(
@@ -30,8 +25,9 @@ function renderChassis() {
   const content = () => screen.getByText('Page content').closest('[data-screen-content]');
   const picture = () => result.container.querySelector('.screen-picture') as HTMLElement;
   const aperture = () => result.container.querySelector('[data-power]') as HTMLElement;
+  const grid = () => result.container.querySelector('canvas[aria-hidden="true"]');
 
-  return { ...result, content, picture, aperture };
+  return { ...result, content, picture, aperture, grid };
 }
 
 beforeEach(() => {
@@ -72,10 +68,10 @@ describe('MonitorChassis', () => {
 
   test('powers off and on with the button', async () => {
     stubReducedMotion(false);
-    const { user, content, picture, aperture } = renderChassis();
+    const { user, content, picture, aperture, grid } = renderChassis();
 
     await user.keyboard('a');
-    await screen.findByTestId('three-scene');
+    await waitFor(() => expect(grid()).not.toBeNull());
     await user.click(screen.getByRole('button', { name: 'Power off' }));
 
     expect(aperture()).toHaveAttribute('data-power', 'powering-off');
@@ -85,7 +81,7 @@ describe('MonitorChassis', () => {
     expect(aperture()).toHaveAttribute('data-power', 'off');
     expect(content()).toHaveAttribute('inert');
     expect(content()).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByTestId('three-scene')).toBeNull();
+    expect(grid()).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Power on' }));
 
@@ -95,7 +91,7 @@ describe('MonitorChassis', () => {
 
     expect(aperture()).toHaveAttribute('data-power', 'on');
     expect(content()).not.toHaveAttribute('inert');
-    expect(await screen.findByTestId('three-scene')).toBeInTheDocument();
+    await waitFor(() => expect(grid()).not.toBeNull());
   });
 
   test('ignores animation ends from inside the page', async () => {

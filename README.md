@@ -1,6 +1,6 @@
 # retroterminal-portfolio
 
-Retro CRT-styled personal portfolio: a React app with a Three.js background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
+Retro CRT-styled personal portfolio: a React app with a canvas-drawn CRT grid background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
 Bun workspaces monorepo:
 

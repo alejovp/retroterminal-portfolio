@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 export const TypingReply: Story = {
   args: {
-    text: 'The portfolio itself uses a curved Three.js grid behind the CRT screen. The chat you are using talks to a small Bun and Hono API. Ask me about any of the projects.',
+    text: 'The portfolio itself draws a curved grid on a canvas behind the CRT screen.The chat you are using talks to a small Bun and Hono API. Ask me about any of the projects.',
     complete: true,
     footerLines: [
       'THOUGHT FOR 38 S · NEMOTRON-3.5-LIGHTNING',

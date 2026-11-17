@@ -30,7 +30,7 @@ export const Assistant: Story = {
     color: 'green',
     sender: 'SYS_99',
     timestamp: new Date('2026-11-13T10:30:05'),
-    message: 'The portfolio itself uses a curved Three.js grid behind the CRT screen.',
+    message: 'The portfolio itself draws a curved grid on a canvas behind the CRT screen.',
   },
 };
 

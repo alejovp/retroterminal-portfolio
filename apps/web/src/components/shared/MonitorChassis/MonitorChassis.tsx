@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useEffect, useReducer } from 'react';
+import React, { useEffect, useReducer } from 'react';
 import { BootScreen } from '@/components/shared/BootScreen/BootScreen';
-import { ErrorBoundary } from '@/components/shared/ErrorBoundary/ErrorBoundary';
+import { CurvedGrid } from '@/components/shared/CurvedGrid/CurvedGrid';
 import {
   initialScreenPower,
   nextScreenPower,
@@ -9,12 +9,6 @@ import {
   type ScreenPower,
 } from './screen-power';
 import './monitor-chassis.css';
-
-const ThreeScene = lazy(async () => {
-  const sceneModule = await import('@/components/shared/ThreeScene/ThreeScene');
-
-  return { default: sceneModule.ThreeScene };
-});
 
 const powerAnimationNames = new Set(['screen-power-off', 'screen-power-on']);
 const fallbackExtraMs = 300;
@@ -107,14 +101,8 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
             className="screen-picture absolute inset-0"
             onAnimationEnd={handleAnimationEnd}
           >
-            {/* 3D Background */}
-            {power !== 'off' && (
-              <ErrorBoundary fallback={null}>
-                <Suspense fallback={null}>
-                  <ThreeScene />
-                </Suspense>
-              </ErrorBoundary>
-            )}
+            {/* Background grid */}
+            {power !== 'off' && <CurvedGrid />}
 
             {/* CONTENT LAYER */}
             <div
