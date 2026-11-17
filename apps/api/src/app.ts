@@ -63,7 +63,7 @@ export function createApp(deps: AppDeps) {
     deps.chatEvents.record(details).catch(function logChatEventFailure() {
       log?.({
         route: '/api/chat',
-        status: 500,
+        status: 200,
         latencyMs: now() - startedAt,
         event: 'chat_event_failed',
       });
@@ -74,8 +74,8 @@ export function createApp(deps: AppDeps) {
     chatEvents: deps.chatEvents,
     github: deps.github,
     now,
-    onGithubFailure: function logGithubFailure() {
-      log?.({ route: '/api/stats', status: 200, latencyMs: 0, event: 'github_failed' });
+    onGithubFailure: function logGithubFailure(reason) {
+      log?.({ route: '/api/stats', status: 200, latencyMs: 0, event: 'github_failed', reason });
     },
   });
 

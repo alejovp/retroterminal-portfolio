@@ -1,6 +1,10 @@
 import type { ChatStats, CodeStats, StatsResponse } from '@portfolio/shared/stats';
 import type { ChatEventsRepository } from './chat-events.repository';
-import type { GithubProvider } from './github-provider';
+import {
+  GithubRequestError,
+  type GithubFailureReason,
+  type GithubProvider,
+} from './github-provider';
 
 export type StatsService = {
   getStats(): Promise<StatsResponse>;
@@ -10,7 +14,7 @@ export type StatsServiceDeps = {
   chatEvents: ChatEventsRepository;
   github: GithubProvider;
   now: () => number;
-  onGithubFailure?: () => void;
+  onGithubFailure?: (reason: GithubFailureReason) => void;
 };
 
 export const CHAT_STATS_TTL_MS = 60_000;
@@ -47,9 +51,15 @@ export function createStatsService(deps: StatsServiceDeps): StatsService {
       cachedGithub = { value, fetchedAt: deps.now() };
 
       return value;
-    } catch {
+    } catch (error) {
+      let reason: GithubFailureReason = 'network';
+
+      if (error instanceof GithubRequestError) {
+        reason = error.reason;
+      }
+
       githubRetryAt = deps.now() + GITHUB_RETRY_DELAY_MS;
-      deps.onGithubFailure?.();
+      deps.onGithubFailure?.(reason);
 
       return cachedGithub?.value ?? null;
     } finally {

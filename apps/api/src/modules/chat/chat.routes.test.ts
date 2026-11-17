@@ -665,6 +665,7 @@ describe('chat routes', () => {
     expect(events.at(-1)?.type).toBe('done');
     expect(recordings.length).toBe(1);
     expect(failureEntries.length).toBe(1);
+    expect(failureEntries[0]?.status).toBe(200);
     expect(JSON.stringify(logs)).not.toContain('CHAT_EVENT_SECRET_DETAIL');
     expect('usage' in failureEntries[0]!).toBe(false);
     expect('finishReason' in failureEntries[0]!).toBe(false);

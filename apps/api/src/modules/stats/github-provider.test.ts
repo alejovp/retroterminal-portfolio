@@ -142,7 +142,7 @@ describe('createGithubProvider', () => {
     });
   });
 
-  test('throws when GitHub answers 403', async () => {
+  test('throws a request error carrying the status when GitHub answers 403', async () => {
     const provider = createGithubProvider({
       repository,
       fetch: createStubFetch(
@@ -150,24 +150,54 @@ describe('createGithubProvider', () => {
       ),
     });
 
-    await expect(provider.fetchCodeStats()).rejects.toThrow();
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({
+      name: 'GithubRequestError',
+      reason: 403,
+    });
   });
 
-  test('throws when the body is not JSON', async () => {
+  test('throws a request error carrying the status when GitHub answers 404', async () => {
+    const provider = createGithubProvider({
+      repository,
+      fetch: createStubFetch(() => new Response('{}', { status: 404 })),
+    });
+
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({ reason: 404 });
+  });
+
+  test('reports a timeout when the request is aborted', async () => {
+    const abortingFetch = (async () => {
+      throw new DOMException('timed out', 'TimeoutError');
+    }) as unknown as typeof fetch;
+    const provider = createGithubProvider({ repository, fetch: abortingFetch });
+
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({ reason: 'timeout' });
+  });
+
+  test('reports a network failure for other fetch errors', async () => {
+    const failingFetch = (async () => {
+      throw new TypeError('socket closed');
+    }) as unknown as typeof fetch;
+    const provider = createGithubProvider({ repository, fetch: failingFetch });
+
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({ reason: 'network' });
+  });
+
+  test('throws an invalid_body error when the body is not JSON', async () => {
     const provider = createGithubProvider({
       repository,
       fetch: createStubFetch(() => new Response('<html>oops</html>', { status: 200 })),
     });
 
-    await expect(provider.fetchCodeStats()).rejects.toThrow();
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({ reason: 'invalid_body' });
   });
 
-  test('throws when the body has an unexpected shape', async () => {
+  test('throws an invalid_body error when the body has an unexpected shape', async () => {
     const provider = createGithubProvider({
       repository,
       fetch: createStubFetch(() => jsonResponse({ unexpected: true })),
     });
 
-    await expect(provider.fetchCodeStats()).rejects.toThrow();
+    await expect(provider.fetchCodeStats()).rejects.toMatchObject({ reason: 'invalid_body' });
   });
 });

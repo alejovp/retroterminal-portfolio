@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { statsResponseSchema } from '@portfolio/shared/stats';
-import type { GithubProvider } from './github-provider';
+import { GithubRequestError, type GithubProvider } from './github-provider';
 import { setupApp } from '../../test/setup-app';
 
 describe('stats routes', () => {
@@ -12,6 +12,19 @@ describe('stats routes', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=60');
     expect(statsResponseSchema.safeParse(await res.json()).success).toBe(true);
+  });
+
+  test('logs the failure reason without secrets when GitHub answers 403', async () => {
+    const github: GithubProvider = {
+      fetchCodeStats: async () => {
+        throw new GithubRequestError(403);
+      },
+    };
+    const { request, logs } = await setupApp({ github });
+
+    await request('/api/stats');
+
+    expect(logs.find((entry) => entry.event === 'github_failed')?.reason).toBe(403);
   });
 
   test('answers 200 with code: null when GitHub throws', async () => {
@@ -27,7 +40,7 @@ describe('stats routes', () => {
 
     expect(res.status).toBe(200);
     expect(body.code).toBeNull();
-    expect(logs.some((entry) => entry.event === 'github_failed')).toBe(true);
+    expect(logs.find((entry) => entry.event === 'github_failed')?.reason).toBe('network');
     expect(JSON.stringify(logs)).not.toContain('ghp_secret');
   });
 });

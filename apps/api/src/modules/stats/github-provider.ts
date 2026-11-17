@@ -1,6 +1,18 @@
 import { z } from 'zod';
 import type { CiStatus, CodeStats } from '@portfolio/shared/stats';
 
+export type GithubFailureReason = number | 'timeout' | 'invalid_body' | 'network';
+
+export class GithubRequestError extends Error {
+  readonly reason: GithubFailureReason;
+
+  constructor(reason: GithubFailureReason) {
+    super('GitHub request failed');
+    this.name = 'GithubRequestError';
+    this.reason = reason;
+  }
+}
+
 export type GithubProvider = {
   fetchCodeStats(signal?: AbortSignal): Promise<CodeStats>;
 };
@@ -73,10 +85,23 @@ export function createGithubProvider(options: GithubProviderOptions): GithubProv
   }
 
   async function requestFromGithub(url: string, signal: AbortSignal): Promise<Response> {
-    const response = await fetchImplementation(url, { headers, signal });
+    let response: Response;
+
+    try {
+      response = await fetchImplementation(url, { headers, signal });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError')
+      ) {
+        throw new GithubRequestError('timeout');
+      }
+
+      throw new GithubRequestError('network');
+    }
 
     if (!response.ok) {
-      throw new Error(`GitHub answered ${response.status}`);
+      throw new GithubRequestError(response.status);
     }
 
     return response;
@@ -100,8 +125,16 @@ export function createGithubProvider(options: GithubProviderOptions): GithubProv
         ),
       ]);
 
-      const commits = commitsSchema.parse(await commitsResponse.json());
-      const runs = runsSchema.parse(await runsResponse.json());
+      let commits: z.infer<typeof commitsSchema>;
+      let runs: z.infer<typeof runsSchema>;
+
+      try {
+        commits = commitsSchema.parse(await commitsResponse.json());
+        runs = runsSchema.parse(await runsResponse.json());
+      } catch {
+        throw new GithubRequestError('invalid_body');
+      }
+
       const firstCommit = commits[0];
       let lastCommitAt: string | null = null;
 
