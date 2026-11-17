@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Retro CRT-styled personal portfolio: a Bun workspaces monorepo with a React single-page app (Three.js background, Postgres-backed CMS with password admin login, terminal chatbot UI) and a small Bun + Hono API for chat, content and admin.
+Retro CRT-styled personal portfolio: a Bun workspaces monorepo with a React single-page app (canvas-drawn CRT grid background, Postgres-backed CMS with password admin login, terminal chatbot UI) and a small Bun + Hono API for chat, content and admin.
 
 Read these before making changes:
 
@@ -18,6 +18,7 @@ Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`). Run from 
 | Install deps | `bun install` |
 | Dev servers (web on 3000, API on 8080; Vite proxies `/api`) | `bun run dev` |
 | Production build (web) | `bun run build` |
+| Bundle treemap (web build with module sizes, opens `apps/web/stats.html`, gitignored) | `bun run analyze` |
 | Typecheck all workspaces | `bun run typecheck` |
 | Lint all workspaces | `bun run lint` |
 | Format code | `bun run format` |
@@ -36,7 +37,7 @@ Tests run per workspace because Bun reads only the `bunfig.toml` of the folder i
 - Bun workspaces: `apps/web`, `apps/api`, `packages/shared`; versions pinned (exact deps via `bunfig.toml`, Node in `.nvmrc`, Bun in `packageManager` and `engines`)
 - Web: React 19 + TypeScript, Vite 6 on the Bun runtime, Tailwind CSS v4 via `@tailwindcss/vite`, entry at `apps/web/src/index.css`
 - Routing: TanStack Router with file-based routes (`@tanstack/router-plugin`, route code-splitting); data: TanStack Query
-- `@react-three/fiber` + `three` for the 3D CRT scene
+- Canvas 2D (no 3D library) for the curved CRT grid behind the screen
 - Neon Postgres via Drizzle ORM (`drizzle-orm`, `drizzle-kit`) for content; admin login with a single password verified against an argon2id hash (`Bun.password`); tests use `@electric-sql/pglite`
 - API: Bun + Hono, `openai` SDK with a configurable base URL (OpenRouter by default), zod validation, per-IP rate limit, packaged in Docker and deployed on Render
 - Shared: `@portfolio/shared` holds the zod chat schema, limits and error codes used by both apps

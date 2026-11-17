@@ -1,9 +1,10 @@
 import { execSync } from 'node:child_process';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 import { countTests } from './build/count-tests';
 
@@ -29,6 +30,30 @@ function readBuildCommit(): string {
 
 export default defineConfig(() => {
   const testCount = countTests(repositoryRoot);
+  const plugins: PluginOption[] = [
+    tanstackRouter({
+      target: 'react',
+      routesDirectory: './src/routes',
+      generatedRouteTree: './src/routeTree.gen.ts',
+      autoCodeSplitting: true,
+    }),
+    react(),
+    tailwindcss(),
+  ];
+
+  if (process.env.ANALYZE === 'true') {
+    plugins.push(
+      visualizer({
+        filename: 'stats.html',
+        projectRoot: repositoryRoot,
+        title: 'retroterminal-portfolio bundle',
+        template: 'treemap',
+        gzipSize: true,
+        brotliSize: true,
+        open: process.env.CI !== 'true',
+      }),
+    );
+  }
 
   return {
     server: {
@@ -38,16 +63,7 @@ export default defineConfig(() => {
         '/api': 'http://localhost:8080',
       },
     },
-    plugins: [
-      tanstackRouter({
-        target: 'react',
-        routesDirectory: './src/routes',
-        generatedRouteTree: './src/routeTree.gen.ts',
-        autoCodeSplitting: true,
-      }),
-      react(),
-      tailwindcss(),
-    ],
+    plugins,
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),

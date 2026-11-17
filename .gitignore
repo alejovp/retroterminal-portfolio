@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 storybook-static
+apps/web/stats.html
 *.local
 
 # Editor directories and files
