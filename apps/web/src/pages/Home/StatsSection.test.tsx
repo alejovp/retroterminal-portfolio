@@ -117,6 +117,40 @@ describe('StatsSection', () => {
     expect(screen.getByText('a9220a3')).toBeInTheDocument();
   });
 
+  test('compares avg thinking only with the days that have a thinking time', () => {
+    const stats = makeStats();
+    stats.chat.days = stats.chat.days.map((day, position) => {
+      if (position >= 12) {
+        return { ...day, averageThinkingMs: 40_000 };
+      }
+
+      return { ...day, questions: 0, averageThinkingMs: null, outputTokens: 0 };
+    });
+
+    const { container } = renderWithStats(stats);
+    const thinkingRow = screen.getByText('avg thinking').closest('[class*="stats-row"]');
+    const levelBar = (thinkingRow ?? container).querySelector('[data-level]');
+
+    expect(levelBar?.getAttribute('data-level')).toBe('5');
+  });
+
+  test('shows level 0 on the avg thinking bar when today has no thinking time', () => {
+    const stats = makeStats();
+    stats.chat.days = stats.chat.days.map((day, position) => {
+      if (position === 13) {
+        return { ...day, averageThinkingMs: null };
+      }
+
+      return day;
+    });
+
+    const { container } = renderWithStats(stats);
+    const thinkingRow = screen.getByText('avg thinking').closest('[class*="stats-row"]');
+    const levelBar = (thinkingRow ?? container).querySelector('[data-level]');
+
+    expect(levelBar?.getAttribute('data-level')).toBe('0');
+  });
+
   test('renders no style attribute', () => {
     const { container } = renderWithStats(makeStats());
 

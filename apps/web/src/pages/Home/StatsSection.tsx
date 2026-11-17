@@ -30,6 +30,20 @@ function chatRows(chat: ChatStats, now: number): StatRowData[] {
   const averageThinking =
     chat.averageThinkingMs === null ? null : wholeAndRest(chat.averageThinkingMs);
 
+  const thinkingValues: number[] = [];
+
+  for (const day of chat.days) {
+    if (day.averageThinkingMs !== null) {
+      thinkingValues.push(day.averageThinkingMs);
+    }
+  }
+
+  let thinkingLevel = 0;
+
+  if (today?.averageThinkingMs !== null && today?.averageThinkingMs !== undefined) {
+    thinkingLevel = todayVsAverageLevel(today.averageThinkingMs, thinkingValues);
+  }
+
   return [
     {
       label: 'questions answered',
@@ -45,10 +59,7 @@ function chatRows(chat: ChatStats, now: number): StatRowData[] {
       display: formatSeconds(chat.averageThinkingMs),
       countTo: averageThinking?.whole,
       suffix: averageThinking?.rest,
-      level: todayVsAverageLevel(
-        today?.averageThinkingMs ?? 0,
-        chat.days.map((day) => day.averageThinkingMs ?? 0),
-      ),
+      level: thinkingLevel,
     },
     {
       label: 'tokens served',
