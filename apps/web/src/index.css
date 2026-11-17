@@ -156,8 +156,10 @@ body {
   pointer-events: none;
 }
 
-.crt-flicker {
-  animation: flicker 0.15s infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .crt-flicker {
+    animation: flicker 0.15s infinite;
+  }
 }
 
 @keyframes flicker {
