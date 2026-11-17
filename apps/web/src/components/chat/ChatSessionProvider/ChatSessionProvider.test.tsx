@@ -2,7 +2,11 @@ import { render, screen } from '@tests/test-utils';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { render as renderWithoutProviders } from '@testing-library/react';
 import { appendUser } from '@/services/chat-session';
-import { ChatSessionProvider, useChatMessages } from './ChatSessionProvider';
+import {
+  ChatSessionProvider,
+  useChatMessages,
+  useGreetingNotShownYet,
+} from './ChatSessionProvider';
 
 function MessageCount() {
   const [messages] = useChatMessages();
@@ -19,6 +23,10 @@ function AddMessage() {
       ADD
     </button>
   );
+}
+
+function GreetingProbe() {
+  return <div>{String(useGreetingNotShownYet())}</div>;
 }
 
 describe('ChatSessionProvider', () => {
@@ -41,5 +49,24 @@ describe('ChatSessionProvider', () => {
     expect(() => renderWithoutProviders(<MessageCount />)).toThrow(
       'useChatMessages must be used inside ChatSessionProvider',
     );
+  });
+
+  test('useGreetingNotShownYet is true on the first mount only', () => {
+    const { rerender } = render(
+      <ChatSessionProvider>
+        <GreetingProbe />
+      </ChatSessionProvider>,
+    );
+
+    expect(screen.getByText('true')).toBeInTheDocument();
+
+    rerender(<ChatSessionProvider>{null}</ChatSessionProvider>);
+    rerender(
+      <ChatSessionProvider>
+        <GreetingProbe />
+      </ChatSessionProvider>,
+    );
+
+    expect(screen.getByText('false')).toBeInTheDocument();
   });
 });

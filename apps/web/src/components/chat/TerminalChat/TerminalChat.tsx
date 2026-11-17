@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MAX_USER_CHARS } from '@portfolio/shared/limits';
 import { ChatError, streamChat } from '@/services/chat';
 import {
   appendChunk,
@@ -8,14 +7,20 @@ import {
   conversationTokens,
   dropEmptyPlaceholder,
   finishWithError,
-  markStopped,
   setReplyDetails,
+  stopAtShownLength,
 } from '@/services/chat-session';
 import { formatTokenTotal, replyFooterLines } from '@/services/reply-details-format';
-import { useChatMessages } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
+import {
+  useChatMessages,
+  useGreetingNotShownYet,
+} from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import type { ChatMessage as ChatMessageData } from '@/types';
 import { ChatMessage, type ChatMessageProps } from '@/components/chat/ChatMessage/ChatMessage';
-import { Button } from '@/components/shared/Button/Button';
+import { ChatInput } from '@/components/chat/ChatInput/ChatInput';
+import { TypewriterMessage } from '@/components/chat/TypewriterMessage/TypewriterMessage';
+
+type ReplyInProgress = { complete: boolean };
 
 type BubbleStyle = Pick<ChatMessageProps, 'align' | 'color' | 'sender'>;
 
@@ -28,24 +33,41 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
 }
 
 export const TerminalChat: React.FC = () => {
-  const [input, setInput] = useState('');
   const [messages, setMessages] = useChatMessages();
-  const [isLoading, setIsLoading] = useState(false);
+  const greetingNotShownYet = useGreetingNotShownYet();
+  const [replyInProgress, setReplyInProgress] = useState<ReplyInProgress | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const shownLengthRef = useRef(0);
+  const pendingErrorLineRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const busy = replyInProgress !== null;
+  const greetingTyping = greetingNotShownYet && messages.length === 1;
   const totalTokens = conversationTokens(messages);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const followTyping = () => {
+    messagesEndRef.current?.scrollIntoView({ block: 'end' });
+  };
+
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages.length, busy]);
 
   useEffect(() => {
     return () => {
+      const pendingErrorLine = pendingErrorLineRef.current;
+
+      if (pendingErrorLine !== null) {
+        pendingErrorLineRef.current = null;
+        setMessages((prev) => finishWithError(prev, pendingErrorLine, new Date()));
+
+        return;
+      }
+
       if (!abortRef.current || abortRef.current.signal.aborted) {
         return;
       }
@@ -55,30 +77,44 @@ export const TerminalChat: React.FC = () => {
   }, [setMessages]);
 
   const handleStop = () => {
+    if (!busy) {
+      return;
+    }
+
     const controller = abortRef.current;
 
-    if (!controller || controller.signal.aborted) {
-      return;
+    if (controller && !controller.signal.aborted) {
+      controller.abort();
     }
 
-    controller.abort();
-    setMessages(markStopped);
-    setIsLoading(false);
+    pendingErrorLineRef.current = null;
+    setMessages((prev) => stopAtShownLength(prev, shownLengthRef.current));
+    setReplyInProgress(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) {
+  const handleTypingDone = () => {
+    const pendingErrorLine = pendingErrorLineRef.current;
+
+    if (pendingErrorLine !== null) {
+      setMessages((prev) => finishWithError(prev, pendingErrorLine, new Date()));
+    }
+
+    pendingErrorLineRef.current = null;
+    setReplyInProgress(null);
+  };
+
+  const sendMessage = async (text: string) => {
+    if (busy) {
       return;
     }
 
-    const history = appendUser(messages, input, new Date());
+    const history = appendUser(messages, text, new Date());
     const controller = new AbortController();
     abortRef.current = controller;
+    shownLengthRef.current = 0;
 
     setMessages(() => appendPlaceholder(history, new Date()));
-    setInput('');
-    setIsLoading(true);
+    setReplyInProgress({ complete: false });
 
     let received = false;
     try {
@@ -95,6 +131,10 @@ export const TerminalChat: React.FC = () => {
           setMessages((prev) => setReplyDetails(prev, details));
         }
       }
+
+      if (!controller.signal.aborted) {
+        setReplyInProgress({ complete: true });
+      }
     } catch (error) {
       if (controller.signal.aborted) {
         return;
@@ -107,14 +147,19 @@ export const TerminalChat: React.FC = () => {
       } else if (received) {
         text = 'ERR: CONNECTION_LOST.';
       }
+
+      if (received) {
+        pendingErrorLineRef.current = text;
+        setReplyInProgress({ complete: true });
+
+        return;
+      }
+
       setMessages((prev) => finishWithError(prev, text, new Date()));
+      setReplyInProgress(null);
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
-      }
-
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
       }
     }
   };
@@ -136,61 +181,59 @@ export const TerminalChat: React.FC = () => {
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 font-mono text-xs md:text-base scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-transparent">
-        {messages.map((msg, idx) => {
-          if (msg.text || msg.details || msg.stopped) {
+        {messages.map((message, index) => {
+          const isReplyInProgress = replyInProgress !== null && index === messages.length - 1;
+
+          if (isReplyInProgress) {
+            return (
+              <TypewriterMessage
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                text={message.text}
+                complete={replyInProgress.complete}
+                footerLines={replyFooterLines(message)}
+                shownLengthRef={shownLengthRef}
+                onReveal={followTyping}
+                onTypingDone={handleTypingDone}
+              />
+            );
+          }
+
+          if (greetingTyping && index === 0) {
+            return (
+              <TypewriterMessage
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                text={message.text}
+                complete
+              />
+            );
+          }
+
+          if (message.text || message.details || message.stopped) {
             return (
               <ChatMessage
-                key={idx}
-                {...bubbleStyleFor(msg.role)}
-                timestamp={msg.timestamp}
-                message={msg.text}
-                footerLines={replyFooterLines(msg)}
+                key={index}
+                {...bubbleStyleFor(message.role)}
+                timestamp={message.timestamp}
+                message={message.text}
+                footerLines={replyFooterLines(message)}
               />
             );
           }
           return null;
         })}
-        {isLoading && messages[messages.length - 1]?.text === '' && (
-          <div className="flex justify-start">
-            <div className="text-green-500 animate-pulse text-xs md:text-sm">{'>'} THINKING...</div>
-          </div>
-        )}
         <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}
-      <form
-        onSubmit={handleSubmit}
-        className="p-2 md:p-4 border-t-2 border-[#ffb000] bg-[#1a1815] flex gap-2 shrink-0"
-      >
-        <span className="text-[#ffb000] py-1 md:py-2">{'>'}</span>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          maxLength={MAX_USER_CHARS}
-          placeholder="ENTER COMMAND..."
-          className="flex-1 bg-transparent border-none outline-hidden text-[#ffb000] font-mono placeholder-[#ffb000]/30 text-sm md:text-base"
-        />
-        {isLoading ? (
-          <Button
-            key="stop"
-            type="button"
-            variant="outlined"
-            onClick={handleStop}
-          >
-            STOP
-          </Button>
-        ) : (
-          <Button
-            key="send"
-            type="submit"
-            variant="outlined"
-          >
-            Send
-          </Button>
-        )}
-      </form>
+      <ChatInput
+        busy={busy}
+        onSend={sendMessage}
+        onStop={handleStop}
+      />
     </div>
   );
 };

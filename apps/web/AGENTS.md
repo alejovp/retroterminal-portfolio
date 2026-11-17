@@ -15,6 +15,7 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
   - `pages/` holds the components the routes render (`Home`, `About`, `Projects`, `Chat`, `Admin`); `pages/Home` is the scroll story (spec 008): `HeroSection`, `StatementSection`, `StackSection` (`aboutQuery` skills), `MaskRevealSection` (what visitors can do, from `visitor-actions.ts`, revealed by an EXPLORE zoom through the screen's pixels), `StatsSection` (`SYSTEM_STATISTICS`: CHAT and CODE · BUILD cards from `statsQuery` and `buildInfo` in a `TerminalWindow`, pinned, with its motion and sizing in `stats-section.css` and row pieces in `stats-rows.tsx`) and `CallToActionSection`, with the other motion in `home-scroll.css`
   - `components/` is grouped into `content/`, `chat/` and `admin/` (following the API domains), and `shared/` (`MonitorChassis`, which lazy-loads `ThreeScene` inside an `ErrorBoundary` so Three.js stays out of the entry chunk and a failed load only loses the background, and owns the screen power states (`screen-power.ts`: booting, on, powering-off, off, powering-on), the PWR button and the timed power keyframes in `monitor-chassis.css`; `BootScreen`, the BIOS screen shown on page load while the health check runs (4 s cap, click or key skips); `Navigation`, `StatusBar` (the screen's top line; on Home it holds the `ScrollEffectsSwitch`), `RotateDeviceNotice` (covers the site on phones held in landscape), `NotFound`, `ArchiveStatus`, `TerminalWindow` (a bordered window of cards with a tab status bar; props only, static look in `terminal-window.css`, scroll motion supplied by the page that uses it), `ThreeScene`, `CurvedGrid`, plus the UI kit below)
   - Shared and presentational components have a `<Name>.stories.tsx` next to them; pages and data-driven containers do not
+  - Split a component whenever a piece of state and the markup it drives can stand alone, so the state lives in the smallest component that renders it: typing in a field or an animation frame must re-render only that part, not the page or list around it
 - `src/services/`:
   - `queries.ts`: the query registry (`queryKeys` and the `projectsQuery`, `aboutQuery`, `sessionQuery`, `statsQuery` and `healthQuery` options; never write keys inline)
   - `query-client.ts`: `QueryClient` defaults, retry rules, 90 s request timeout and the `Register` that types query errors as `ApiError`
@@ -24,12 +25,14 @@ App code lives in `src/`; `index.html`, `public/`, `tests/` and config files sta
   - `tags.ts` and `error-line.ts`: helpers for the Admin panel (`components/admin/*`)
   - `chat-session.ts` + `components/chat/ChatSessionProvider`: the chat conversation kept across navigation (memory only)
   - `chat.ts`: streaming client for `POST /api/chat`; reads the SSE events (format and parser in `@portfolio/shared/chat-stream`) and yields `delta` and `done` events
+  - `typewriter.ts`: the pure reveal step for typed chat text (`advanceTypewriter`, base rate and catch-up constants, and `revealTargetLength`, which holds back half an emoji while the text streams), used by `components/chat/TypewriterMessage`
+  - `use-typewriter.ts`: `useTypewriter({ text, complete })`, the hook that runs the `requestAnimationFrame` loop and reads the reduced-motion preference for `components/chat/TypewriterMessage`; returns the shown length, the shown text and whether typing is done
   - `reply-details-format.ts`: the footer lines under a reply (`THOUGHT FOR <n> S`, token counts, truncation and filter notes); `chat-session.ts` also holds the reply-details, `[STOPPED]` and token-total helpers
 
 ## Tests
 
 - `bunfig.toml` preloads `tests/happy-dom.ts` (registers happy-dom) and then `tests/testing-library.ts` (jest-dom matchers, `cleanup` and `mock.restore` after each test). They are separate files because Testing Library must load after the DOM exists
-- Component tests import everything from `tests/test-utils.tsx`, which re-exports `@testing-library/react` with a custom `render` that wraps the app providers (`QueryClientProvider` with a test client, `ChatSessionProvider`; pass `route` to add a memory router) and returns `user` (user-event) and `queryClient`. It also exports `createTestQueryClient`, `stubFetch` and `jsonResponse`
+- Component tests import everything from `tests/test-utils.tsx`, which re-exports `@testing-library/react` with a custom `render` that wraps the app providers (`QueryClientProvider` with a test client, `ChatSessionProvider`; pass `route` to add a memory router) and returns `user` (user-event) and `queryClient`. It also exports `createTestQueryClient`, `stubFetch`, `jsonResponse`, `stubReducedMotion` and `stubAnimationFrames`
 - Query with `screen`
 
 ## UI kit (spec 007)
@@ -41,6 +44,7 @@ Other components use these instead of writing their own button, field, panel, al
 - `Modal`: a portal on `document.body`; only the top (last opened) modal reacts to Escape, Tab stays inside the top modal, and focus goes back where it was on close. `ConfirmModal` resolves `true`/`false`
 - Render modals inside the component that uses them, e.g. `{projectToDelete && <ConfirmModal … onConfirm={…} onCancel={…} />}`. The portal draws them over the page, and they unmount with their owner (for example on navigation). A modal opened from another one is rendered inside it. Use them instead of `window.confirm`/`alert`
 - `chat/ChatMessage` is props-only (`align`, `color`, `sender`, `timestamp`, `message`, `footerLines`); `TerminalChat` maps each role to them
+- `chat/ChatInput` holds no state: the field is uncontrolled and its text is read from the field on submit and the field is then cleared; it renders the `Send`/`STOP` button (`busy`, `onSend`, `onStop`); `chat/TypewriterMessage` types one message out frame by frame (shown length, `> THINKING...`, footer lines after typing, `onTypingDone`, full text under reduced motion); `TerminalChat` renders the greeting on its first showing and the reply in progress with it
 
 ## Storybook
 
