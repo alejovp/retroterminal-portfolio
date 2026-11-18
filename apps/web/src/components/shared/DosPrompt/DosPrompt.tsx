@@ -83,8 +83,13 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (shellState.pendingCommand !== null) {
-      event.preventDefault();
-      answerQuestion(event.key);
+      const isPlainCharacter =
+        event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+      if (isPlainCharacter) {
+        event.preventDefault();
+        answerQuestion(event.key);
+      }
 
       return;
     }
@@ -107,7 +112,7 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
       className="dos-prompt absolute inset-0 z-30 flex flex-col bg-[#0a0806] p-6 md:p-12 font-terminal text-lg md:text-2xl text-[#ffb000] cursor-text"
       onClick={() => inputRef.current?.focus()}
     >
-      <div className="dos-scroll flex-1 overflow-hidden">
+      <div className="dos-scroll flex-1">
         <div
           role="log"
           className="dos-log"

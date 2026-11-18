@@ -1,3 +1,11 @@
+.dos-scroll {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .dos-line {
   white-space: pre;
   min-height: 1lh;
@@ -27,6 +35,11 @@
 
 .dos-cursor::after {
   content: "\2588";
+  visibility: hidden;
+}
+
+.dos-prompt-row:focus-within .dos-cursor::after {
+  visibility: visible;
 }
 
 @media (prefers-reduced-motion: no-preference) {

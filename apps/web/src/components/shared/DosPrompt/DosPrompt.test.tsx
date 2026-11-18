@@ -1,6 +1,8 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, mock } from 'bun:test';
-import { render, screen } from '@tests/test-utils';
+import { fireEvent, render, screen } from '@tests/test-utils';
 import { dosErrorLines } from '@/services/dos-shell';
 import { DosPrompt } from './DosPrompt';
 
@@ -149,5 +151,29 @@ describe('DosPrompt', () => {
     expect(input).toHaveAttribute('autocomplete', 'off');
     expect(input).toHaveAttribute('spellcheck', 'false');
     expect(input).toHaveAttribute('autocapitalize', 'off');
+  });
+
+  it('lets Tab through and ignores Ctrl+R while the question waits', async () => {
+    const { input, user, onDriveRead } = renderPrompt();
+
+    await user.type(input, 'A:{Enter}');
+
+    const log = screen.getByRole('log');
+    const lineCount = log.children.length;
+
+    expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: 'r', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: 'r', metaKey: true })).toBe(true);
+    expect(log.children.length).toBe(lineCount);
+    expect(onDriveRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('anchors the lines to the bottom of the screen', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'dos-prompt.css'), 'utf8');
+
+    expect(stylesheet).toMatch(
+      /^\.dos-scroll \{\n {2}display: flex;\n {2}flex-direction: column;\n {2}justify-content: flex-end;/m,
+    );
+    expect(stylesheet).toMatch(/^\.dos-scroll \{[^}]*overflow: hidden;/m);
   });
 });
