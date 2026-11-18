@@ -112,7 +112,7 @@ describe('PcChassis', () => {
   test('shows only on wide, tall windows', () => {
     const baseRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis {'));
 
-    expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 600px)');
+    expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 680px)');
     expect(baseRule.slice(0, baseRule.indexOf('}'))).toContain('display: none;');
 
     const mediaBlock = stylesheet.slice(stylesheet.indexOf('@media (min-width: 1440px)'));
@@ -169,5 +169,16 @@ describe('PcChassis', () => {
     expect(labelDeclarations).toContain('color: #666;');
     expect(labelDeclarations).toContain('font-size: 10px;');
     expect(labelDeclarations).toContain('letter-spacing: 0.2em;');
+  });
+
+  test('has two audio jacks between the power group and the RESET and TURBO buttons', () => {
+    const { container } = render(<PcChassis {...defaultProps} />);
+    const controls = container.querySelector('.pc-controls');
+    const jacks = container.querySelector('.pc-jacks');
+
+    expect(controls?.children[1]).toHaveClass('pc-jacks');
+    expect(jacks?.querySelectorAll('.pc-jack')).toHaveLength(2);
+    expect(jacks).toHaveTextContent('PHONES');
+    expect(jacks).toHaveTextContent('MIC');
   });
 });

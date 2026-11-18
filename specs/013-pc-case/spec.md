@@ -46,13 +46,13 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 - `Chassis` replaces `MonitorChassis` in `routes/__root.tsx` and takes over the outer wrapper
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
-  (fills the remaining width) and `PcChassis` (fixed width, 400px, full height, same top and
+  (fills the remaining width) and `PcChassis` (fixed width, 500px, full height, same top and
   bottom as the monitor, gap about 12px).
 - When the window gets shorter, the ventilation grille shrinks first; only the grille changes
-  height. `PcChassis` shows only when the window is at least 1440px wide and 600px tall
-  (`(min-width: 1440px) and (min-height: 600px)`; the whole case is `hidden` otherwise). Below
-  that the page looks exactly as today. The case's fixed parts (controls about 75px, cage about
-  325px at 400px wide, badge, padding) plus a ventilation grille of at least 80px fit in 600px;
+  height. `PcChassis` shows only when the window is at least 1440px wide and 680px tall
+  (`(min-width: 1440px) and (min-height: 680px)`; the whole case is `hidden` otherwise). Below
+  that the page looks exactly as today. The case's fixed parts (controls, the cage at 500px wide, badge, padding: about
+  583px) plus a ventilation grille of at least 80px fit in 680px;
   on taller windows the grille grows to fill the extra height. The same query, read with
   `matchMedia` in `Chassis`, drives the "case hidden" rule under Machine state.
 - DOM order: the monitor first, then the case, so Tab reaches the monitor's PWR button before
@@ -64,8 +64,8 @@ Finish matches the monitor: `#222` plastic, the `noise.svg` texture, the monitor
 shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 
 1. Controls, laid out like a period front panel in two groups spaced apart: on the left, the
-   green power light (lit) and a large square power push button with `PWR` under it; on the
-   right, the small RESET and TURBO buttons with their labels under them, and below them a row
+   green power light (lit) and a large square power push button with `PWR` under it; in the
+   middle, two round audio jacks labelled `PHONES` and `MIC`; on the right, the small RESET and TURBO buttons with their labels under them, and below them a row
    of lights TURBO (amber, lit) and HDD (amber, flickers while the screen is `booting`). Buttons
    sit in a dark bezel ring. Decorative only: `aria-hidden`, not buttons. Every case label
    except the hard disk bay's (PWR, RESET, TURBO, HDD, the badge) uses the monitor's PWR label
@@ -89,7 +89,8 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
    Layout).
 4. `AVP-2026` badge at the bottom.
 
-Disk: a dark gray jacket (grayer than the black bezel, so it stands out). While it is in, its
+Disk: a dark gray jacket (grayer than the black bezel, so it stands out). Ejected, it is
+shaded darkest where it leaves the slot and lighter towards the viewer. While it is in, its
 gray edge shows as a thin line centered in drive A's slot. Ejected, it sticks out of the slot towards the viewer
 about a third of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from
 slightly above, so the near end is wider and the label is foreshortened), over the top of drive

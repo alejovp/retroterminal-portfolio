@@ -22,7 +22,7 @@ export type MachineEvent =
   | { type: 'portfolioBooted'; reducedMotion: boolean }
   | { type: 'caseHidden' };
 
-export const pcCaseMediaQuery = '(min-width: 1440px) and (min-height: 600px)';
+export const pcCaseMediaQuery = '(min-width: 1440px) and (min-height: 680px)';
 export const driveReadMs = 500;
 
 export function initialMachineState(reducedMotion: boolean): MachineState {

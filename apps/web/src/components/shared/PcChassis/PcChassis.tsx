@@ -52,6 +52,16 @@ export const PcChassis: React.FC<PcChassisProps> = ({
             <span className="pc-label">PWR</span>
           </span>
         </div>
+        <div className="pc-jacks">
+          <span className="pc-button-cell">
+            <span className="pc-jack" />
+            <span className="pc-label">PHONES</span>
+          </span>
+          <span className="pc-button-cell">
+            <span className="pc-jack" />
+            <span className="pc-label">MIC</span>
+          </span>
+        </div>
         <div className="pc-panel-group">
           <div className="pc-buttons-row">
             <span className="pc-button-cell">
