@@ -21,6 +21,8 @@
 
 .dos-input-field {
   position: relative;
+  display: inline-block;
+  min-width: 1px;
   white-space: pre;
 }
 

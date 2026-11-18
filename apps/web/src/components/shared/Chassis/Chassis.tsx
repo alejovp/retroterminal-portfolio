@@ -121,6 +121,7 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
       <MonitorChassis
         power={machineState.power}
         program={machineState.program}
+        bootKind={machineState.bootKind}
         diskInserted={machineState.diskInserted}
         dosFocusSignal={dosFocusSignal}
         onPowerButtonPressed={pressPowerButton}

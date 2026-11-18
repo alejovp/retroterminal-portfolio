@@ -17,13 +17,13 @@
   }
 
   [data-power="powering-on"] .screen-picture,
-  [data-power="booting"] .screen-picture {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-picture {
     animation: screen-power-on 700ms ease-out;
   }
 
   [data-power="powering-off"] .screen-power-line,
   [data-power="powering-on"] .screen-power-line,
-  [data-power="booting"] .screen-power-line {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-power-line {
     display: block;
     position: absolute;
     z-index: 30;
@@ -45,7 +45,7 @@
   }
 
   [data-power="powering-on"] .screen-power-line,
-  [data-power="booting"] .screen-power-line {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-power-line {
     animation: screen-line-on 700ms ease-out;
   }
 }

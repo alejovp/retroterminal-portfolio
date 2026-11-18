@@ -84,8 +84,10 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
    Layout).
 4. `AVP-2026` badge at the bottom.
 
-Ejected disk: the black jacket hangs out of drive A's slot towards the viewer (drawn going down
-from the slot, slightly wider at the near end) about a third of its depth, over the top of drive
+Disk: a dark gray jacket (grayer than the black bezel, so it stands out). While it is in, its
+gray edge shows inside drive A's slot. Ejected, it sticks out of the slot towards the viewer
+about a third of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from
+slightly above, so the near end is wider and the label is foreshortened), over the top of drive
 B, with a cream label with a red top stripe reading `PORTFOLIO` and the write-protect notch.
 
 Motion (only under `prefers-reduced-motion: no-preference`): the lever turns in about 300 ms,
@@ -124,7 +126,7 @@ Transitions (today's power transitions stay as they are):
 | power `on` or `off`, disk in | drive A clicked | disk out, program `dos`, drive busy |
 | power `on` or `off`, disk out | drive A clicked | disk in, drive busy; program unchanged |
 | power `booting`, `powering-on`, `powering-off` | drive A clicked | ignored (the drive is `disabled`) |
-| program `dos`, disk in | `PORTFOLIO` run | after the drive read (below), power `booting` and program `portfolio` (power-on keyframes plus `BootScreen`, as on page load); with reduced motion straight to power `on` |
+| program `dos`, disk in | `PORTFOLIO` run | after the drive read (below), power `booting`, program `portfolio` and boot kind `warm`: `BootScreen` only, without the power-on flash (the screen is already on; only page load is a `cold` boot with the flash); with reduced motion straight to power `on` |
 | any, disk out | the case stops showing (window too narrow or short) | disk back in; program unchanged |
 
 Drive busy: `Chassis` owns the timer. An eject or insert lights the LED for about 500 ms. Every

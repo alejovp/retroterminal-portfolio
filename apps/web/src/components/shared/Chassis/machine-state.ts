@@ -7,10 +7,13 @@ import {
 
 export type Program = 'portfolio' | 'dos';
 
+export type BootKind = 'cold' | 'warm';
+
 export interface MachineState {
   power: ScreenPower;
   program: Program;
   diskInserted: boolean;
+  bootKind: BootKind;
 }
 
 export type MachineEvent =
@@ -23,7 +26,12 @@ export const pcCaseMediaQuery = '(min-width: 1440px) and (min-height: 600px)';
 export const driveReadMs = 500;
 
 export function initialMachineState(reducedMotion: boolean): MachineState {
-  return { power: initialScreenPower(reducedMotion), program: 'portfolio', diskInserted: true };
+  return {
+    power: initialScreenPower(reducedMotion),
+    program: 'portfolio',
+    diskInserted: true,
+    bootKind: 'cold',
+  };
 }
 
 export function canClickDrive(power: ScreenPower): boolean {
@@ -52,7 +60,7 @@ export function nextMachineState(state: MachineState, event: MachineEvent): Mach
       return { ...state, program: 'portfolio' };
     }
 
-    return { ...state, power: 'booting', program: 'portfolio' };
+    return { ...state, power: 'booting', program: 'portfolio', bootKind: 'warm' };
   }
 
   if (event.type === 'caseHidden') {

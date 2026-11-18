@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { BootScreen } from '@/components/shared/BootScreen/BootScreen';
 import { CurvedGrid } from '@/components/shared/CurvedGrid/CurvedGrid';
 import { DosPrompt } from '@/components/shared/DosPrompt/DosPrompt';
-import type { Program } from '@/components/shared/Chassis/machine-state';
+import type { BootKind, Program } from '@/components/shared/Chassis/machine-state';
 import { powerOffMs, powerOnMs, type ScreenPower } from '@/components/shared/Chassis/screen-power';
 import './monitor-chassis.css';
 
@@ -12,6 +12,7 @@ const fallbackExtraMs = 300;
 export interface MonitorChassisProps {
   power: ScreenPower;
   program: Program;
+  bootKind: BootKind;
   diskInserted: boolean;
   dosFocusSignal: number;
   onPowerButtonPressed: () => void;
@@ -37,6 +38,7 @@ function fallbackDelayFor(power: ScreenPower): number | null {
 export const MonitorChassis: React.FC<MonitorChassisProps> = ({
   power,
   program,
+  bootKind,
   diskInserted,
   dosFocusSignal,
   onPowerButtonPressed,
@@ -106,6 +108,7 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
         <div
           className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-clip shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] border-[#151515]"
           data-power={power}
+          data-boot={bootKind}
         >
           <div
             className="screen-picture absolute inset-0"

@@ -8,6 +8,7 @@ function renderMonitor(overrides: Partial<MonitorChassisProps> = {}) {
   const props: MonitorChassisProps = {
     power: 'on',
     program: 'portfolio',
+    bootKind: 'cold',
     diskInserted: true,
     dosFocusSignal: 0,
     onPowerButtonPressed: () => {},
@@ -56,5 +57,18 @@ describe('MonitorChassis', () => {
     expect(rimRule).toContain('border-radius: inherit;');
     expect(rimRule).toContain('inset 0 1px 0 rgba(255, 255, 255, 0.16)');
     expect(rimRule).toContain('inset 0 0 28px rgba(0, 0, 0, 0.55)');
+  });
+
+  test('runs the power-on flash only on a cold boot, so a warm boot shows just the BIOS screen', () => {
+    const { container } = renderMonitor({ power: 'booting', bootKind: 'warm' });
+    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
+    const bootingSelectors = stylesheet.match(/\[data-power="booting"\][^,{]*/g) ?? [];
+
+    expect(container.querySelector('[data-power]')).toHaveAttribute('data-boot', 'warm');
+    expect(bootingSelectors.length).toBeGreaterThan(0);
+
+    for (const selector of bootingSelectors) {
+      expect(selector).toContain(':not([data-boot="warm"])');
+    }
   });
 });

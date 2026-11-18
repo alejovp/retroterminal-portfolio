@@ -6,8 +6,8 @@ import {
   type MachineEvent,
 } from '@/components/shared/Chassis/machine-state';
 
-const on = { power: 'on', program: 'portfolio', diskInserted: true } as const;
-const dosReady = { power: 'on', program: 'dos', diskInserted: true } as const;
+const on = { power: 'on', program: 'portfolio', diskInserted: true, bootKind: 'cold' } as const;
+const dosReady = { power: 'on', program: 'dos', diskInserted: true, bootKind: 'cold' } as const;
 
 describe('initialMachineState', () => {
   it('starts booting the portfolio with the disk in', () => {
@@ -15,6 +15,7 @@ describe('initialMachineState', () => {
       power: 'booting',
       program: 'portfolio',
       diskInserted: true,
+      bootKind: 'cold',
     });
   });
 });
@@ -25,6 +26,7 @@ describe('drive clicks', () => {
       power: 'on',
       program: 'dos',
       diskInserted: false,
+      bootKind: 'cold',
     });
   });
 
@@ -33,11 +35,12 @@ describe('drive clicks', () => {
       power: 'off',
       program: 'dos',
       diskInserted: false,
+      bootKind: 'cold',
     });
   });
 
   it('inserts the disk again and keeps the program', () => {
-    const ejected = { power: 'on', program: 'dos', diskInserted: false } as const;
+    const ejected = { power: 'on', program: 'dos', diskInserted: false, bootKind: 'cold' } as const;
 
     expect(nextMachineState(ejected, { type: 'driveClicked' })).toEqual(dosReady);
   });
@@ -53,11 +56,12 @@ describe('drive clicks', () => {
 });
 
 describe('portfolioBooted', () => {
-  it('boots the portfolio from DOS with the disk in', () => {
+  it('boots the portfolio from DOS with the disk in, as a warm boot', () => {
     expect(nextMachineState(dosReady, { type: 'portfolioBooted', reducedMotion: false })).toEqual({
       power: 'booting',
       program: 'portfolio',
       diskInserted: true,
+      bootKind: 'warm',
     });
   });
 
@@ -87,7 +91,7 @@ describe('portfolioBooted', () => {
 
 describe('caseHidden', () => {
   it('puts the disk back and keeps the program', () => {
-    const ejected = { power: 'on', program: 'dos', diskInserted: false } as const;
+    const ejected = { power: 'on', program: 'dos', diskInserted: false, bootKind: 'cold' } as const;
 
     expect(nextMachineState(ejected, { type: 'caseHidden' })).toEqual(dosReady);
   });
