@@ -46,15 +46,15 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 - `Chassis` replaces `MonitorChassis` in `routes/__root.tsx` and takes over the outer wrapper
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
-  (fills the remaining width) and `PcChassis` (fixed width, 320px, full height, same top and
+  (fills the remaining width) and `PcChassis` (fixed width, 400px, full height, same top and
   bottom as the monitor, gap about 12px).
-- `PcChassis` shows only when the window is tall enough for the whole case: at least 1440px
-  wide and 760px tall (`(min-width: 1440px) and (min-height: 760px)`; the whole case is `hidden`
-  otherwise, never squeezed). Below that the page looks exactly as today. The case's fixed parts
-  (controls about 70px, cage about 280px, badge about 30px, padding) plus a ventilation grille of
-  at least about 240px fit in 760px; on taller windows the grille grows to fill the extra
-  height. The same query, read with `matchMedia` in `Chassis`, drives the "case hidden" rule
-  under Machine state.
+- When the window gets shorter, the ventilation grille shrinks first; only the grille changes
+  height. `PcChassis` shows only when the window is at least 1440px wide and 600px tall
+  (`(min-width: 1440px) and (min-height: 600px)`; the whole case is `hidden` otherwise). Below
+  that the page looks exactly as today. The case's fixed parts (controls about 75px, cage about
+  325px at 400px wide, badge, padding) plus a ventilation grille of at least 80px fit in 600px;
+  on taller windows the grille grows to fill the extra height. The same query, read with
+  `matchMedia` in `Chassis`, drives the "case hidden" rule under Machine state.
 - DOM order: the monitor first, then the case, so Tab reaches the monitor's PWR button before
   drive A.
 
@@ -71,15 +71,17 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
    flush with the cage:
    - Hard disk bay: 3.5:1, `HARD DISK` label, amber activity light (flickers with HDD), a
      grille, `40 MB`.
-   - Drive A and drive B: 5.25" half-height faces, 3.5:1. Matte black bezel; dim red LED top
-     left (lit red while the drive is busy); a wide recessed slot across the middle; a fixed,
+   - Drive A and drive B: 5.25" half-height faces, 3.5:1. Matte black bezel; red LED top
+     left (dark when the drive is empty, lit while the disk is in, brightest while the drive is
+     busy); a wide recessed slot across the middle; a fixed,
      sunken finger pocket in the centre (about a quarter of the bezel wide, from about 11% to
      92% of its height) with the slot running across it; one lever inside the pocket that
      pivots on its top-left end: open = lying flat across the top of the pocket, closed =
      turned 90° clockwise so it hangs down the left side of the pocket across the slot.
      Drive A is closed with the disk in, open with it out. Drive B is always open and empty.
-3. Ventilation grille: fills the height left between the cage and the badge, never less than
-   about 240px (the case hides before that, see Layout).
+3. Ventilation grille: fills the height left between the cage and the badge and is the only
+   part that shrinks on shorter windows, never below 80px (the case hides before that, see
+   Layout).
 4. `AVP-2026` badge at the bottom.
 
 Ejected disk: the black jacket hangs out of drive A's slot towards the viewer (drawn going down
@@ -161,6 +163,8 @@ disk is out, `TYPE A: THEN PORTFOLIO` while it is in (for example after the case
 disk went back in).
 
 The prompt is a real text input styled as the terminal (VT323, amber); Enter runs the line.
+The cursor is a blinking underscore, the size of a letter, drawn right after the last typed
+character (only while the input has focus).
 Each run echoes the prompt and the typed line, then the output, like a real console; old lines
 scroll off the top (keep the last ~200). Commands are case-insensitive and trimmed.
 

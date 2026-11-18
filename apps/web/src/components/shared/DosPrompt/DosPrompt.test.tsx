@@ -189,4 +189,17 @@ describe('DosPrompt', () => {
 
     expect(scrollElement.scrollTop).toBe(480);
   });
+  it('draws an underscore cursor right after the typed text', async () => {
+    const { user, input } = renderPrompt();
+    const stylesheet = readFileSync(join(import.meta.dir, 'dos-prompt.css'), 'utf8');
+    const cursorRule = stylesheet.slice(stylesheet.indexOf('.dos-cursor::after {'));
+
+    await user.type(input, 'DI');
+
+    expect(input).not.toHaveAttribute('size');
+    expect(input.closest('.dos-input-field')?.querySelector('.dos-input-mirror')).toHaveTextContent(
+      'DI',
+    );
+    expect(cursorRule.slice(0, cursorRule.indexOf('}'))).toContain('content: "_";');
+  });
 });

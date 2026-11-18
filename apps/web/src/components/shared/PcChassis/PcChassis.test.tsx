@@ -112,7 +112,7 @@ describe('PcChassis', () => {
   test('shows only on wide, tall windows', () => {
     const baseRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis {'));
 
-    expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 760px)');
+    expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 600px)');
     expect(baseRule.slice(0, baseRule.indexOf('}'))).toContain('display: none;');
 
     const mediaBlock = stylesheet.slice(stylesheet.indexOf('@media (min-width: 1440px)'));
@@ -144,5 +144,12 @@ describe('PcChassis', () => {
     expect(motionStart).toBeGreaterThan(-1);
     expect(stylesheet.slice(0, motionStart)).not.toMatch(motionDeclaration);
     expect(stylesheet.slice(motionStart)).toMatch(motionDeclaration);
+  });
+  test('keeps the drive light on while the disk is in', () => {
+    const inRule = stylesheet.slice(
+      stylesheet.indexOf('.pc-drive[data-disk="in"] .pc-drive-led {'),
+    );
+
+    expect(inRule.slice(0, inRule.indexOf('}'))).toContain('background: #c41a0e;');
   });
 });

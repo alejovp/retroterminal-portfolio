@@ -19,7 +19,19 @@
   pointer-events: none;
 }
 
+.dos-input-field {
+  position: relative;
+  white-space: pre;
+}
+
+.dos-input-mirror {
+  visibility: hidden;
+}
+
 .dos-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -31,7 +43,7 @@
 }
 
 .dos-cursor::after {
-  content: "\2588";
+  content: "_";
   visibility: hidden;
 }
 

@@ -146,22 +146,29 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
           data-waiting={waitingForAnswer}
         >
           <span>{dosPromptText(shellState.drive)}</span>
-          <input
-            ref={inputRef}
-            className="dos-input"
-            type="text"
-            aria-label="DOS command"
-            aria-describedby={hintId}
-            value={inputValue}
-            size={inputValue.length + 1}
-            maxLength={dosCommandMaxLength}
-            autoComplete="off"
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            onChange={(event) => setInputValue(event.target.value)}
-            onKeyDown={handleKeyDown}
-          />
+          <span className="dos-input-field">
+            <span
+              className="dos-input-mirror"
+              aria-hidden="true"
+            >
+              {inputValue}
+            </span>
+            <input
+              ref={inputRef}
+              className="dos-input"
+              type="text"
+              aria-label="DOS command"
+              aria-describedby={hintId}
+              value={inputValue}
+              maxLength={dosCommandMaxLength}
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              onChange={(event) => setInputValue(event.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+          </span>
           <span
             className="dos-cursor"
             aria-hidden="true"
