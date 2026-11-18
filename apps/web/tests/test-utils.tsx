@@ -155,6 +155,53 @@ export function stubReducedMotion(reduce: boolean): void {
   );
 }
 
+export function stubMediaQueries(matchesByQuery: Record<string, boolean>): {
+  change(query: string, matches: boolean): void;
+} {
+  const currentMatches = { ...matchesByQuery };
+  const changeListeners = new Map<string, Set<(event: MediaQueryListEvent) => void>>();
+
+  spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+    return {
+      get matches() {
+        return currentMatches[query] ?? false;
+      },
+      media: query,
+      onchange: null,
+      addEventListener: (type: string, listener: (event: MediaQueryListEvent) => void) => {
+        if (type !== 'change') {
+          return;
+        }
+
+        const listeners = changeListeners.get(query) ?? new Set();
+
+        listeners.add(listener);
+        changeListeners.set(query, listeners);
+      },
+      removeEventListener: (type: string, listener: (event: MediaQueryListEvent) => void) => {
+        if (type === 'change') {
+          changeListeners.get(query)?.delete(listener);
+        }
+      },
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    } as unknown as MediaQueryList;
+  });
+
+  return {
+    change(query: string, matches: boolean) {
+      currentMatches[query] = matches;
+
+      act(() => {
+        for (const listener of changeListeners.get(query) ?? []) {
+          listener({ matches, media: query } as MediaQueryListEvent);
+        }
+      });
+    },
+  };
+}
+
 const ANIMATION_FRAME_STEP_MS = 16;
 
 export function stubAnimationFrames(): { advance(ms: number): void } {

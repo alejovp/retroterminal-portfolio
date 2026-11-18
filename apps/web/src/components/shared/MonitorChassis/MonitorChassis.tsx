@@ -1,20 +1,25 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useEffect } from 'react';
 import { BootScreen } from '@/components/shared/BootScreen/BootScreen';
 import { CurvedGrid } from '@/components/shared/CurvedGrid/CurvedGrid';
-import {
-  initialScreenPower,
-  nextScreenPower,
-  powerOffMs,
-  powerOnMs,
-  type ScreenPower,
-} from '@/components/shared/Chassis/screen-power';
+import { DosPrompt } from '@/components/shared/DosPrompt/DosPrompt';
+import type { Program } from '@/components/shared/Chassis/machine-state';
+import { powerOffMs, powerOnMs, type ScreenPower } from '@/components/shared/Chassis/screen-power';
 import './monitor-chassis.css';
 
 const powerAnimationNames = new Set(['screen-power-off', 'screen-power-on']);
 const fallbackExtraMs = 300;
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export interface MonitorChassisProps {
+  power: ScreenPower;
+  program: Program;
+  diskInserted: boolean;
+  dosFocusSignal: number;
+  onPowerButtonPressed: () => void;
+  onPowerAnimationFinished: () => void;
+  onBootFinished: () => void;
+  onDriveRead: () => void;
+  onBootPortfolio: () => void;
+  children: React.ReactNode;
 }
 
 function fallbackDelayFor(power: ScreenPower): number | null {
@@ -29,11 +34,20 @@ function fallbackDelayFor(power: ScreenPower): number | null {
   return null;
 }
 
-export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [power, dispatchPower] = useReducer(nextScreenPower, undefined, () =>
-    initialScreenPower(prefersReducedMotion()),
-  );
-  const contentHidden = power === 'booting' || power === 'off';
+export const MonitorChassis: React.FC<MonitorChassisProps> = ({
+  power,
+  program,
+  diskInserted,
+  dosFocusSignal,
+  onPowerButtonPressed,
+  onPowerAnimationFinished,
+  onBootFinished,
+  onDriveRead,
+  onBootPortfolio,
+  children,
+}) => {
+  const contentHidden = power === 'booting' || power === 'off' || program === 'dos';
+  const dosVisible = program === 'dos' && power !== 'booting' && power !== 'off';
   const poweredOn = power !== 'off' && power !== 'powering-on';
 
   useEffect(() => {
@@ -43,10 +57,10 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
-    const timer = setTimeout(() => dispatchPower({ type: 'animationFinished' }), fallbackDelay);
+    const timer = setTimeout(onPowerAnimationFinished, fallbackDelay);
 
     return () => clearTimeout(timer);
-  }, [power]);
+  }, [power, onPowerAnimationFinished]);
 
   const handleAnimationEnd = (event: React.AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) {
@@ -57,11 +71,7 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
-    dispatchPower({ type: 'animationFinished' });
-  };
-
-  const pressPowerButton = () => {
-    dispatchPower({ type: 'powerButtonPressed', reducedMotion: prefersReducedMotion() });
+    onPowerAnimationFinished();
   };
 
   let contentClassName = 'relative z-10 w-full h-full flex flex-col crt-flicker';
@@ -85,9 +95,9 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
   }
 
   return (
-    <div className="w-full h-dvh bg-[#050505] flex items-center justify-center md:p-2 overflow-clip">
+    <>
       {/* MONITOR CHASSIS */}
-      <div className="relative w-full h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-clip">
+      <div className="relative flex-1 min-w-0 h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-clip">
         {/* Chassis Texture & Lighting */}
         <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('/noise.svg')] mix-blend-overlay"></div>
         <div className="absolute inset-0 pointer-events-none shadow-[inset_2px_2px_5px_rgba(255,255,255,0.1),inset_-2px_-2px_10px_rgba(0,0,0,0.5)] rounded-[inherit]"></div>
@@ -114,8 +124,15 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
               {children}
             </div>
 
-            {power === 'booting' && (
-              <BootScreen onFinished={() => dispatchPower({ type: 'bootFinished' })} />
+            {power === 'booting' && <BootScreen onFinished={onBootFinished} />}
+
+            {dosVisible && (
+              <DosPrompt
+                diskInserted={diskInserted}
+                focusSignal={dosFocusSignal}
+                onDriveRead={onDriveRead}
+                onBoot={onBootPortfolio}
+              />
             )}
           </div>
 
@@ -144,7 +161,7 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
             type="button"
             aria-label={powerButtonLabel}
             className="relative flex items-center gap-2 p-2 -m-2 min-w-8 min-h-8 cursor-pointer"
-            onClick={pressPowerButton}
+            onClick={onPowerButtonPressed}
           >
             <span className={powerLightClassName}></span>
             <span className="text-[8px] md:text-[10px] text-[#666] font-sans font-bold tracking-[0.2em] drop-shadow-[0_1px_0_rgba(255,255,255,0.1)]">
@@ -162,6 +179,6 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
