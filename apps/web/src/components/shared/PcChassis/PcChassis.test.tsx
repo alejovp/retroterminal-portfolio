@@ -1,0 +1,121 @@
+import { render, screen } from '@tests/test-utils';
+import { describe, expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PcChassis } from './PcChassis';
+
+const defaultProps = {
+  diskInserted: true,
+  driveBusy: false,
+  hardDiskBusy: false,
+  driveClickable: true,
+  onDriveClick: () => {},
+};
+
+const stylesheet = readFileSync(join(import.meta.dir, 'pc-chassis.css'), 'utf8');
+
+describe('PcChassis', () => {
+  test('names drive A by what it does', () => {
+    const { rerender } = render(
+      <PcChassis
+        {...defaultProps}
+        diskInserted
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Eject portfolio disk' })).toBeInTheDocument();
+
+    rerender(
+      <PcChassis
+        {...defaultProps}
+        diskInserted={false}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Insert portfolio disk' })).toBeInTheDocument();
+  });
+
+  test('calls onDriveClick', async () => {
+    const onDriveClick = mock(() => {});
+    const { user } = render(
+      <PcChassis
+        {...defaultProps}
+        onDriveClick={onDriveClick}
+      />,
+    );
+
+    await user.click(screen.getByRole('button'));
+
+    expect(onDriveClick).toHaveBeenCalledTimes(1);
+  });
+
+  test("disables the drive when it can't be clicked", () => {
+    render(
+      <PcChassis
+        {...defaultProps}
+        driveClickable={false}
+      />,
+    );
+
+    expect(screen.getByRole('button')).toBeDisabled();
+  });
+
+  test('shows the state in data attributes', () => {
+    const { container, rerender } = render(<PcChassis {...defaultProps} />);
+    const hardDisk = container.querySelector('.pc-hard-disk');
+
+    expect(screen.getByRole('button')).toHaveAttribute('data-disk', 'in');
+    expect(screen.getByRole('button')).not.toHaveAttribute('data-busy');
+    expect(hardDisk).not.toHaveAttribute('data-busy');
+
+    rerender(
+      <PcChassis
+        {...defaultProps}
+        diskInserted={false}
+        driveBusy
+        hardDiskBusy
+      />,
+    );
+
+    expect(screen.getByRole('button')).toHaveAttribute('data-disk', 'out');
+    expect(screen.getByRole('button')).toHaveAttribute('data-busy');
+    expect(hardDisk).toHaveAttribute('data-busy');
+  });
+
+  test('hides everything but drive A from assistive tech', () => {
+    const { container } = render(<PcChassis {...defaultProps} />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+
+    for (const selector of [
+      '.pc-controls',
+      '.pc-hard-disk',
+      '.pc-drive-b',
+      '.pc-ventilation',
+      '.pc-badge',
+    ]) {
+      const element = container.querySelector(selector);
+
+      expect(element).not.toBeNull();
+      expect(element?.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+
+    expect(screen.getByRole('button').closest('[aria-hidden="true"]')).toBeNull();
+  });
+
+  test('shows only on wide, tall windows', () => {
+    const baseRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis {'));
+
+    expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 760px)');
+    expect(baseRule.slice(0, baseRule.indexOf('}'))).toContain('display: none;');
+  });
+
+  test('moves only under no-preference', () => {
+    const motionStart = stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)');
+    const motionDeclaration = /^\s*(transition|animation)[\w-]*:/m;
+
+    expect(motionStart).toBeGreaterThan(-1);
+    expect(stylesheet.slice(0, motionStart)).not.toMatch(motionDeclaration);
+    expect(stylesheet.slice(motionStart)).toMatch(motionDeclaration);
+  });
+});
