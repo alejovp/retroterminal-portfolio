@@ -1,5 +1,5 @@
 :root {
-  --monitor-max-width: 1200px;
+  --monitor-max-width: 1300px;
   --pc-case-min-width: 400px;
   --pc-case-max-width: 500px;
   --chassis-body: #222;
@@ -32,4 +32,19 @@
   pointer-events: none;
   border-radius: inherit;
   box-shadow: var(--chassis-bevel);
+}
+
+.chassis-label {
+  color: #666;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+}
+
+@media (min-width: 768px) {
+  .chassis-label {
+    font-size: 10px;
+  }
 }

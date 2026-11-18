@@ -46,41 +46,28 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         className="pc-controls"
         aria-hidden="true"
       >
-        <div className="pc-power-group">
-          <span className="pc-lamp pc-lamp-green" />
+        <div className="pc-switches">
+          <div className="pc-power-group">
+            <span className="pc-lamp pc-lamp-green" />
+            <span className="pc-button-cell">
+              <span className="pc-power-button" />
+              <span className="chassis-label">PWR</span>
+            </span>
+          </div>
           <span className="pc-button-cell">
-            <span className="pc-power-button" />
-            <span className="pc-label">PWR</span>
+            <span className="pc-button" />
+            <span className="chassis-label">RESET</span>
           </span>
         </div>
         <div className="pc-jacks">
           <span className="pc-button-cell">
             <span className="pc-jack" />
-            <span className="pc-label">PHONES</span>
+            <span className="chassis-label">PHONES</span>
           </span>
           <span className="pc-button-cell">
             <span className="pc-jack" />
-            <span className="pc-label">MIC</span>
+            <span className="chassis-label">MIC</span>
           </span>
-        </div>
-        <div className="pc-panel-group">
-          <div className="pc-buttons-row">
-            <span className="pc-button-cell">
-              <span className="pc-button" />
-              <span className="pc-label">RESET</span>
-            </span>
-            <span className="pc-turbo-switch">
-              <span className="pc-lamp pc-lamp-amber" />
-              <span className="pc-button-cell">
-                <span className="pc-button" />
-                <span className="pc-label">TURBO</span>
-              </span>
-            </span>
-          </div>
-          <div className="pc-lamps-row">
-            <span className="pc-lamp pc-lamp-amber pc-hdd-lamp" />
-            <span className="pc-label">HDD</span>
-          </div>
         </div>
       </div>
 
@@ -132,12 +119,6 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         className="pc-ventilation"
         aria-hidden="true"
       />
-      <div
-        className="pc-badge pc-label"
-        aria-hidden="true"
-      >
-        AVP-2026
-      </div>
     </aside>
   );
 };

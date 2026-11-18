@@ -93,13 +93,7 @@ describe('PcChassis', () => {
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
-    for (const selector of [
-      '.pc-controls',
-      '.pc-hard-disk',
-      '.pc-drive-b',
-      '.pc-ventilation',
-      '.pc-badge',
-    ]) {
+    for (const selector of ['.pc-controls', '.pc-hard-disk', '.pc-drive-b', '.pc-ventilation']) {
       const element = container.querySelector(selector);
 
       expect(element).not.toBeNull();
@@ -153,32 +147,63 @@ describe('PcChassis', () => {
     expect(inRule.slice(0, inRule.indexOf('}'))).toContain('background: #c41a0e;');
   });
 
-  test('groups the power light, button and PWR label apart from RESET and TURBO, with every label styled like the monitor PWR', () => {
-    const { container } = render(<PcChassis {...defaultProps} />);
-    const powerGroup = container.querySelector('.pc-power-group');
-    const labelRule = stylesheet.slice(stylesheet.indexOf('.pc-label {'));
-    const labelDeclarations = labelRule.slice(0, labelRule.indexOf('}'));
-
-    expect(powerGroup?.firstElementChild).toHaveClass('pc-lamp-green');
-    expect(powerGroup?.querySelector('.pc-power-button')).not.toBeNull();
-    expect(powerGroup).toHaveTextContent('PWR');
-    expect(container.querySelector('.pc-panel-group')).not.toContainElement(
-      container.querySelector('.pc-power-button') as HTMLElement,
-    );
-    expect(container.querySelector('.pc-badge')).toHaveClass('pc-label');
-    expect(labelDeclarations).toContain('color: #666;');
-    expect(labelDeclarations).toContain('font-size: 10px;');
-    expect(labelDeclarations).toContain('letter-spacing: 0.2em;');
-  });
-
-  test('has two audio jacks between the power group and the RESET and TURBO buttons', () => {
+  test('lines up PWR and RESET in one row on the left, power light beside PWR', () => {
     const { container } = render(<PcChassis {...defaultProps} />);
     const controls = container.querySelector('.pc-controls');
+    const switches = container.querySelector('.pc-switches');
+    const powerGroup = container.querySelector('.pc-power-group');
+
+    expect(controls?.firstElementChild).toBe(switches);
+    expect(switches?.firstElementChild).toBe(powerGroup);
+    expect(powerGroup?.firstElementChild).toHaveClass('pc-lamp-green');
+    expect(powerGroup?.querySelector('.pc-power-button')).not.toBeNull();
+    expect(switches).toHaveTextContent('PWRRESET');
+  });
+
+  test('puts the two audio jacks at the right end of the controls', () => {
+    const { container } = render(<PcChassis {...defaultProps} />);
     const jacks = container.querySelector('.pc-jacks');
 
-    expect(controls?.children[1]).toHaveClass('pc-jacks');
+    expect(container.querySelector('.pc-controls')?.lastElementChild).toBe(jacks);
     expect(jacks?.querySelectorAll('.pc-jack')).toHaveLength(2);
     expect(jacks).toHaveTextContent('PHONES');
     expect(jacks).toHaveTextContent('MIC');
+  });
+
+  test('centres every button, light and jack on the PWR button height', () => {
+    expect(stylesheet).toContain('--pc-key-height: 26px;');
+    expect(stylesheet).toContain('height: var(--pc-key-height);');
+    expect(stylesheet).toContain('grid-template-rows: var(--pc-key-height) auto;');
+  });
+
+  test('keeps the only disk activity light on the hard disk bay', () => {
+    const { container } = render(<PcChassis {...defaultProps} />);
+
+    expect(screen.queryByText('HDD')).toBeNull();
+    expect(container.querySelectorAll('.pc-controls .pc-lamp')).toHaveLength(1);
+    expect(container.querySelector('.pc-hard-disk .pc-lamp-amber')).not.toBeNull();
+  });
+
+  test('sizes every light from the case root, so the hard disk bay light is drawn too', () => {
+    const caseRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis {'));
+    const caseDeclarations = caseRule.slice(0, caseRule.indexOf('}'));
+
+    expect(caseDeclarations).toContain('--pc-lamp-size: 6px;');
+    expect(caseDeclarations).toContain('--pc-key-height: 26px;');
+  });
+
+  test('has no TURBO button and leaves the AVP-2026 badge to the monitor', () => {
+    render(<PcChassis {...defaultProps} />);
+
+    expect(screen.queryByText('TURBO')).toBeNull();
+    expect(screen.queryByText('AVP-2026')).toBeNull();
+  });
+
+  test('styles every case label with the shared chassis label', () => {
+    render(<PcChassis {...defaultProps} />);
+
+    for (const label of ['PWR', 'RESET', 'PHONES', 'MIC']) {
+      expect(screen.getByText(label)).toHaveClass('chassis-label');
+    }
   });
 });

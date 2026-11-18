@@ -30,14 +30,20 @@ describe('page load', () => {
     expect(existsSync(join(root, 'public', href!))).toBe(true);
   });
 
-  test('monitor chassis is capped at 1200px wide, centered on the black background', () => {
+  test('monitor chassis is capped at 1300px wide, centered on the black background', () => {
     const chassis = monitorChassisSource.match(
       /{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/,
     )?.[1];
     expect(chassis).toBeDefined();
     expect(chassis).toContain('monitor-chassis');
-    expect(chassisShellCss).toContain('--monitor-max-width: 1200px;');
+    expect(chassisShellCss).toContain('--monitor-max-width: 1300px;');
     expect(monitorChassisCss).toContain('max-width: var(--monitor-max-width);');
+  });
+
+  test('monitor PWR and AVP-2026 labels share the chassis label size', () => {
+    expect(monitorChassisSource).toMatch(/<span className="chassis-label">\s*PWR/);
+    expect(monitorChassisSource).toMatch(/<div className="chassis-label">\s*AVP-2026/);
+    expect(chassisShellCss).toContain('.chassis-label {');
   });
 
   test('uses the local noise texture', () => {

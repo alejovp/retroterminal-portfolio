@@ -26,8 +26,8 @@ small game for curious visitors that fits that story.
 - Goals: a case that reads as the same set as the monitor; drives that look like real 5.25"
   half-height drives with a turning lever; DOS messages and commands that are period-correct;
   visitors never lose the page they were on or their chat.
-- Non-goals: the case on narrow windows, tablets or phones; a full DOS emulator; working POWER,
-  RESET or TURBO buttons on the case; sound.
+- Non-goals: the case on narrow windows, tablets or phones; a full DOS emulator; working POWER or
+  RESET buttons on the case; sound.
 - Anti-goals: a visitor stuck on the DOS screen with no way back; the monitor shrinking on
   laptops; the page content unmounting (scroll position, chat or form state lost); inline styles.
 
@@ -46,15 +46,15 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 - `Chassis` replaces `MonitorChassis` in `routes/__root.tsx` and takes over the outer wrapper
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
-  (up to 1200px wide) and `PcChassis` (400px to 500px wide, full height, same top and bottom as
+  (up to 1300px wide) and `PcChassis` (400px to 500px wide, full height, same top and bottom as
   the monitor, gap about 12px), centered together; any width left over is the black background.
-  Both shrink in proportion when the window is narrower than 1200 + 500 px, and the case stays
+  Both shrink in proportion when the window is narrower than 1300 + 500 px, and the case stays
   at least 400px.
 - When the window gets shorter, the ventilation grille shrinks first; only the grille changes
   height. `PcChassis` shows only when the window is at least 1440px wide and 680px tall
   (`(min-width: 1440px) and (min-height: 680px)`; the whole case is `hidden` otherwise). Below
-  that the page looks exactly as today. The case's fixed parts (controls, the cage at 500px wide, badge, padding: about
-  583px) plus a ventilation grille of at least 80px fit in 680px;
+  that the page looks exactly as today. The case's fixed parts (controls, the cage at 500px wide, padding: about
+  543px) plus a ventilation grille of at least 80px fit in 680px;
   on taller windows the grille grows to fill the extra height. The same query, read with
   `matchMedia` in `Chassis`, drives the "case hidden" rule under Machine state.
 - DOM order: the monitor first, then the case, so Tab reaches the monitor's PWR button before
@@ -65,16 +65,20 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 Finish matches the monitor: `#222` plastic, the `noise.svg` texture, the monitor's bevel
 shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 
-1. Controls, laid out like a period front panel in two groups spaced apart: on the left, the
-   green power light (lit) and a large square power push button with `PWR` under it; in the
-   middle, two round audio jacks labelled `PHONES` and `MIC`; on the right, the small RESET and TURBO buttons with their labels under them (the amber TURBO light, lit, just left of the TURBO button), and below them the HDD light (amber, flickers while the screen is `booting`). Buttons
+1. Controls, laid out like a period front panel in one row: on the left, the green power
+   light (lit) and a large square power push button with `PWR` under it, then, after a little
+   extra space, the small RESET button (no TURBO button or light); at the right end,
+   two round audio jacks labelled `PHONES` and `MIC`. Every button, light and jack is centred on
+   the PWR button's height (`--pc-key-height`), so all labels sit on one line under them. Buttons
    sit in a dark bezel ring. Decorative only: `aria-hidden`, not buttons. Every case label
-   except the hard disk bay's (PWR, RESET, TURBO, HDD, the badge) uses the monitor's PWR label
-   style: `#666`, bold sans, 10px, 0.2em letter spacing, a faint light drop shadow.
+   except the hard disk bay's (PWR, RESET, PHONES, MIC), and the
+   monitor's PWR and `AVP-2026`, use the shared `.chassis-label` style from
+   `Chassis/chassis-shell.css`: `#666`, bold sans, 10px (8px below 768px), 0.2em letter
+   spacing, a faint light drop shadow.
 2. Drive cage: a dark rectangular frame set slightly into the case (inset shadow, thin light
    bottom edge), holding three bays of the same width, stacked edge to edge with thin seams,
    flush with the cage:
-   - Hard disk bay: 3.5:1, `HARD DISK` label, amber activity light (flickers with HDD), a
+   - Hard disk bay: 3.5:1, `HARD DISK` label, amber activity light, the case's only disk light (flickers while the screen is `booting`), a
      grille, `40 MB`.
    - Drive A and drive B: 5.25" half-height faces, 3.5:1. Matte black bezel; red LED top
      left (dark when the drive is empty, lit while the disk is in, brightest while the drive is
@@ -85,10 +89,10 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
      pivots on its top-left end: open = lying flat across the top of the pocket, closed =
      turned 90° clockwise so it hangs down the left side of the pocket across the slot.
      Drive A is closed with the disk in, open with it out. Drive B is always open and empty.
-3. Ventilation grille: fills the height left between the cage and the badge and is the only
+3. Ventilation grille: fills the height left between the cage and the bottom of the case
+   (no badge; `AVP-2026` is only on the monitor) and is the only
    part that shrinks on shorter windows, never below 80px (the case hides before that, see
    Layout).
-4. `AVP-2026` badge at the bottom.
 
 Disk: a dark gray jacket (grayer than the black bezel, so it stands out). Ejected, it is
 shaded darkest where it leaves the slot and lighter towards the viewer. While it is in, its
@@ -170,8 +174,9 @@ Replace and strike any key when ready
 C:\>_
 ```
 
-and, under the prompt area, a dim hint line: `TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE,
-THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT` while the disk is out, and the same without
+and, under the prompt area, a dim hint line led by a pixel light bulb icon (amber, in place of a
+`TIP:` label; screen readers hear "Tip:"): `INSERT THE DISK, TYPE "A:" AND PRESS ENTER TO
+CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT` (both commands in double quotes) while the disk is out, and the same without
 `INSERT THE DISK,` while it is in (for example after the case hid and the
 disk went back in).
 

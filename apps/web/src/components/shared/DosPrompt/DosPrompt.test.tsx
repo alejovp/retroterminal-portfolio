@@ -39,7 +39,7 @@ describe('DosPrompt', () => {
     expect(screen.getByText('C:\\>')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+        'INSERT THE DISK, TYPE "A:" AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT',
       ),
     ).toBeInTheDocument();
   });
@@ -49,16 +49,26 @@ describe('DosPrompt', () => {
 
     expect(
       screen.getByText(
-        'TIP: TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+        'TYPE "A:" AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('starts the hint with a bulb icon instead of a TIP: label', () => {
+    renderPrompt();
+
+    const icon = screen.getByTestId('dos-hint-icon');
+
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon.parentElement?.firstElementChild).toBe(icon);
+    expect(icon.parentElement).not.toHaveTextContent('TIP:');
   });
 
   it('describes the input with the hint', () => {
     const { input } = renderPrompt();
 
     expect(input).toHaveAccessibleDescription(
-      'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+      'Tip: INSERT THE DISK, TYPE "A:" AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT',
     );
   });
 

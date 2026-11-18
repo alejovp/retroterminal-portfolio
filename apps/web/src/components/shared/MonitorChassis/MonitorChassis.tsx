@@ -168,18 +168,14 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
             onClick={onPowerButtonPressed}
           >
             <span className={powerLightClassName}></span>
-            <span className="text-[8px] md:text-[10px] text-[#666] font-sans font-bold tracking-[0.2em] drop-shadow-[0_1px_0_rgba(255,255,255,0.1)]">
-              PWR
-            </span>
+            <span className="chassis-label">PWR</span>
           </button>
         </div>
 
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 md:bottom-8 z-50">
           <div className="flex flex-col items-center">
             <div className="w-16 h-0.5 bg-[#1a1a1a] mt-1"></div>
-            <div className="text-[#555] text-[10px] md:text-sm font-bold font-sans tracking-[0.4em] drop-shadow-[0_1px_0_rgba(255,255,255,0.1)] shadow-black">
-              AVP-2026
-            </div>
+            <div className="chassis-label">AVP-2026</div>
           </div>
         </div>
       </div>

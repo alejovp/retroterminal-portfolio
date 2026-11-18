@@ -313,7 +313,7 @@ describe('Chassis', () => {
 
     expect(
       screen.getByText(
-        'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+        'INSERT THE DISK, TYPE "A:" AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT',
       ),
     ).toBeInTheDocument();
 
@@ -321,7 +321,7 @@ describe('Chassis', () => {
 
     expect(
       screen.getByText(
-        'TIP: TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+        'TYPE "A:" AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT',
       ),
     ).toBeInTheDocument();
     expect(ejectButton()).toBeInTheDocument();
