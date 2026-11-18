@@ -85,16 +85,16 @@ export const MonitorChassis: React.FC<{ children: React.ReactNode }> = ({ childr
   }
 
   return (
-    <div className="w-full h-dvh bg-[#050505] flex items-center justify-center md:p-2 overflow-hidden">
+    <div className="w-full h-dvh bg-[#050505] flex items-center justify-center md:p-2 overflow-clip">
       {/* MONITOR CHASSIS */}
-      <div className="relative w-full h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden">
+      <div className="relative w-full h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-clip">
         {/* Chassis Texture & Lighting */}
         <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('/noise.svg')] mix-blend-overlay"></div>
         <div className="absolute inset-0 pointer-events-none shadow-[inset_2px_2px_5px_rgba(255,255,255,0.1),inset_-2px_-2px_10px_rgba(0,0,0,0.5)] rounded-[inherit]"></div>
 
         {/* SCREEN APERTURE */}
         <div
-          className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-hidden shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] border-[#151515]"
+          className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-clip shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] border-[#151515]"
           data-power={power}
         >
           <div
