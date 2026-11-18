@@ -22,12 +22,12 @@ describe('page load', () => {
     expect(existsSync(join(root, 'public', href!))).toBe(true);
   });
 
-  test('monitor chassis is capped at 1000px wide, centered on the black background', () => {
+  test('monitor chassis is capped at 1200px wide, centered on the black background', () => {
     const chassis = monitorChassisSource.match(
       /{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/,
     )?.[1];
     expect(chassis).toBeDefined();
-    expect(chassis).toContain('max-w-[1000px]');
+    expect(chassis).toContain('max-w-[1200px]');
   });
 
   test('uses the local noise texture', () => {

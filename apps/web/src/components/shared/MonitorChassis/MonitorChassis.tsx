@@ -99,7 +99,7 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
   return (
     <>
       {/* MONITOR CHASSIS */}
-      <div className="relative flex-[1_1_1000px] min-w-0 max-w-[1000px] h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-clip">
+      <div className="relative flex-[1_1_1200px] min-w-0 max-w-[1200px] h-full bg-[#222] md:rounded-[40px] shadow-[0_0_0_2px_#111,0_20px_50px_rgba(0,0,0,0.5)] flex flex-col overflow-clip">
         {/* Chassis Texture & Lighting */}
         <div className="absolute inset-0 pointer-events-none opacity-20 bg-[url('/noise.svg')] mix-blend-overlay"></div>
         <div className="absolute inset-0 pointer-events-none shadow-[inset_2px_2px_5px_rgba(255,255,255,0.1),inset_-2px_-2px_10px_rgba(0,0,0,0.5)] rounded-[inherit]"></div>

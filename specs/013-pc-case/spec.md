@@ -46,9 +46,9 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 - `Chassis` replaces `MonitorChassis` in `routes/__root.tsx` and takes over the outer wrapper
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
-  (up to 1000px wide) and `PcChassis` (400px to 500px wide, full height, same top and bottom as
+  (up to 1200px wide) and `PcChassis` (400px to 500px wide, full height, same top and bottom as
   the monitor, gap about 12px), centered together; any width left over is the black background.
-  Both shrink in proportion when the window is narrower than 1000 + 500 px, and the case stays
+  Both shrink in proportion when the window is narrower than 1200 + 500 px, and the case stays
   at least 400px.
 - When the window gets shorter, the ventilation grille shrinks first; only the grille changes
   height. `PcChassis` shows only when the window is at least 1440px wide and 680px tall
