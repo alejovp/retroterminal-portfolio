@@ -48,11 +48,12 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
   (fills the remaining width) and `PcChassis` (fixed width, 320px, full height, same top and
   bottom as the monitor, gap about 12px).
-- `PcChassis` shows only when the window is at least 1440px wide and 600px tall
-  (`(min-width: 1440px) and (min-height: 600px)`; `hidden` otherwise). Below that the page looks
-  exactly as today. The case's fixed parts (controls about 70px, cage about 280px, badge about
-  30px) fit in 600px; the ventilation grille takes whatever height is left and may shrink to
-  nothing. The same query, read with `matchMedia` in `Chassis`, drives the "case hidden" rule
+- `PcChassis` shows only when the window is tall enough for the whole case: at least 1440px
+  wide and 760px tall (`(min-width: 1440px) and (min-height: 760px)`; the whole case is `hidden`
+  otherwise, never squeezed). Below that the page looks exactly as today. The case's fixed parts
+  (controls about 70px, cage about 280px, badge about 30px, padding) plus a ventilation grille of
+  at least about 240px fit in 760px; on taller windows the grille grows to fill the extra
+  height. The same query, read with `matchMedia` in `Chassis`, drives the "case hidden" rule
   under Machine state.
 - DOM order: the monitor first, then the case, so Tab reaches the monitor's PWR button before
   drive A.
@@ -77,7 +78,8 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
      pivots on its top-left end: open = lying flat across the top of the pocket, closed =
      turned 90° clockwise so it hangs down the left side of the pocket across the slot.
      Drive A is closed with the disk in, open with it out. Drive B is always open and empty.
-3. Ventilation grille: fills the height left between the cage and the badge.
+3. Ventilation grille: fills the height left between the cage and the badge, never less than
+   about 240px (the case hides before that, see Layout).
 4. `AVP-2026` badge at the bottom.
 
 Ejected disk: the black jacket hangs out of drive A's slot towards the viewer (drawn going down
