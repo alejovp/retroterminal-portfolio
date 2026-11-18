@@ -46,12 +46,12 @@ describe('CRT effects', () => {
     expect(scanlineKeyframes).toMatch(/50%,\s*100% \{\s*transform: translateY\(100px\);/);
   });
 
-  test('draws the scanline as an 80px dark band with an 18% black shade', () => {
+  test('draws the scanline as an 80px dark amber band at 18%', () => {
     const scanlineRule = css.match(/^\.scanline \{[^}]*\}/m)?.[0] ?? '';
     const bandRule = css.match(/^\.scanline::after \{[^}]*\}/m)?.[0] ?? '';
 
     expect(bandRule).toContain('height: 80px;');
-    expect(bandRule).toContain('rgba(0, 0, 0, 0.18)');
+    expect(bandRule).toContain('rgba(90, 55, 0, 0.18)');
     expect(bandRule).not.toContain('rgba(255, 176, 0');
     expect(scanlineRule).not.toMatch(/^\s*opacity:/m);
     expect(bandRule).not.toMatch(/^\s*opacity:/m);
@@ -60,8 +60,8 @@ describe('CRT effects', () => {
   test('darkens and softens the picture only inside the band, with faded edges', () => {
     const bandRule = css.match(/^\.scanline::after \{[^}]*\}/m)?.[0] ?? '';
 
-    expect(bandRule).toContain('-webkit-backdrop-filter: brightness(0.85) blur(0.3px);');
-    expect(bandRule).toContain('backdrop-filter: brightness(0.85) blur(0.3px);');
+    expect(bandRule).toContain('-webkit-backdrop-filter: brightness(0.93) blur(0.3px);');
+    expect(bandRule).toContain('backdrop-filter: brightness(0.93) blur(0.3px);');
     expect(bandRule).toMatch(
       /mask-image: linear-gradient\(to bottom, transparent 0%, black 50%, transparent 100%\);/,
     );
