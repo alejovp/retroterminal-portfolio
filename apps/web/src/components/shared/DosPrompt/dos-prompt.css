@@ -1,0 +1,42 @@
+.dos-line {
+  white-space: pre;
+  min-height: 1lh;
+}
+
+.dos-prompt-row {
+  display: flex;
+  white-space: pre;
+}
+
+.dos-prompt-row[data-waiting="true"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dos-input {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: transparent;
+}
+
+.dos-cursor::after {
+  content: "\2588";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dos-cursor::after {
+    animation: dos-cursor-blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes dos-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,153 @@
+import React from 'react';
+import { describe, expect, it, mock } from 'bun:test';
+import { render, screen } from '@tests/test-utils';
+import { dosErrorLines } from '@/services/dos-shell';
+import { DosPrompt } from './DosPrompt';
+
+function renderPrompt(options: { diskInserted?: boolean; focusSignal?: number } = {}) {
+  const onDriveRead = mock(() => {});
+  const onBoot = mock(() => {});
+  const props = {
+    diskInserted: options.diskInserted ?? false,
+    focusSignal: options.focusSignal ?? 0,
+    onDriveRead,
+    onBoot,
+  };
+  const result = render(<DosPrompt {...props} />);
+
+  return {
+    ...result,
+    props,
+    onDriveRead,
+    onBoot,
+    input: screen.getByRole('textbox', { name: 'DOS command' }),
+  };
+}
+
+describe('DosPrompt', () => {
+  it('shows the disk error, the prompt and the hint', () => {
+    renderPrompt();
+
+    const log = screen.getByRole('log');
+
+    for (const line of dosErrorLines) {
+      expect(log).toHaveTextContent(line);
+    }
+
+    expect(screen.getByText('C:\\>')).toBeInTheDocument();
+    expect(screen.getByText('INSERT DISK · TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+  });
+
+  it('shows the short hint while the disk is in', () => {
+    renderPrompt({ diskInserted: true });
+
+    expect(screen.getByText('TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+  });
+
+  it('focuses the input on mount, on a new focus signal and on a click', async () => {
+    const { input, rerender, props, user } = renderPrompt();
+
+    expect(input).toHaveFocus();
+
+    input.blur();
+    rerender(
+      <DosPrompt
+        {...props}
+        focusSignal={1}
+      />,
+    );
+
+    expect(input).toHaveFocus();
+
+    input.blur();
+    await user.click(screen.getByRole('log'));
+
+    expect(input).toHaveFocus();
+  });
+
+  it('echoes the line and the output', async () => {
+    const { input, user, onDriveRead } = renderPrompt({ diskInserted: true });
+
+    await user.type(input, 'A:{Enter}');
+
+    expect(screen.getByRole('log')).toHaveTextContent('C:\\>A:');
+    expect(screen.getByText('A:\\>')).toBeInTheDocument();
+    expect(input).toHaveValue('');
+    expect(onDriveRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks Abort, Retry, Fail? and takes one key', async () => {
+    const { input, user, onDriveRead, rerender, props } = renderPrompt();
+
+    await user.type(input, 'A:{Enter}');
+
+    const log = screen.getByRole('log');
+    const promptRow = screen.getByTestId('dos-prompt-row');
+
+    expect(log).toHaveTextContent('Abort, Retry, Fail?');
+    expect(promptRow).toHaveAttribute('data-waiting', 'true');
+
+    const lineCount = log.children.length;
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('x');
+
+    expect(log.children.length).toBe(lineCount);
+    expect(input).toHaveValue('');
+    expect(promptRow).toHaveAttribute('data-waiting', 'true');
+
+    rerender(
+      <DosPrompt
+        {...props}
+        diskInserted
+      />,
+    );
+    await user.keyboard('r');
+
+    expect(log).toHaveTextContent('Abort, Retry, Fail?r');
+    expect(screen.getByText('A:\\>')).toBeInTheDocument();
+    expect(promptRow).toHaveAttribute('data-waiting', 'false');
+    expect(onDriveRead).toHaveBeenCalledTimes(2);
+  });
+
+  it('boots from drive A', async () => {
+    const { input, user, onBoot } = renderPrompt({ diskInserted: true });
+
+    await user.type(input, 'A:{Enter}');
+    await user.type(input, 'PORTFOLIO{Enter}');
+
+    expect(onBoot).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the screen', async () => {
+    const { input, user } = renderPrompt();
+
+    await user.type(input, 'CLS{Enter}');
+
+    const log = screen.getByRole('log');
+
+    expect(log).not.toHaveTextContent(dosErrorLines[0]);
+    expect(log.children.length).toBe(0);
+    expect(screen.getByText('C:\\>')).toBeInTheDocument();
+  });
+
+  it('keeps the last 200 lines', async () => {
+    const { input, user } = renderPrompt();
+
+    await user.type(input, '{Enter>210/}');
+
+    const log = screen.getByRole('log');
+
+    expect(log).not.toHaveTextContent(dosErrorLines[0]);
+    expect(log.children.length).toBe(200);
+  });
+
+  it('turns off browser helpers on the input', () => {
+    const { input } = renderPrompt();
+
+    expect(input).toHaveAttribute('maxlength', '127');
+    expect(input).toHaveAttribute('autocomplete', 'off');
+    expect(input).toHaveAttribute('spellcheck', 'false');
+    expect(input).toHaveAttribute('autocapitalize', 'off');
+  });
+});

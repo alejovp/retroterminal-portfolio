@@ -1,0 +1,156 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  answerDriveNotReady,
+  dosCommandMaxLength,
+  dosErrorLines,
+  dosPromptText,
+  dosScrollbackLimit,
+  initialDosShellState,
+  runDosCommand,
+} from '@/services/dos-shell';
+import type { DosShellResult, DosShellState } from '@/services/dos-shell';
+import './dos-prompt.css';
+
+export interface DosPromptProps {
+  diskInserted: boolean;
+  focusSignal: number;
+  onDriveRead: () => void;
+  onBoot: () => void;
+}
+
+const startingLines = [...dosErrorLines, ''];
+
+function keepNewestLines(lines: string[]): string[] {
+  return lines.slice(-dosScrollbackLimit);
+}
+
+export const DosPrompt: React.FC<DosPromptProps> = ({
+  diskInserted,
+  focusSignal,
+  onDriveRead,
+  onBoot,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [shellState, setShellState] = useState<DosShellState>(initialDosShellState);
+  const [lines, setLines] = useState<string[]>(startingLines);
+  const [inputValue, setInputValue] = useState('');
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [focusSignal]);
+
+  const reportResult = (result: DosShellResult) => {
+    if (result.readsDriveA) {
+      onDriveRead();
+    }
+
+    if (result.effect === 'boot') {
+      onBoot();
+    }
+  };
+
+  const runTypedLine = () => {
+    const echoLine = `${dosPromptText(shellState.drive)}${inputValue}`;
+    const result = runDosCommand(shellState, inputValue, diskInserted);
+
+    if (result.effect === 'clear') {
+      setLines([]);
+    } else {
+      setLines(keepNewestLines([...lines, echoLine, ...result.lines]));
+    }
+
+    setShellState(result.state);
+    setInputValue('');
+    reportResult(result);
+  };
+
+  const answerQuestion = (key: string) => {
+    const result = answerDriveNotReady(shellState, key, diskInserted);
+
+    if (result === null) {
+      return;
+    }
+
+    const answeredLines = [...lines];
+    const questionIndex = answeredLines.length - 1;
+
+    answeredLines[questionIndex] = `${answeredLines[questionIndex]}${key}`;
+
+    setLines(keepNewestLines([...answeredLines, ...result.lines]));
+    setShellState(result.state);
+    reportResult(result);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (shellState.pendingCommand !== null) {
+      event.preventDefault();
+      answerQuestion(event.key);
+
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      runTypedLine();
+    }
+  };
+
+  const waitingForAnswer = shellState.pendingCommand !== null;
+  let hint = 'INSERT DISK · TYPE A: THEN PORTFOLIO';
+
+  if (diskInserted) {
+    hint = 'TYPE A: THEN PORTFOLIO';
+  }
+
+  return (
+    <div
+      className="dos-prompt absolute inset-0 z-30 flex flex-col bg-[#0a0806] p-6 md:p-12 font-terminal text-lg md:text-2xl text-[#ffb000] cursor-text"
+      onClick={() => inputRef.current?.focus()}
+    >
+      <div className="dos-scroll flex-1 overflow-hidden">
+        <div
+          role="log"
+          className="dos-log"
+        >
+          {lines.map((line, lineIndex) => (
+            <p
+              key={lineIndex}
+              className="dos-line"
+            >
+              {line}
+            </p>
+          ))}
+        </div>
+
+        <div
+          className="dos-prompt-row"
+          data-testid="dos-prompt-row"
+          data-waiting={waitingForAnswer}
+        >
+          <span>{dosPromptText(shellState.drive)}</span>
+          <input
+            ref={inputRef}
+            className="dos-input"
+            type="text"
+            aria-label="DOS command"
+            value={inputValue}
+            size={inputValue.length + 1}
+            maxLength={dosCommandMaxLength}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(event) => setInputValue(event.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          <span
+            className="dos-cursor"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      <p className="dos-hint text-sm md:text-lg opacity-60">{hint}</p>
+    </div>
+  );
+};
