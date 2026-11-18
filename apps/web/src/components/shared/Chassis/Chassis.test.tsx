@@ -354,6 +354,9 @@ describe('Chassis', () => {
     expect(insertButton()).not.toHaveAttribute('data-busy');
 
     await user.click(insertButton());
+
+    expect(ejectButton()).not.toHaveAttribute('data-busy');
+
     await user.keyboard('A:{Enter}PORTFOLIO{Enter}');
 
     await waitFor(() => expect(aperture()).toHaveAttribute('data-power', 'booting'), {

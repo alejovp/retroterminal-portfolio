@@ -47,17 +47,67 @@
 
 .pc-controls {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 18px 12px;
   border-bottom: 1px solid #191919;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.pc-controls-row {
+.pc-power-group {
   display: flex;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pc-power-group > .pc-lamp {
+  margin-top: 10px;
+}
+
+.pc-power-button {
+  width: 34px;
+  height: 26px;
+  background: linear-gradient(#343434, #262626);
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px #141414,
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 3px 5px #000;
+}
+
+.pc-panel-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.pc-buttons-row {
+  display: flex;
+  gap: 18px;
+}
+
+.pc-button-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.pc-button {
+  width: 22px;
+  height: 12px;
+  background: linear-gradient(#303030, #242424);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 2px #141414,
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 3px #000;
+}
+
+.pc-lamps-row {
+  display: flex;
+  gap: 8px;
   align-items: center;
 }
 
@@ -67,32 +117,6 @@
   font-weight: 700;
   letter-spacing: 0.2em;
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
-}
-
-.pc-power-switch {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.pc-power-button {
-  width: 26px;
-  height: 18px;
-  background: #2c2c2c;
-  border-radius: 3px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.08),
-    0 2px 4px #000;
-}
-
-.pc-button {
-  width: 18px;
-  height: 12px;
-  background: #2c2c2c;
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.07),
-    0 2px 3px #000;
 }
 
 .pc-lamp {
@@ -374,7 +398,13 @@
   }
 
   .pc-drive-led {
-    transition: background 0.1s linear;
+    transition:
+      background 0.1s linear,
+      box-shadow 0.1s linear;
+  }
+
+  .pc-drive[data-disk="in"]:not([data-busy]) .pc-drive-led {
+    transition-delay: 0.5s;
   }
 
   .pc-chassis:has(.pc-hard-disk[data-busy]) .pc-hdd-lamp,

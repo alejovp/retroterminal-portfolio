@@ -63,11 +63,13 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 Finish matches the monitor: `#222` plastic, the `noise.svg` texture, the monitor's bevel
 shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 
-1. Controls: the power button with the green power light (lit) just left of it and no label,
-   then the RESET and TURBO buttons; below, a row of lights TURBO (amber, lit) and HDD (amber,
-   flickers while the screen is `booting`). Decorative only: `aria-hidden`, not buttons. Every
-   case label except the hard disk bay's (RESET, TURBO, HDD, the badge) uses the monitor's PWR
-   label style: `#666`, bold sans, 10px, 0.2em letter spacing, a faint light drop shadow.
+1. Controls, laid out like a period front panel in two groups spaced apart: on the left, the
+   green power light (lit) and a large square power push button with `PWR` under it; on the
+   right, the small RESET and TURBO buttons with their labels under them, and below them a row
+   of lights TURBO (amber, lit) and HDD (amber, flickers while the screen is `booting`). Buttons
+   sit in a dark bezel ring. Decorative only: `aria-hidden`, not buttons. Every case label
+   except the hard disk bay's (PWR, RESET, TURBO, HDD, the badge) uses the monitor's PWR label
+   style: `#666`, bold sans, 10px, 0.2em letter spacing, a faint light drop shadow.
 2. Drive cage: a dark rectangular frame set slightly into the case (inset shadow, thin light
    bottom edge), holding three bays of the same width, stacked edge to edge with thin seams,
    flush with the cage:
@@ -75,7 +77,8 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
      grille, `40 MB`.
    - Drive A and drive B: 5.25" half-height faces, 3.5:1. Matte black bezel; red LED top
      left (dark when the drive is empty, lit while the disk is in, brightest while the drive is
-     busy); a wide recessed slot across the middle; a fixed,
+     busy; both changes lag about 500 ms: after an eject it stays lit, after an insert it stays
+     dark, then it switches); a wide recessed slot across the middle; a fixed,
      sunken finger pocket in the centre (about a quarter of the bezel wide, from about 11% to
      92% of its height) with the slot running across it; one lever inside the pocket that
      pivots on its top-left end: open = lying flat across the top of the pocket, closed =
@@ -131,7 +134,8 @@ Transitions (today's power transitions stay as they are):
 | program `dos`, disk in | `PORTFOLIO` run | after the drive read (below), power `booting`, program `portfolio` and boot kind `warm`: `BootScreen` only, without the power-on flash (the screen is already on; only page load is a `cold` boot with the flash); with reduced motion straight to power `on` |
 | any, disk out | the case stops showing (window too narrow or short) | disk back in; program unchanged |
 
-Drive busy: `Chassis` owns the timer. An eject or insert lights the LED for about 500 ms. Every
+Drive busy: `Chassis` owns the timer. An eject lights the LED for about 500 ms (an insert does
+not; the steady lit state comes on after a 500 ms CSS transition delay instead). Every
 time the shell reads drive A (`A:`, `DIR` or `PORTFOLIO` on A:, a Retry, also when they fail with
 the disk out) `DosPrompt` calls `onDriveRead`, which lights it for about 500 ms too. A `boot`
 effect is reported with `onBoot`; `Chassis` lights the LED, waits about 500 ms, then boots only

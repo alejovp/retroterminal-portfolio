@@ -109,7 +109,10 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
     cancelPendingBoot();
     dispatchMachine({ type: 'driveClicked' });
-    flashDriveLight();
+
+    if (machineState.diskInserted) {
+      flashDriveLight();
+    }
 
     if (machineState.program === 'dos') {
       setDosFocusSignal((signal) => signal + 1);

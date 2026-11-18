@@ -45,21 +45,30 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         className="pc-controls"
         aria-hidden="true"
       >
-        <div className="pc-controls-row">
-          <span className="pc-power-switch">
-            <span className="pc-lamp pc-lamp-green" />
+        <div className="pc-power-group">
+          <span className="pc-lamp pc-lamp-green" />
+          <span className="pc-button-cell">
             <span className="pc-power-button" />
+            <span className="pc-label">PWR</span>
           </span>
-          <span className="pc-button" />
-          <span className="pc-label">RESET</span>
-          <span className="pc-button" />
-          <span className="pc-label">TURBO</span>
         </div>
-        <div className="pc-controls-row">
-          <span className="pc-lamp pc-lamp-amber" />
-          <span className="pc-label">TURBO</span>
-          <span className="pc-lamp pc-lamp-amber pc-hdd-lamp" />
-          <span className="pc-label">HDD</span>
+        <div className="pc-panel-group">
+          <div className="pc-buttons-row">
+            <span className="pc-button-cell">
+              <span className="pc-button" />
+              <span className="pc-label">RESET</span>
+            </span>
+            <span className="pc-button-cell">
+              <span className="pc-button" />
+              <span className="pc-label">TURBO</span>
+            </span>
+          </div>
+          <div className="pc-lamps-row">
+            <span className="pc-lamp pc-lamp-amber" />
+            <span className="pc-label">TURBO</span>
+            <span className="pc-lamp pc-lamp-amber pc-hdd-lamp" />
+            <span className="pc-label">HDD</span>
+          </div>
         </div>
       </div>
 

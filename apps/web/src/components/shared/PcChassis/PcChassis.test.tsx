@@ -153,15 +153,18 @@ describe('PcChassis', () => {
     expect(inRule.slice(0, inRule.indexOf('}'))).toContain('background: #c41a0e;');
   });
 
-  test('puts the power light beside the power button and styles every label like the monitor PWR', () => {
+  test('groups the power light, button and PWR label apart from RESET and TURBO, with every label styled like the monitor PWR', () => {
     const { container } = render(<PcChassis {...defaultProps} />);
-    const powerSwitch = container.querySelector('.pc-power-switch');
+    const powerGroup = container.querySelector('.pc-power-group');
     const labelRule = stylesheet.slice(stylesheet.indexOf('.pc-label {'));
     const labelDeclarations = labelRule.slice(0, labelRule.indexOf('}'));
 
-    expect(powerSwitch?.firstElementChild).toHaveClass('pc-lamp-green');
-    expect(powerSwitch?.lastElementChild).toHaveClass('pc-power-button');
-    expect(container.querySelector('.pc-controls')).not.toHaveTextContent('POWER');
+    expect(powerGroup?.firstElementChild).toHaveClass('pc-lamp-green');
+    expect(powerGroup?.querySelector('.pc-power-button')).not.toBeNull();
+    expect(powerGroup).toHaveTextContent('PWR');
+    expect(container.querySelector('.pc-panel-group')).not.toContainElement(
+      container.querySelector('.pc-power-button') as HTMLElement,
+    );
     expect(container.querySelector('.pc-badge')).toHaveClass('pc-label');
     expect(labelDeclarations).toContain('color: #666;');
     expect(labelDeclarations).toContain('font-size: 10px;');
