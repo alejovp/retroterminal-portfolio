@@ -63,9 +63,11 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 Finish matches the monitor: `#222` plastic, the `noise.svg` texture, the monitor's bevel
 shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 
-1. Controls: POWER, RESET and TURBO buttons, and a row of lights PWR (green, lit), TURBO
-   (amber, lit) and HDD (amber, flickers while the screen is `booting`). Decorative only:
-   `aria-hidden`, not buttons.
+1. Controls: the power button with the green power light (lit) just left of it and no label,
+   then the RESET and TURBO buttons; below, a row of lights TURBO (amber, lit) and HDD (amber,
+   flickers while the screen is `booting`). Decorative only: `aria-hidden`, not buttons. Every
+   case label except the hard disk bay's (RESET, TURBO, HDD, the badge) uses the monitor's PWR
+   label style: `#666`, bold sans, 10px, 0.2em letter spacing, a faint light drop shadow.
 2. Drive cage: a dark rectangular frame set slightly into the case (inset shadow, thin light
    bottom edge), holding three bays of the same width, stacked edge to edge with thin seams,
    flush with the cage:
@@ -85,7 +87,7 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 4. `AVP-2026` badge at the bottom.
 
 Disk: a dark gray jacket (grayer than the black bezel, so it stands out). While it is in, its
-gray edge shows inside drive A's slot. Ejected, it sticks out of the slot towards the viewer
+gray edge shows as a thin line centered in drive A's slot. Ejected, it sticks out of the slot towards the viewer
 about a third of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from
 slightly above, so the near end is wider and the label is foreshortened), over the top of drive
 B, with a cream label with a red top stripe reading `PORTFOLIO` and the write-protect notch.

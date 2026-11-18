@@ -46,20 +46,20 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         aria-hidden="true"
       >
         <div className="pc-controls-row">
-          <span className="pc-power-button" />
-          POWER
+          <span className="pc-power-switch">
+            <span className="pc-lamp pc-lamp-green" />
+            <span className="pc-power-button" />
+          </span>
           <span className="pc-button" />
-          RESET
+          <span className="pc-label">RESET</span>
           <span className="pc-button" />
-          TURBO
+          <span className="pc-label">TURBO</span>
         </div>
         <div className="pc-controls-row">
-          <span className="pc-lamp pc-lamp-green" />
-          PWR
           <span className="pc-lamp pc-lamp-amber" />
-          TURBO
+          <span className="pc-label">TURBO</span>
           <span className="pc-lamp pc-lamp-amber pc-hdd-lamp" />
-          HDD
+          <span className="pc-label">HDD</span>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         aria-hidden="true"
       />
       <div
-        className="pc-badge"
+        className="pc-badge pc-label"
         aria-hidden="true"
       >
         AVP-2026

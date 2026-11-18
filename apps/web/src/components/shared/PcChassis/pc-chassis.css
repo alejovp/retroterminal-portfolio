@@ -59,10 +59,20 @@
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+.pc-label {
   color: #666;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.2em;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+}
+
+.pc-power-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .pc-power-button {
@@ -330,7 +340,12 @@
 }
 
 .pc-drive[data-disk="in"] .pc-drive-slot {
-  background: linear-gradient(#000, #000 25%, #4a4743 45%, #3a3835 75%, #1c1b19);
+  background: linear-gradient(
+    #000 calc(50% - 1px),
+    #4a4743 calc(50% - 1px),
+    #3a3835 calc(50% + 1px),
+    #000 calc(50% + 1px)
+  );
 }
 
 .pc-ventilation {
@@ -346,10 +361,6 @@
 .pc-badge {
   position: relative;
   margin-top: 2px;
-  color: #555;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
   text-align: center;
 }
 

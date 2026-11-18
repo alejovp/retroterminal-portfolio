@@ -152,4 +152,19 @@ describe('PcChassis', () => {
 
     expect(inRule.slice(0, inRule.indexOf('}'))).toContain('background: #c41a0e;');
   });
+
+  test('puts the power light beside the power button and styles every label like the monitor PWR', () => {
+    const { container } = render(<PcChassis {...defaultProps} />);
+    const powerSwitch = container.querySelector('.pc-power-switch');
+    const labelRule = stylesheet.slice(stylesheet.indexOf('.pc-label {'));
+    const labelDeclarations = labelRule.slice(0, labelRule.indexOf('}'));
+
+    expect(powerSwitch?.firstElementChild).toHaveClass('pc-lamp-green');
+    expect(powerSwitch?.lastElementChild).toHaveClass('pc-power-button');
+    expect(container.querySelector('.pc-controls')).not.toHaveTextContent('POWER');
+    expect(container.querySelector('.pc-badge')).toHaveClass('pc-label');
+    expect(labelDeclarations).toContain('color: #666;');
+    expect(labelDeclarations).toContain('font-size: 10px;');
+    expect(labelDeclarations).toContain('letter-spacing: 0.2em;');
+  });
 });
