@@ -6,6 +6,7 @@ export interface PcChassisProps {
   driveBusy: boolean;
   hardDiskBusy: boolean;
   driveClickable: boolean;
+  alwaysVisible?: boolean;
   onDriveClick: () => void;
 }
 
@@ -14,6 +15,7 @@ export const PcChassis: React.FC<PcChassisProps> = ({
   driveBusy,
   hardDiskBusy,
   driveClickable,
+  alwaysVisible = false,
   onDriveClick,
 }) => {
   let diskState = 'out';
@@ -25,7 +27,10 @@ export const PcChassis: React.FC<PcChassisProps> = ({
   }
 
   return (
-    <aside className="pc-chassis">
+    <aside
+      className="pc-chassis"
+      data-always-visible={alwaysVisible || undefined}
+    >
       <div
         className="pc-noise"
         aria-hidden="true"

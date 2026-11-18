@@ -23,6 +23,10 @@
   }
 }
 
+.pc-chassis[data-always-visible] {
+  display: flex;
+}
+
 .pc-noise {
   position: absolute;
   inset: 0;

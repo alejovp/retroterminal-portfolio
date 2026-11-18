@@ -108,6 +108,27 @@ describe('PcChassis', () => {
 
     expect(stylesheet).toContain('@media (min-width: 1440px) and (min-height: 760px)');
     expect(baseRule.slice(0, baseRule.indexOf('}'))).toContain('display: none;');
+
+    const mediaBlock = stylesheet.slice(stylesheet.indexOf('@media (min-width: 1440px)'));
+    const mediaRule = mediaBlock.slice(mediaBlock.indexOf('.pc-chassis {'));
+
+    expect(mediaRule.slice(0, mediaRule.indexOf('}'))).toContain('display: flex;');
+  });
+
+  test('can be forced visible for stories without the media query', () => {
+    const { container, rerender } = render(<PcChassis {...defaultProps} />);
+
+    expect(container.querySelector('.pc-chassis')).not.toHaveAttribute('data-always-visible');
+    expect(stylesheet).toMatch(/\.pc-chassis\[data-always-visible\] \{\s*display: flex;/);
+
+    rerender(
+      <PcChassis
+        {...defaultProps}
+        alwaysVisible
+      />,
+    );
+
+    expect(container.querySelector('.pc-chassis')).toHaveAttribute('data-always-visible');
   });
 
   test('moves only under no-preference', () => {

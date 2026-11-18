@@ -9,11 +9,12 @@ const meta = {
     driveBusy: false,
     hardDiskBusy: false,
     driveClickable: true,
+    alwaysVisible: true,
     onDriveClick: () => {},
   },
   decorators: [
     (Story) => (
-      <div className="flex h-[900px] w-[320px] bg-[#050505] [&_.pc-chassis]:flex">
+      <div className="flex h-[900px] w-[320px] bg-[#050505]">
         <Story />
       </div>
     ),
