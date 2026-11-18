@@ -168,12 +168,19 @@ describe('DosPrompt', () => {
     expect(onDriveRead).toHaveBeenCalledTimes(1);
   });
 
-  it('anchors the lines to the bottom of the screen', () => {
+  it('starts at the top and keeps the newest lines in view', async () => {
     const stylesheet = readFileSync(join(import.meta.dir, 'dos-prompt.css'), 'utf8');
 
-    expect(stylesheet).toMatch(
-      /^\.dos-scroll \{\n {2}display: flex;\n {2}flex-direction: column;\n {2}justify-content: flex-end;/m,
-    );
     expect(stylesheet).toMatch(/^\.dos-scroll \{[^}]*overflow: hidden;/m);
+    expect(stylesheet).not.toMatch(/^\.dos-scroll \{[^}]*justify-content/m);
+
+    const { input, user, container } = renderPrompt();
+    const scrollElement = container.querySelector('.dos-scroll') as HTMLElement;
+
+    Object.defineProperty(scrollElement, 'scrollHeight', { value: 480, configurable: true });
+
+    await user.type(input, 'DIR{Enter}');
+
+    expect(scrollElement.scrollTop).toBe(480);
   });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   answerDriveNotReady,
   dosCommandMaxLength,
@@ -31,9 +31,18 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
   onBoot,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [shellState, setShellState] = useState<DosShellState>(initialDosShellState);
   const [lines, setLines] = useState<string[]>(startingLines);
   const [inputValue, setInputValue] = useState('');
+
+  useLayoutEffect(() => {
+    const scrollElement = scrollRef.current;
+
+    if (scrollElement) {
+      scrollElement.scrollTop = scrollElement.scrollHeight;
+    }
+  }, [lines]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -112,7 +121,10 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
       className="dos-prompt absolute inset-0 z-30 flex flex-col bg-[#0a0806] p-6 md:p-12 font-terminal text-lg md:text-2xl text-[#ffb000] cursor-text"
       onClick={() => inputRef.current?.focus()}
     >
-      <div className="dos-scroll flex-1">
+      <div
+        ref={scrollRef}
+        className="dos-scroll flex-1"
+      >
         <div
           role="log"
           className="dos-log"

@@ -1,7 +1,4 @@
 .dos-scroll {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   min-height: 0;
   overflow: hidden;
 }
