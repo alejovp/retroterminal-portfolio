@@ -1,4 +1,5 @@
 import React from 'react';
+import '@/components/shared/Chassis/chassis-shell.css';
 import './pc-chassis.css';
 
 export interface PcChassisProps {
@@ -28,16 +29,16 @@ export const PcChassis: React.FC<PcChassisProps> = ({
 
   return (
     <aside
-      className="pc-chassis"
+      className="pc-chassis chassis-shell"
       aria-label="PC case"
       data-always-visible={alwaysVisible || undefined}
     >
       <div
-        className="pc-noise"
+        className="chassis-noise"
         aria-hidden="true"
       />
       <div
-        className="pc-bevel"
+        className="chassis-bevel"
         aria-hidden="true"
       />
 

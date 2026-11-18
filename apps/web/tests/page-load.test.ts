@@ -9,6 +9,14 @@ const monitorChassisSource = readFileSync(
   join(root, 'src', 'components', 'shared', 'MonitorChassis', 'MonitorChassis.tsx'),
   'utf8',
 );
+const chassisShellCss = readFileSync(
+  join(root, 'src', 'components', 'shared', 'Chassis', 'chassis-shell.css'),
+  'utf8',
+);
+const monitorChassisCss = readFileSync(
+  join(root, 'src', 'components', 'shared', 'MonitorChassis', 'monitor-chassis.css'),
+  'utf8',
+);
 
 describe('page load', () => {
   test('uses AVP-2026 as the title before a route sets one', () => {
@@ -27,11 +35,13 @@ describe('page load', () => {
       /{\/\* MONITOR CHASSIS \*\/}\s*<div className="([^"]+)"/,
     )?.[1];
     expect(chassis).toBeDefined();
-    expect(chassis).toContain('max-w-[1200px]');
+    expect(chassis).toContain('monitor-chassis');
+    expect(chassisShellCss).toContain('--monitor-max-width: 1200px;');
+    expect(monitorChassisCss).toContain('max-width: var(--monitor-max-width);');
   });
 
   test('uses the local noise texture', () => {
-    const urls = [...monitorChassisSource.matchAll(/bg-\[url\('([^']+)'\)\]/g)].map((m) => m[1]);
+    const urls = [...chassisShellCss.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls) {
       expect(url).toBe('/noise.svg');

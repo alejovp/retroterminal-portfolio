@@ -1,19 +1,12 @@
 .pc-chassis {
   display: none;
-  position: relative;
-  flex: 1 1 500px;
-  min-width: 400px;
-  max-width: 500px;
-  height: 100%;
+  flex: 1 1 var(--pc-case-max-width);
+  min-width: var(--pc-case-min-width);
+  max-width: var(--pc-case-max-width);
   flex-direction: column;
   gap: 12px;
   padding: 16px 14px;
-  overflow: clip;
-  background: #222;
-  border-radius: 40px;
-  box-shadow:
-    0 0 0 2px #111,
-    0 20px 50px rgba(0, 0, 0, 0.5);
+  border-radius: var(--chassis-radius);
   font-family: system-ui, sans-serif;
 }
 
@@ -25,25 +18,6 @@
 
 .pc-chassis[data-always-visible] {
   display: flex;
-}
-
-.pc-noise {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.2;
-  background-image: url("/noise.svg");
-  mix-blend-mode: overlay;
-}
-
-.pc-bevel {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, 0.1),
-    inset -2px -2px 10px rgba(0, 0, 0, 0.5);
 }
 
 .pc-controls {

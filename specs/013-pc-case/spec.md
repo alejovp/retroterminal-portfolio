@@ -102,7 +102,9 @@ the disk slides in or out in about 400 ms, the drive LED is lit for about 500 ms
 or insert. Under reduced motion the states switch instantly.
 
 State is shown with data attributes (`data-disk="in" | "out"`, `data-busy`), styled in
-`pc-chassis.css`. No `style` props, no `!important`.
+`pc-chassis.css`. No `style` props, no `!important`. The widths and the body, radius, shadow,
+noise and bevel shared with the monitor are CSS variables and classes in
+`Chassis/chassis-shell.css`.
 
 `PcChassis` is presentational: props `diskInserted`, `driveBusy`, `hardDiskBusy`,
 `onDriveClick`, and whether the drive can be clicked now.

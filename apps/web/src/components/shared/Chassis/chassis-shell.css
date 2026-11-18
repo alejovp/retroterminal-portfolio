@@ -1,0 +1,35 @@
+:root {
+  --monitor-max-width: 1200px;
+  --pc-case-min-width: 400px;
+  --pc-case-max-width: 500px;
+  --chassis-body: #222;
+  --chassis-radius: 40px;
+  --chassis-shadow: 0 0 0 2px #111, 0 20px 50px rgba(0, 0, 0, 0.5);
+  --chassis-bevel:
+    inset 2px 2px 5px rgba(255, 255, 255, 0.1), inset -2px -2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.chassis-shell {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: var(--chassis-body);
+  box-shadow: var(--chassis-shadow);
+}
+
+.chassis-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: url("/noise.svg");
+  mix-blend-mode: overlay;
+}
+
+.chassis-bevel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--chassis-bevel);
+}
