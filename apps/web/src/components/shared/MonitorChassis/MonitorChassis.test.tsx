@@ -152,4 +152,16 @@ describe('MonitorChassis', () => {
     expect(offRule).toContain('visibility: hidden;');
     expect(offRule).toContain('opacity: 0;');
   });
+
+  test('sets the screen glass into the bezel with a lit rim and an inner shadow', () => {
+    const { container } = renderChassis();
+    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
+    const rimRule = stylesheet.match(/\.screen-glass-rim \{([^}]*)\}/)?.[1] ?? '';
+
+    expect(container.querySelector('.screen-glass-rim')).not.toBeNull();
+    expect(rimRule).toContain('pointer-events: none;');
+    expect(rimRule).toContain('border-radius: inherit;');
+    expect(rimRule).toContain('inset 0 1px 0 rgba(255, 255, 255, 0.16)');
+    expect(rimRule).toContain('inset 0 0 28px rgba(0, 0, 0, 0.55)');
+  });
 });
