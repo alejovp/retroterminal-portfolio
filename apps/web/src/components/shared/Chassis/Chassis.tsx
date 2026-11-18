@@ -103,13 +103,12 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
   }, [cancelPendingBoot, flashDriveLight]);
 
   const clickDrive = () => {
-    cancelPendingBoot();
-    dispatchMachine({ type: 'driveClicked' });
-
     if (!canClickDrive(machineState.power)) {
       return;
     }
 
+    cancelPendingBoot();
+    dispatchMachine({ type: 'driveClicked' });
     flashDriveLight();
 
     if (machineState.program === 'dos') {

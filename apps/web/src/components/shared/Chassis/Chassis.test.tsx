@@ -276,6 +276,34 @@ describe('Chassis', () => {
     expect(screen.getByRole('textbox', { name: 'DOS command' })).toBeInTheDocument();
   });
 
+  test('cancels the boot when the case hides during the read', async () => {
+    const mediaQueries = stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, aperture, ejectButton, insertButton } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(ejectButton());
+    await user.click(insertButton());
+    await user.keyboard('A:{Enter}PORTFOLIO{Enter}');
+
+    mediaQueries.change(pcCaseMediaQuery, false);
+
+    await waitMs(driveReadMs + 100);
+
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(screen.getByRole('textbox', { name: 'DOS command' })).toBeInTheDocument();
+  });
+
+  test('stops listening for the case size when unmounted', () => {
+    const mediaQueries = stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { unmount } = renderChassis();
+
+    expect(mediaQueries.changeListenerCount(pcCaseMediaQuery)).toBe(1);
+
+    unmount();
+
+    expect(mediaQueries.changeListenerCount(pcCaseMediaQuery)).toBe(0);
+  });
+
   test('puts the disk back when the case hides', async () => {
     const mediaQueries = stubMediaQueries({ [pcCaseMediaQuery]: true });
     const { user, ejectButton } = renderChassis();

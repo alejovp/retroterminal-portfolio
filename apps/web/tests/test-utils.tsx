@@ -157,6 +157,7 @@ export function stubReducedMotion(reduce: boolean): void {
 
 export function stubMediaQueries(matchesByQuery: Record<string, boolean>): {
   change(query: string, matches: boolean): void;
+  changeListenerCount(query: string): number;
 } {
   const currentMatches = { ...matchesByQuery };
   const changeListeners = new Map<string, Set<(event: MediaQueryListEvent) => void>>();
@@ -190,6 +191,9 @@ export function stubMediaQueries(matchesByQuery: Record<string, boolean>): {
   });
 
   return {
+    changeListenerCount(query: string) {
+      return changeListeners.get(query)?.size ?? 0;
+    },
     change(query: string, matches: boolean) {
       currentMatches[query] = matches;
 
