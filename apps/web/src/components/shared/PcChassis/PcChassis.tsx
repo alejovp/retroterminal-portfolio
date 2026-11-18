@@ -68,14 +68,15 @@ export const PcChassis: React.FC<PcChassisProps> = ({
               <span className="pc-button" />
               <span className="pc-label">RESET</span>
             </span>
-            <span className="pc-button-cell">
-              <span className="pc-button" />
-              <span className="pc-label">TURBO</span>
+            <span className="pc-turbo-switch">
+              <span className="pc-lamp pc-lamp-amber" />
+              <span className="pc-button-cell">
+                <span className="pc-button" />
+                <span className="pc-label">TURBO</span>
+              </span>
             </span>
           </div>
           <div className="pc-lamps-row">
-            <span className="pc-lamp pc-lamp-amber" />
-            <span className="pc-label">TURBO</span>
             <span className="pc-lamp pc-lamp-amber pc-hdd-lamp" />
             <span className="pc-label">HDD</span>
           </div>

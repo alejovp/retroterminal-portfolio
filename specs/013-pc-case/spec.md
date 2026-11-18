@@ -46,8 +46,10 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 - `Chassis` replaces `MonitorChassis` in `routes/__root.tsx` and takes over the outer wrapper
   (`w-full h-dvh bg-[#050505]`, padding, `overflow-clip`). Inside it, a row: `MonitorChassis`
-  (fills the remaining width) and `PcChassis` (fixed width, 500px, full height, same top and
-  bottom as the monitor, gap about 12px).
+  (up to 1000px wide) and `PcChassis` (400px to 500px wide, full height, same top and bottom as
+  the monitor, gap about 12px), centered together; any width left over is the black background.
+  Both shrink in proportion when the window is narrower than 1000 + 500 px, and the case stays
+  at least 400px.
 - When the window gets shorter, the ventilation grille shrinks first; only the grille changes
   height. `PcChassis` shows only when the window is at least 1440px wide and 680px tall
   (`(min-width: 1440px) and (min-height: 680px)`; the whole case is `hidden` otherwise). Below
@@ -65,8 +67,7 @@ shadows, 40px corner radius on md+ like the monitor. Top to bottom:
 
 1. Controls, laid out like a period front panel in two groups spaced apart: on the left, the
    green power light (lit) and a large square power push button with `PWR` under it; in the
-   middle, two round audio jacks labelled `PHONES` and `MIC`; on the right, the small RESET and TURBO buttons with their labels under them, and below them a row
-   of lights TURBO (amber, lit) and HDD (amber, flickers while the screen is `booting`). Buttons
+   middle, two round audio jacks labelled `PHONES` and `MIC`; on the right, the small RESET and TURBO buttons with their labels under them (the amber TURBO light, lit, just left of the TURBO button), and below them the HDD light (amber, flickers while the screen is `booting`). Buttons
    sit in a dark bezel ring. Decorative only: `aria-hidden`, not buttons. Every case label
    except the hard disk bay's (PWR, RESET, TURBO, HDD, the badge) uses the monitor's PWR label
    style: `#666`, bold sans, 10px, 0.2em letter spacing, a faint light drop shadow.
@@ -167,8 +168,9 @@ Replace and strike any key when ready
 C:\>_
 ```
 
-and, under the prompt area, a dim hint line: `INSERT DISK · TYPE A: THEN PORTFOLIO` while the
-disk is out, `TYPE A: THEN PORTFOLIO` while it is in (for example after the case hid and the
+and, under the prompt area, a dim hint line: `TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE,
+THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT` while the disk is out, and the same without
+`INSERT THE DISK,` while it is in (for example after the case hid and the
 disk went back in).
 
 The prompt is a real text input styled as the terminal (VT323, amber); Enter runs the line.

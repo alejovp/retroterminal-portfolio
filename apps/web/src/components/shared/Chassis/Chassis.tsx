@@ -120,7 +120,7 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
   };
 
   return (
-    <div className="w-full h-dvh bg-[#050505] flex gap-3 md:p-2 overflow-clip">
+    <div className="w-full h-dvh bg-[#050505] flex justify-center gap-3 md:p-2 overflow-clip">
       <MonitorChassis
         power={machineState.power}
         program={machineState.program}

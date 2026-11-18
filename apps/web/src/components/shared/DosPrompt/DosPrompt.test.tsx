@@ -37,19 +37,29 @@ describe('DosPrompt', () => {
     }
 
     expect(screen.getByText('C:\\>')).toBeInTheDocument();
-    expect(screen.getByText('INSERT DISK · TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('shows the short hint while the disk is in', () => {
     renderPrompt({ diskInserted: true });
 
-    expect(screen.getByText('TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'TIP: TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('describes the input with the hint', () => {
     const { input } = renderPrompt();
 
-    expect(input).toHaveAccessibleDescription('INSERT DISK · TYPE A: THEN PORTFOLIO');
+    expect(input).toHaveAccessibleDescription(
+      'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+    );
   });
 
   it('focuses the input on mount, on a new focus signal and on a click', async () => {

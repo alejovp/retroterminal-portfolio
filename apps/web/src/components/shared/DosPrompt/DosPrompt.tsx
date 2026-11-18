@@ -111,10 +111,12 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
 
   const hintId = useId();
   const waitingForAnswer = shellState.pendingCommand !== null;
-  let hint = 'INSERT DISK · TYPE A: THEN PORTFOLIO';
+  let hint =
+    'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT';
 
   if (diskInserted) {
-    hint = 'TYPE A: THEN PORTFOLIO';
+    hint =
+      'TIP: TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT';
   }
 
   return (

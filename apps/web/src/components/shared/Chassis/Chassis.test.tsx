@@ -311,11 +311,19 @@ describe('Chassis', () => {
     await user.keyboard('a');
     await user.click(ejectButton());
 
-    expect(screen.getByText('INSERT DISK · TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'TIP: INSERT THE DISK, TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+      ),
+    ).toBeInTheDocument();
 
     mediaQueries.change(pcCaseMediaQuery, false);
 
-    expect(screen.getByText('TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'TIP: TYPE A: AND PRESS ENTER TO CHANGE DRIVE, THEN TYPE PORTFOLIO AND PRESS ENTER TO RUN IT',
+      ),
+    ).toBeInTheDocument();
     expect(ejectButton()).toBeInTheDocument();
   });
 
