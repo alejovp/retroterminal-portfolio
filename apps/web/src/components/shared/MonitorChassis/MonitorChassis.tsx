@@ -7,7 +7,7 @@ import {
   powerOffMs,
   powerOnMs,
   type ScreenPower,
-} from './screen-power';
+} from '@/components/shared/Chassis/screen-power';
 import './monitor-chassis.css';
 
 const powerAnimationNames = new Set(['screen-power-off', 'screen-power-on']);

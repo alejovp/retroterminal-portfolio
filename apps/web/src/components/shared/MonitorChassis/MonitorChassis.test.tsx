@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MonitorChassis } from './MonitorChassis';
-import { powerOffMs } from './screen-power';
+import { powerOffMs } from '@/components/shared/Chassis/screen-power';
 
 function stubReducedMotion(reduced: boolean) {
   spyOn(window, 'matchMedia').mockImplementation(
