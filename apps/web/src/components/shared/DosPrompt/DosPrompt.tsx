@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   answerDriveNotReady,
   dosCommandMaxLength,
@@ -109,6 +109,7 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
     }
   };
 
+  const hintId = useId();
   const waitingForAnswer = shellState.pendingCommand !== null;
   let hint = 'INSERT DISK · TYPE A: THEN PORTFOLIO';
 
@@ -150,6 +151,7 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
             className="dos-input"
             type="text"
             aria-label="DOS command"
+            aria-describedby={hintId}
             value={inputValue}
             size={inputValue.length + 1}
             maxLength={dosCommandMaxLength}
@@ -167,7 +169,12 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
         </div>
       </div>
 
-      <p className="dos-hint text-sm md:text-lg opacity-60">{hint}</p>
+      <p
+        id={hintId}
+        className="dos-hint text-sm md:text-lg opacity-60"
+      >
+        {hint}
+      </p>
     </div>
   );
 };

@@ -46,6 +46,12 @@ describe('DosPrompt', () => {
     expect(screen.getByText('TYPE A: THEN PORTFOLIO')).toBeInTheDocument();
   });
 
+  it('describes the input with the hint', () => {
+    const { input } = renderPrompt();
+
+    expect(input).toHaveAccessibleDescription('INSERT DISK · TYPE A: THEN PORTFOLIO');
+  });
+
   it('focuses the input on mount, on a new focus signal and on a click', async () => {
     const { input, rerender, props, user } = renderPrompt();
 

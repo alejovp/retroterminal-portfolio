@@ -29,6 +29,7 @@ export const PcChassis: React.FC<PcChassisProps> = ({
   return (
     <aside
       className="pc-chassis"
+      aria-label="PC case"
       data-always-visible={alwaysVisible || undefined}
     >
       <div

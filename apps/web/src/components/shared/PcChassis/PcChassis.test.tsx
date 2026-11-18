@@ -35,6 +35,12 @@ describe('PcChassis', () => {
     expect(screen.getByRole('button', { name: 'Insert portfolio disk' })).toBeInTheDocument();
   });
 
+  test('exposes the case as a named landmark', () => {
+    render(<PcChassis {...defaultProps} />);
+
+    expect(screen.getByRole('complementary', { name: 'PC case' })).toBeInTheDocument();
+  });
+
   test('calls onDriveClick', async () => {
     const onDriveClick = mock(() => {});
     const { user } = render(
