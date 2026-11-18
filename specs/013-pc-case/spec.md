@@ -1,6 +1,6 @@
 # Spec 013 — PC case with the portfolio floppy disk
 
-- Status: draft 2026-11-18
+- Status: approved 2026-11-18
 - Date: 2026-11-18
 - Branch: `feat/floppy-case`
 - Depends on: spec 008 (screen power states and `BootScreen` in `MonitorChassis`)
