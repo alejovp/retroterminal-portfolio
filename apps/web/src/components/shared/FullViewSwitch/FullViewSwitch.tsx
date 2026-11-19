@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExpandIcon } from '@/components/shared/icons/ExpandIcon';
+import { onOffStates } from '@/services/saved-switch';
 import { useSavedSwitch } from '@/services/use-saved-switch';
 import { fullViewStorageKey } from './full-view';
 
@@ -11,6 +12,7 @@ export const FullViewSwitch: React.FC = () => {
   } = useSavedSwitch({
     storageKey: fullViewStorageKey,
     attributeName: 'data-full-view',
+    states: onOffStates,
     defaultState: 'off',
   });
 

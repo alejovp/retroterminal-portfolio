@@ -1,25 +1,15 @@
-import React, { useLayoutEffect, useState } from 'react';
-import { loadChassisTheme, saveChassisTheme, type ChassisTheme } from './chassis-theme';
+import React from 'react';
+import { useSavedSwitch } from '@/services/use-saved-switch';
+import { chassisThemes, chassisThemeStorageKey } from './chassis-theme';
 import './chassis-theme-switch.css';
 
 export const ChassisThemeSwitch: React.FC = () => {
-  const [chassisTheme, setChassisTheme] = useState<ChassisTheme>(loadChassisTheme);
-  const lightChassis = chassisTheme === 'light';
-
-  useLayoutEffect(() => {
-    document.documentElement.setAttribute('data-chassis-theme', chassisTheme);
-  }, [chassisTheme]);
-
-  const toggleChassisTheme = () => {
-    let nextChassisTheme: ChassisTheme = 'light';
-
-    if (lightChassis) {
-      nextChassisTheme = 'dark';
-    }
-
-    saveChassisTheme(nextChassisTheme);
-    setChassisTheme(nextChassisTheme);
-  };
+  const { switchOn: lightChassis, toggleSwitch: toggleChassisTheme } = useSavedSwitch({
+    storageKey: chassisThemeStorageKey,
+    attributeName: 'data-chassis-theme',
+    states: chassisThemes,
+    defaultState: 'dark',
+  });
 
   return (
     <button
