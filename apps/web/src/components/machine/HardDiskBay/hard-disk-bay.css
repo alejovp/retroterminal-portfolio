@@ -1,0 +1,48 @@
+.pc-hard-disk {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  aspect-ratio: 3.5 / 1;
+  padding: 6px 10px;
+  background: var(--pc-bay-face);
+  border-radius: 1px;
+  box-shadow: var(--pc-bay-shadow);
+}
+
+.pc-hard-disk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--pc-bay-ink);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.pc-hard-disk-grille {
+  flex: 1;
+  background: var(--pc-bay-grille);
+  border-radius: 3px;
+  box-shadow: var(--pc-bay-grille-shadow);
+}
+
+.pc-hard-disk-capacity {
+  color: var(--pc-bay-ink-faint);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-hard-disk[data-busy] .pc-lamp-amber {
+    animation: pc-hard-disk-blink 0.12s steps(2) infinite;
+  }
+}
+
+@keyframes pc-hard-disk-blink {
+  50% {
+    opacity: 0.2;
+  }
+}

@@ -1,0 +1,95 @@
+.dos-scroll {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dos-line {
+  white-space: pre;
+  min-height: 1lh;
+}
+
+.dos-prompt-row {
+  display: flex;
+  white-space: pre;
+}
+
+.dos-prompt-row[data-waiting="true"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dos-input-field {
+  position: relative;
+  display: inline-block;
+  min-width: 1px;
+  white-space: pre;
+}
+
+.dos-input-mirror {
+  visibility: hidden;
+}
+
+.dos-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: transparent;
+}
+
+.dos-cursor::after {
+  content: "_";
+  visibility: hidden;
+}
+
+.dos-prompt-row:focus-within .dos-cursor::after {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dos-cursor::after {
+    animation: dos-cursor-blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes dos-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.dos-prompt {
+  --dos-hint-gap: 1.25rem;
+  --dos-hint-bottom: 12px;
+  padding-bottom: var(--dos-hint-bottom);
+}
+
+@media (min-width: 768px) {
+  .dos-prompt {
+    --dos-hint-gap: 2rem;
+    --dos-hint-bottom: 20px;
+  }
+}
+
+.dos-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  margin-top: var(--dos-hint-gap);
+}
+
+.dos-hint-icon {
+  flex: none;
+  width: 0.7em;
+  height: 1em;
+  margin-top: 0.1em;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}

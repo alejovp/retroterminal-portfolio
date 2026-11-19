@@ -17,13 +17,13 @@
   }
 
   [data-power="powering-on"] .screen-picture,
-  [data-power="booting"] .screen-picture {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-picture {
     animation: screen-power-on 700ms ease-out;
   }
 
   [data-power="powering-off"] .screen-power-line,
   [data-power="powering-on"] .screen-power-line,
-  [data-power="booting"] .screen-power-line {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-power-line {
     display: block;
     position: absolute;
     z-index: 30;
@@ -45,7 +45,7 @@
   }
 
   [data-power="powering-on"] .screen-power-line,
-  [data-power="booting"] .screen-power-line {
+  [data-power="booting"]:not([data-boot="warm"]) .screen-power-line {
     animation: screen-line-on 700ms ease-out;
   }
 }
@@ -156,16 +156,35 @@
   }
 }
 
+.screen-glass-shape {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.monitor-aperture,
+.screen-picture,
+.screen-glass {
+  clip-path: url("#monitor-glass-shape");
+}
+
 .screen-glass-rim {
   position: absolute;
   inset: 0;
   z-index: 30;
   border-radius: inherit;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 12px 14px -8px rgba(0, 0, 0, 0.6),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
     inset 1px 0 0 rgba(255, 255, 255, 0.05),
     inset -1px 0 0 rgba(255, 255, 255, 0.05),
     inset 0 0 28px rgba(0, 0, 0, 0.55);
   pointer-events: none;
+}
+
+.monitor-aperture {
+  --monitor-glass-rim-width: 4px;
+  border: var(--monitor-glass-rim-width) solid;
+  border-radius: var(--monitor-screen-radius);
+  border-color: var(--monitor-aperture-border);
 }

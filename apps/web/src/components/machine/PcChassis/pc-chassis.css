@@ -1,0 +1,176 @@
+.pc-chassis {
+  --pc-key-height: 26px;
+  --pc-lamp-size: 6px;
+  --pc-power-width: 34px;
+  --pc-power-radius: 3px;
+  --pc-label-gap: 7px;
+  --pc-ink: #666;
+  --pc-bay-ink: #555;
+  --pc-bay-ink-faint: #4a4a4a;
+  --pc-seam: #191919;
+  --pc-seam-glow: rgba(255, 255, 255, 0.04);
+  --pc-power-face: var(--chassis-key-face);
+  --pc-power-shadow: var(--chassis-key-shadow);
+  --pc-button-face: linear-gradient(#303030, #242424);
+  --pc-button-shadow: 0 0 0 2px #141414, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 3px #000;
+  --pc-jack-shadow:
+    0 0 0 2px #141414, inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --pc-cage-face: #0d0d0d;
+  --pc-cage-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.07), 0 -1px 0 rgba(0, 0, 0, 0.6);
+  --pc-bay-face: linear-gradient(#1d1d1d, #111 55%, #0c0c0c);
+  --pc-drive-face: linear-gradient(#1d1d1d, #111 55%, #0c0c0c);
+  --pc-bay-shadow:
+    0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 1px rgba(0, 0, 0, 0.8);
+  --pc-bay-grille: repeating-linear-gradient(#141414 0 3px, #262626 3px 6px);
+  --pc-bay-grille-shadow: none;
+  --pc-drive-seam: rgba(255, 255, 255, 0.04);
+  --pc-drive-seam-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
+  --pc-drive-seam-dark: rgba(0, 0, 0, 0.6);
+  --pc-led-off: #3a0606;
+  --pc-led-off-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  --pc-pocket-face: linear-gradient(#070707, #0d0d0d 40%, #121212);
+  --pc-pocket-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.95), inset 2px 0 3px rgba(0, 0, 0, 0.8),
+    inset -2px 0 3px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.07);
+  --pc-pocket-inner-face: linear-gradient(#020202, #060606 50%, #0a0a0a);
+  --pc-pocket-inner-shadow:
+    inset 0 3px 4px #000, inset 2px 0 2px rgba(0, 0, 0, 0.9), inset -2px 0 2px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  --pc-slot-shadow:
+    inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.08), 0 -1px 0 rgba(0, 0, 0, 0.9);
+  --pc-lever-face: linear-gradient(#303030, #1c1c1c 60%, #141414);
+  --pc-lever-shadow:
+    0 0 0 1px #050505, inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 4px rgba(0, 0, 0, 0.7);
+  --pc-grille: repeating-linear-gradient(90deg, #0b0b0b 0 3px, #1a1a1a 3px 4px, #262626 4px 10px);
+  --pc-grille-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  --pc-plate: #1a1a1a;
+  --pc-pocket-left: 30%;
+  --pc-pocket-seam-top: 64%;
+  --pc-pocket-deep-seam-top: 62.5%;
+  --pc-lever-closed-lift: -32%;
+  --chassis-label-color: var(--pc-ink);
+  display: none;
+  flex: 1 1 var(--pc-case-max-width);
+  min-width: var(--pc-case-min-width);
+  max-width: var(--pc-case-max-width);
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px;
+  border-radius: var(--chassis-radius);
+  font-family: system-ui, sans-serif;
+}
+
+:root[data-chassis-theme="light"] .pc-chassis {
+  --pc-plate: var(--plastic);
+  --pc-bezel: #cdc6b2;
+  --pc-bezel-shade: #bab29c;
+  --pc-power-width: var(--pc-key-height);
+  --pc-power-radius: 2px;
+  --pc-label-gap: 11px;
+  --pc-ink: var(--plastic-ink);
+  --pc-bay-ink: var(--plastic-ink);
+  --pc-bay-ink-faint: var(--plastic-ink);
+  --pc-seam: var(--plastic-edge);
+  --pc-seam-glow: var(--plastic-light);
+  --pc-button-face: linear-gradient(var(--plastic-light), var(--plastic-shade));
+  --pc-button-shadow:
+    0 0 0 1px var(--plastic-edge), inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 2px rgba(70, 60, 40, 0.4);
+  --pc-jack-shadow:
+    0 0 0 2px var(--plastic-edge), inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 1px 0 var(--plastic-light);
+  --pc-cage-face: var(--plastic-edge);
+  --pc-cage-shadow:
+    inset 0 3px 6px rgba(50, 42, 28, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 var(--plastic-light), 0 -1px 0 rgba(70, 60, 40, 0.4);
+  --pc-bay-face: linear-gradient(var(--plastic-light), var(--plastic) 55%, var(--plastic-shade));
+  --pc-drive-face: linear-gradient(var(--pc-bezel), var(--pc-bezel) 55%, var(--pc-bezel-shade));
+  --pc-bay-shadow:
+    0 0 0 1px var(--plastic-edge), inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(70, 60, 40, 0.35);
+  --pc-bay-grille: repeating-linear-gradient(var(--plastic-edge) 0 2px, var(--plastic) 2px 6px);
+  --pc-bay-grille-shadow: inset 0 1px 2px rgba(70, 60, 40, 0.35);
+  --pc-drive-seam: rgba(255, 255, 255, 0.45);
+  --pc-drive-seam-shadow: inset 0 1px 0 rgba(70, 60, 40, 0.3);
+  --pc-drive-seam-dark: rgba(70, 60, 40, 0.3);
+  --pc-led-off: #5c1810;
+  --pc-led-off-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--plastic-edge);
+  --pc-pocket-face: linear-gradient(
+    var(--plastic-deep),
+    var(--plastic-edge) 40%,
+    var(--plastic-shade)
+  );
+  --pc-pocket-shadow:
+    inset 0 3px 5px rgba(50, 42, 28, 0.7), inset 2px 0 3px rgba(50, 42, 28, 0.45),
+    inset -2px 0 3px rgba(50, 42, 28, 0.45), 0 1px 0 rgba(255, 255, 255, 0.5);
+  --pc-pocket-inner-face: linear-gradient(#5e5545, #6f6553 50%, var(--plastic-deep));
+  --pc-pocket-inner-shadow:
+    inset 0 3px 4px rgba(40, 32, 20, 0.8), inset 2px 0 2px rgba(40, 32, 20, 0.55),
+    inset -2px 0 2px rgba(40, 32, 20, 0.55), 0 1px 0 rgba(255, 255, 255, 0.3);
+  --pc-slot-shadow:
+    inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(70, 60, 40, 0.6);
+  --pc-lever-face: linear-gradient(var(--plastic-light), var(--plastic) 60%, var(--plastic-shade));
+  --pc-lever-shadow:
+    0 0 0 1px var(--plastic-deep), inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 3px 4px rgba(50, 42, 28, 0.55);
+  --pc-grille: repeating-linear-gradient(
+    90deg,
+    #4a4334 0 3px,
+    var(--plastic-shade) 3px 4px,
+    var(--plastic) 4px 10px
+  );
+  --pc-grille-shadow: inset 0 2px 4px rgba(50, 42, 28, 0.4), 0 1px 0 var(--plastic-light);
+}
+
+@media (min-width: 1440px) and (min-height: 680px) {
+  .pc-chassis {
+    display: flex;
+  }
+}
+
+.pc-chassis[data-always-visible] {
+  display: flex;
+}
+
+.pc-lamp {
+  width: var(--pc-lamp-size);
+  height: var(--pc-lamp-size);
+  border-radius: 50%;
+}
+
+.pc-lamp-green {
+  background: #6f0;
+  box-shadow: 0 0 6px #6f0;
+}
+
+.pc-lamp-amber {
+  background: #fb0;
+  box-shadow: 0 0 6px #fb0;
+}
+
+.pc-drive-cage {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  background: var(--pc-cage-face);
+  border-radius: 4px;
+  box-shadow: var(--pc-cage-shadow);
+}
+
+.pc-ventilation {
+  position: relative;
+  flex: 1;
+  min-height: 80px;
+  margin: 4px 6px 0;
+  border-radius: 4px;
+  background: var(--pc-grille);
+  box-shadow: var(--pc-grille-shadow);
+}
+
+.pc-ventilation > .chassis-theme-switch {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}

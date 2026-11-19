@@ -1,0 +1,62 @@
+.pc-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 18px 12px;
+  border-bottom: 1px solid var(--pc-seam);
+  box-shadow: 0 1px 0 var(--pc-seam-glow);
+}
+
+.pc-switches {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.pc-power-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-right: 10px;
+}
+
+.pc-power-group > .pc-lamp {
+  margin-top: calc((var(--pc-key-height) - var(--pc-lamp-size)) / 2);
+}
+
+.pc-jacks {
+  display: flex;
+  gap: 16px;
+}
+
+.pc-button-cell {
+  display: grid;
+  grid-template-rows: var(--pc-key-height) auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: var(--pc-label-gap);
+}
+
+.pc-power-button {
+  width: var(--pc-power-width);
+  height: var(--pc-key-height);
+  background: var(--pc-power-face);
+  border-radius: var(--pc-power-radius);
+  box-shadow: var(--pc-power-shadow);
+}
+
+.pc-button {
+  width: 22px;
+  height: 12px;
+  background: var(--pc-button-face);
+  border-radius: 2px;
+  box-shadow: var(--pc-button-shadow);
+}
+
+.pc-jack {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 0 3px, #1a1a1a 3px 4px, #3a3a3a 4px 5px, #191919 5px);
+  box-shadow: var(--pc-jack-shadow);
+}

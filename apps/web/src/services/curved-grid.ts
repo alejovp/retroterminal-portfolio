@@ -128,6 +128,10 @@ export function edgeAlpha(start: ProjectedPoint, end: ProjectedPoint): number {
   return lineOpacity * (1 - fogAmount);
 }
 
+function clampToUnitRange(value: number): number {
+  return Math.min(1, Math.max(-1, value));
+}
+
 export function pointerPositionIn(
   bounds: CanvasBounds,
   clientX: number,
@@ -138,8 +142,8 @@ export function pointerPositionIn(
   }
 
   return {
-    x: ((clientX - bounds.left) / bounds.width) * 2 - 1,
-    y: -(((clientY - bounds.top) / bounds.height) * 2 - 1),
+    x: clampToUnitRange(((clientX - bounds.left) / bounds.width) * 2 - 1),
+    y: clampToUnitRange(-(((clientY - bounds.top) / bounds.height) * 2 - 1)),
   };
 }
 

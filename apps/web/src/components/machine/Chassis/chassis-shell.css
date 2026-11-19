@@ -1,0 +1,99 @@
+:root {
+  --monitor-max-width: 1300px;
+  --pc-case-min-width: 400px;
+  --pc-case-max-width: 500px;
+  --chassis-body: #222;
+  --chassis-radius: 14px;
+  --chassis-side-curve-width: 18px;
+  --chassis-side-shade: rgba(0, 0, 0, 0.45);
+  --chassis-shadow: 0 0 0 2px #111, 0 20px 50px rgba(0, 0, 0, 0.5);
+  --chassis-bevel:
+    inset 2px 2px 5px rgba(255, 255, 255, 0.1), inset -2px -2px 10px rgba(0, 0, 0, 0.5);
+  --chassis-key-face: linear-gradient(#343434, #262626);
+  --chassis-key-shadow: 0 0 0 2px #141414, inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 5px #000;
+  --chassis-key-pressed-shadow:
+    0 0 0 2px #141414, inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 1px 1px #000;
+}
+
+:root[data-chassis-theme="light"] .chassis-shell {
+  --plastic: #d8d0bb;
+  --plastic-light: #e8e1cf;
+  --plastic-shade: #bfb59d;
+  --plastic-edge: #9d937b;
+  --plastic-deep: #8a8069;
+  --plastic-ink: #7a705c;
+  --chassis-body: linear-gradient(90deg, #c9c0a9, #dad2be 18%, #d8d0bb 82%, #c6bda6);
+  --chassis-shadow: 0 0 0 2px #8f8670, 0 20px 50px rgba(0, 0, 0, 0.5);
+  --chassis-bevel:
+    inset 2px 2px 4px rgba(255, 255, 255, 0.55), inset -2px -2px 8px rgba(70, 60, 40, 0.3);
+  --chassis-label-color: var(--plastic-ink);
+  --chassis-side-shade: rgba(70, 60, 40, 0.32);
+  --chassis-key-face: linear-gradient(
+    145deg,
+    var(--plastic-light),
+    var(--plastic) 55%,
+    var(--plastic-shade)
+  );
+  --chassis-key-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 2px rgba(70, 60, 40, 0.25),
+    0 2px 2px rgba(70, 60, 40, 0.45), 0 0 0 3px var(--plastic-shade), 0 0 0 4px var(--plastic-edge),
+    -1px -1px 0 4px var(--plastic-light);
+  --chassis-key-pressed-shadow:
+    inset 0 2px 3px rgba(70, 60, 40, 0.45), 0 0 0 3px var(--plastic-shade),
+    0 0 0 4px var(--plastic-edge), -1px -1px 0 4px var(--plastic-light);
+}
+
+.chassis-shell {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: var(--chassis-body);
+  box-shadow: var(--chassis-shadow);
+}
+
+.chassis-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--chassis-side-shade),
+    transparent var(--chassis-side-curve-width),
+    transparent calc(100% - var(--chassis-side-curve-width)),
+    var(--chassis-side-shade)
+  );
+  pointer-events: none;
+}
+
+.chassis-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: url("/noise.svg");
+  mix-blend-mode: overlay;
+}
+
+.chassis-bevel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--chassis-bevel);
+}
+
+.chassis-label {
+  color: var(--chassis-label-color, #666);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+}
+
+@media (min-width: 768px) {
+  .chassis-label {
+    font-size: 10px;
+  }
+}

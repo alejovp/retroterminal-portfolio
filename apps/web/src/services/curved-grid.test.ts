@@ -83,6 +83,17 @@ describe('pointerPositionIn', () => {
     });
   });
 
+  test('holds the pointer at the canvas edge when it is outside the canvas, like over the PC case', () => {
+    expect(pointerPositionIn({ left: 0, top: 0, width: 200, height: 100 }, 380, 250)).toEqual({
+      x: 1,
+      y: -1,
+    });
+    expect(pointerPositionIn({ left: 100, top: 100, width: 200, height: 100 }, 0, 0)).toEqual({
+      x: -1,
+      y: 1,
+    });
+  });
+
   test('keeps the pointer at rest over a canvas without size', () => {
     expect(pointerPositionIn({ left: 0, top: 0, width: 0, height: 0 }, 50, 50)).toEqual(
       restingPointer,

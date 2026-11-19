@@ -1,0 +1,121 @@
+.monitor-chassis {
+  --monitor-aperture-border: #151515;
+  --monitor-faint-ink: #444;
+  --monitor-divider: #333;
+  --monitor-badge-rule: #1a1a1a;
+  --monitor-radius: 10px;
+  --monitor-recess-radius: 12px;
+  --monitor-screen-radius: 20px;
+  --monitor-edge: 12px;
+  --monitor-chin-height: 56px;
+  --monitor-recess-depth: 8px;
+  --monitor-slope-top: #0f0f0f;
+  --monitor-slope-side: #191919;
+  --monitor-slope-bottom: #2a2a2a;
+  --monitor-recess-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+  flex: 1 1 var(--monitor-max-width);
+  min-width: 0;
+  max-width: var(--monitor-max-width);
+}
+
+.monitor-chassis::after {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .monitor-chassis {
+    --monitor-screen-radius: 56px;
+    --monitor-edge: 48px;
+    --monitor-chin-height: 80px;
+    --monitor-recess-depth: 16px;
+    --monitor-recess-radius: 28px;
+    border-radius: var(--monitor-radius);
+  }
+
+  .monitor-chassis::after {
+    display: block;
+  }
+}
+
+:root[data-chassis-theme="light"] .monitor-chassis {
+  --monitor-faint-ink: var(--plastic-ink);
+  --monitor-divider: var(--plastic-edge);
+  --monitor-badge-rule: var(--plastic-edge);
+  --monitor-slope-top: #aea48a;
+  --monitor-slope-side: #c4bba4;
+  --monitor-slope-bottom: #ddd5c2;
+  --monitor-recess-shadow:
+    inset 0 2px 3px rgba(70, 60, 40, 0.35), 0 -1px 0 rgba(70, 60, 40, 0.4),
+    0 1px 0 var(--plastic-light);
+}
+
+.monitor-screen-recess {
+  position: relative;
+  display: flex;
+  flex: 1;
+  margin: calc(var(--monitor-edge) - var(--monitor-recess-depth))
+    calc(var(--monitor-edge) - var(--monitor-recess-depth))
+    calc(var(--monitor-chin-height) - var(--monitor-recess-depth));
+  padding: var(--monitor-recess-depth);
+  border-radius: var(--monitor-recess-radius);
+  background: linear-gradient(
+    var(--monitor-slope-top),
+    var(--monitor-slope-side) calc(var(--monitor-recess-depth) * 1.5),
+    var(--monitor-slope-side) calc(100% - var(--monitor-recess-depth) * 1.5),
+    var(--monitor-slope-bottom)
+  );
+  box-shadow: var(--monitor-recess-shadow);
+}
+
+.monitor-screen-recess > .monitor-aperture {
+  min-width: 0;
+}
+
+.monitor-chin {
+  position: absolute;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--monitor-chin-height) - var(--monitor-recess-depth));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor-chin-controls {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(-50%);
+}
+
+@media (min-width: 768px) {
+  .monitor-chin-controls {
+    right: 64px;
+  }
+}
+
+.monitor-faint-label {
+  color: var(--monitor-faint-ink);
+}
+
+.monitor-divider {
+  background: var(--monitor-divider);
+}
+
+.monitor-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.monitor-badge-rule {
+  background: var(--monitor-badge-rule);
+}
