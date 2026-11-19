@@ -76,7 +76,7 @@ yellowed. The shared palette (`--plastic`, `--plastic-light`, `--plastic-shade`,
 `--chassis-shadow`, `--chassis-bevel` and `--chassis-label-color` live in
 `Chassis/chassis-shell.css`; the case's parts (`--pc-power-face`, `--pc-lever-face`,
 `--pc-pocket-face`, `--pc-grille`, ...) in `pc-chassis.css`; the monitor's bezel details
-(`--monitor-aperture-border`, `--monitor-faint-ink`, `--monitor-divider`, `--monitor-badge-rule`)
+(`--monitor-aperture-border`, `--monitor-badge-rule`)
 in `monitor-chassis.css`. The screen glass and the 4px border around it (`#151515`) stay dark in
 both. Both PWR buttons are period square push keys sharing `--chassis-key-face` and
 `--chassis-key-shadow` from `chassis-shell.css` (a dark key, or a beige key in a raised square
@@ -155,7 +155,7 @@ the glass's top edge is shaded by the slope above it instead of lit, and the gla
 like a CRT tube: an SVG `clipPath` (`crt-glass-path.ts`, `objectBoundingBox` units, so it scales
 with the screen) gives it round corners and sides that bulge slightly, by 1.2% of the width, with
 the top and bottom bulging half as much; the aperture, picture and glass effects are all clipped
-to it, so the dark rim follows the curve and the scan band never shows over the slope; the badge, BRT and PWR sit centred in `.monitor-chin`, the strip below the bezel,
+to it, so the dark rim follows the curve and the scan band never shows over the slope; the badge and PWR sit centred in `.monitor-chin`, the strip below the bezel,
 `--monitor-chin-height` minus the bezel depth)
 and sides that curve away towards the back: an 18px
 shade darkens the left and right edges (`.chassis-shell::after`, `--chassis-side-curve-width`,
