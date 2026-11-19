@@ -84,7 +84,8 @@ with the disk out sets `prompt`, and `DosPrompt` gets `startsWithDiskError` from
 lit only while the computer is on (`data-power` on the panel, styled in CSS). The hard disk light
 stays tied to the screen `booting`. While the computer is off, drive A's light (even with the disk
 in) and the hard disk light are dark too (owner review 2026-11-19): `data-computer` on the case,
-styled in `pc-chassis.css`.
+styled in `pc-chassis.css`. The floppy drive light is a small rectangle (9×4 px, 1 px corners)
+instead of a round lamp, like period 5.25" drives (owner review 2026-11-19).
 
 ### Reduced motion
 

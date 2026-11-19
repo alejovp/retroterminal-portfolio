@@ -42,9 +42,9 @@
   position: absolute;
   left: 5%;
   top: 16%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 9px;
+  height: 4px;
+  border-radius: 1px;
   background: var(--pc-led-off);
   box-shadow: var(--pc-led-off-shadow);
 }

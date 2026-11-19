@@ -82,6 +82,15 @@ describe('FloppyDrive', () => {
     expect(screen.getByRole('button')).toHaveAttribute('data-busy');
   });
 
+  test('draws the drive light as a small rectangle, not a round lamp', () => {
+    const lightRule = ruleBody('.pc-drive-led');
+
+    expect(lightRule).toContain('width: 9px;');
+    expect(lightRule).toContain('height: 4px;');
+    expect(lightRule).toContain('border-radius: 1px;');
+    expect(lightRule).not.toContain('border-radius: 50%;');
+  });
+
   test('keeps the drive light on while the disk is in', () => {
     expect(ruleBody('.pc-drive[data-disk="in"] .pc-drive-led')).toContain('background: #c41a0e;');
   });
