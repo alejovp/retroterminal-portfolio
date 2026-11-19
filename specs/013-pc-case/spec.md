@@ -62,44 +62,76 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 
 ## PC case look (`PcChassis`)
 
-Finish matches the monitor: `#222` plastic, the `noise.svg` texture, the monitor's bevel
-shadows, 40px corner radius on md+ like the monitor. Top to bottom:
+Finish: two chassis themes, dark and light, shared by the monitor and the case and switched
+by `ChassisThemeSwitch` (a DARK / LIGHT slide switch on a small plate in the top-right corner of
+the ventilation grille, `role="switch"` named `Light chassis`). Like `SCROLL_FX`, the switch owns
+its state: it starts light, saves the choice in `localStorage` (`chassis-theme`) and writes
+`data-chassis-theme` on `<html>`, so only the switch re-renders and both chassis restyle from CSS.
+Every colour is a CSS variable: the base rules hold the original dark finish (`#222` plastic,
+black bezels, pockets and levers, a dark grille with the same vertical slats, a dark PWR key), and
+`:root[data-chassis-theme="light"]` overrides them with early-90s beige plastic, slightly
+yellowed. The shared palette (`--plastic`, `--plastic-light`, `--plastic-shade`,
+`--plastic-edge`, `--plastic-deep`, `--plastic-ink`) and the shell's `--chassis-body`,
+`--chassis-shadow`, `--chassis-bevel` and `--chassis-label-color` live in
+`Chassis/chassis-shell.css`; the case's parts (`--pc-power-face`, `--pc-lever-face`,
+`--pc-pocket-face`, `--pc-grille`, ...) in `pc-chassis.css`; the monitor's bezel details
+(`--monitor-aperture-border`, `--monitor-faint-ink`, `--monitor-divider`, `--monitor-badge-rule`)
+in `monitor-chassis.css`. The screen glass and the 4px border around it (`#151515`) stay dark in
+both. Both PWR buttons are period square push keys sharing `--chassis-key-face` and
+`--chassis-key-shadow` from `chassis-shell.css` (a dark key, or a beige key in a raised square
+frame): the case's large one, and on the monitor a small one (14px, 20px from 768px up) between
+its power light and the `PWR` label. While held, the monitor key sinks into its frame
+(`--chassis-key-pressed-shadow`, slightly darker and smaller, easing over 80 ms when motion is
+allowed). The `CurvedGrid` tilts towards the pointer only as far as the screen's edges: a pointer
+over the case, such as on the theme switch, tilts it no further than one at the screen's edge.
+On windows where the case is
+hidden the switch is hidden too, and the monitor keeps the saved theme. The rest of this section
+describes the light theme. Top to bottom:
 
 1. Controls, laid out like a period front panel in one row: on the left, the green power
-   light (lit) and a large square power push button with `PWR` under it, then, after a little
+   light (lit) and a large square beige power push button set in its own raised square frame, with `PWR` under it, then, after a little
    extra space, the small RESET button (no TURBO button or light); at the right end,
    two round audio jacks labelled `PHONES` and `MIC`. Every button, light and jack is centred on
-   the PWR button's height (`--pc-key-height`), so all labels sit on one line under them. Buttons
-   sit in a dark bezel ring. Decorative only: `aria-hidden`, not buttons. Every case label
+   the PWR button's height (`--pc-key-height`), so all labels sit on one line under them. RESET is
+   a small beige button; the jacks are black holes in a darker beige ring. Decorative only: `aria-hidden`, not buttons. Every case label
    except the hard disk bay's (PWR, RESET, PHONES, MIC), and the
    monitor's PWR and `AVP-2026`, use the shared `.chassis-label` style from
    `Chassis/chassis-shell.css`: `#666`, bold sans, 10px (8px below 768px), 0.2em letter
    spacing, a faint light drop shadow.
-2. Drive cage: a dark rectangular frame set slightly into the case (inset shadow, thin light
+2. Drive cage: a darker beige rectangular frame set slightly into the case (inset shadow, thin light
    bottom edge), holding three bays of the same width, stacked edge to edge with thin seams,
    flush with the cage:
    - Hard disk bay: 3.5:1, `HARD DISK` label, amber activity light, the case's only disk light (flickers while the screen is `booting`), a
      grille, `40 MB`.
-   - Drive A and drive B: 5.25" half-height faces, 3.5:1. Matte black bezel; red LED top
+   - Drive A and drive B: 5.25" half-height faces, 3.5:1. Grayish beige bezel with a beige
+     finger pocket and lever, the slot staying a dark opening; red LED top
      left (dark when the drive is empty, lit while the disk is in, brightest while the drive is
      busy; both changes lag about 500 ms: after an eject it stays lit, after an insert it stays
      dark, then it switches); a wide recessed slot across the middle; a fixed,
-     sunken finger pocket in the centre (about a quarter of the bezel wide, from about 11% to
-     92% of its height) with the slot running across it; one lever inside the pocket that
+     sunken finger pocket a little left of centre (`--pc-pocket-left: 30%`; about a quarter
+     of the bezel wide, from about 11% to 92% of its height), joined on its right by a deeper,
+     darker section of the same height and about 40% of its width (`--pc-pocket-inner-face`),
+     with the slot running across both; one lever inside the pocket that
      pivots on its top-left end: open = lying flat across the top of the pocket, closed =
-     turned 90° clockwise so it hangs down the left side of the pocket across the slot.
+     turned 90° clockwise and lifted slightly (`--pc-lever-closed-lift`) so it hangs down the
+     left side of the pocket across the slot, fully inside the pocket. A thin horizontal seam
+     runs across the bezel below the slot; it is hidden behind the pocket and redrawn on each
+     depth a little higher the deeper it is (`--pc-pocket-seam-top`, `--pc-pocket-deep-seam-top`),
+     as seen from slightly above.
      Drive A is closed with the disk in, open with it out. Drive B is always open and empty.
-3. Ventilation grille: fills the height left between the cage and the bottom of the case
+3. Ventilation grille: vertical slats, like the period front doors; fills the height left between the cage and the bottom of the case
    (no badge; `AVP-2026` is only on the monitor) and is the only
    part that shrinks on shorter windows, never below 80px (the case hides before that, see
    Layout).
 
-Disk: a dark gray jacket (grayer than the black bezel, so it stands out). Ejected, it is
+Disk: a dark gray jacket (it stands out against the black slot and the beige bezel). Ejected, it is
 shaded darkest where it leaves the slot and lighter towards the viewer. While it is in, its
-gray edge shows as a thin line centered in drive A's slot. Ejected, it sticks out of the slot towards the viewer
-about a third of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from
-slightly above, so the near end is wider and the label is foreshortened), over the top of drive
-B, with a cream label with a red top stripe reading `PORTFOLIO` and the write-protect notch.
+gray edge shows as a thin line centered in drive A's slot (the slot's `::after`); on insert the
+line fades in at 150 ms, when the disk's springy slide has fully entered the slot, and on
+eject it goes at once. Ejected, it sticks out of the slot towards the viewer about a third
+of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from slightly above,
+so the near end is wider and the label is foreshortened), over the top of drive B, with
+a cream label with a red top stripe reading `PORTFOLIO` and the write-protect notch.
 
 Motion (only under `prefers-reduced-motion: no-preference`): the lever turns in about 300 ms,
 the disk slides in or out in about 400 ms, the drive LED is lit for about 500 ms after an eject
@@ -108,7 +140,10 @@ or insert. Under reduced motion the states switch instantly.
 State is shown with data attributes (`data-disk="in" | "out"`, `data-busy`), styled in
 `pc-chassis.css`. No `style` props, no `!important`. The widths and the body, radius, shadow,
 noise and bevel shared with the monitor are CSS variables and classes in
-`Chassis/chassis-shell.css`.
+`Chassis/chassis-shell.css`. Like a period tower, the case front is nearly flat with tight corners
+(`--pc-case-radius: 14px`, not the monitor's 40px) and its sides curve away towards the back: an
+18px shade darkens the left and right edges (`--pc-side-curve-width`, `--pc-side-shade`, beige
+in the light theme). The monitor's `AVP-2026` sits 5px under its rule (`.monitor-badge`).
 
 `PcChassis` is presentational: props `diskInserted`, `driveBusy`, `hardDiskBusy`,
 `onDriveClick`, and whether the drive can be clicked now.
@@ -252,16 +287,38 @@ screen goes to `booting`.
 
 ## Structure
 
-- `components/shared/Chassis/`: `Chassis.tsx`, its test, the machine reducer (extends and
-  replaces `MonitorChassis/screen-power.ts`; its tests move with it).
-- `components/shared/MonitorChassis/`: controlled by `Chassis`; renders `DosPrompt` while `dos`.
-- `components/shared/PcChassis/`: `PcChassis.tsx`, its test, `pc-chassis.css`, and
-  `PcChassis.stories.tsx` (disk in, disk out, drive busy).
+The machine's parts live in `components/machine/`, one folder per component with its test, its
+own stylesheet and, for presentational parts, a story. Each piece of state lives in the smallest
+component that renders it.
+
+- `Chassis/`: `Chassis.tsx` (owns the machine reducer, the pending-boot timer, the DOS focus
+  signal and one drive-activity store; renders the monitor and the case), `machine-state.ts`
+  (the reducer; extends and replaces `MonitorChassis/screen-power.ts`), `screen-power.ts`,
+  `drive-activity.ts` (the drive light: `flash()` lights it for one 500 ms read, restarting on a
+  new read; components subscribe with `useSyncExternalStore`, so a flash re-renders only drive
+  A, never `Chassis`, the monitor or the page) and `chassis-shell.css` (shared widths, shell,
+  key and theme variables).
+- `MonitorChassis/`: the monitor shell, chin and badge; controlled by `Chassis`.
+  - `MonitorScreen/`: the aperture, picture, `CurvedGrid`, page content, `BootScreen`,
+    `DosPrompt` while `dos`, the power keyframes, the power-animation fallback timer and the
+    glass (`monitor-screen.css`).
+  - `MonitorPowerButton/`: the PWR key, light and label, and its press (`monitor-power-button.css`).
+- `PcChassis/`: the case shell, theme variables (`pc-chassis.css`), drive cage and grille with
+  `ChassisThemeSwitch`.
+  - `PcFrontPanel/`: PWR, RESET and the jacks (static).
+  - `HardDiskBay/`: the bay and its busy blink.
+  - `FloppyDrive/`: one 5.25" drive face (`floppy-drive.css`), a named button when given
+    `onClick`, otherwise a decorative face; draws the disk unless `empty`. Drive B uses it
+    directly.
+  - `PortfolioDrive/`: drive A; subscribes to the drive-activity store and names itself by the
+    disk state.
+- `ChassisThemeSwitch/`: the DARK / LIGHT switch (owns its state).
 - `components/shared/DosPrompt/`: `DosPrompt.tsx` (the screen, input and key handling), its
   test, its CSS, and a story.
 - `services/dos-shell.ts` + tests: the command interpreter and listings.
 - `routes/__root.tsx`: renders `Chassis` instead of `MonitorChassis`.
-- `tests/page-load.test.ts` reads `MonitorChassis.tsx` by path: update it if what it checks moves.
+- `tests/page-load.test.ts` reads `MonitorChassis.tsx`, `MonitorScreen.tsx` and
+  `MonitorPowerButton.tsx` by path: update it if what it checks moves.
 - Docs: `apps/web/AGENTS.md` (components and decisions), repo `MEMORY.md` roadmap line.
 - No new dependencies.
 

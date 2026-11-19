@@ -170,14 +170,6 @@
   pointer-events: none;
 }
 
-.monitor-chassis {
-  flex: 1 1 var(--monitor-max-width);
-  min-width: 0;
-  max-width: var(--monitor-max-width);
-}
-
-@media (min-width: 768px) {
-  .monitor-chassis {
-    border-radius: var(--chassis-radius);
-  }
+.monitor-aperture {
+  border-color: var(--monitor-aperture-border);
 }

@@ -6,15 +6,23 @@ const root = join(import.meta.dir, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const rootRouteSource = readFileSync(join(root, 'src', 'routes', '__root.tsx'), 'utf8');
 const monitorChassisSource = readFileSync(
-  join(root, 'src', 'components', 'shared', 'MonitorChassis', 'MonitorChassis.tsx'),
+  join(root, 'src', 'components', 'machine', 'MonitorChassis', 'MonitorChassis.tsx'),
+  'utf8',
+);
+const monitorPowerButtonSource = readFileSync(
+  join(root, 'src', 'components', 'machine', 'MonitorPowerButton', 'MonitorPowerButton.tsx'),
+  'utf8',
+);
+const monitorScreenSource = readFileSync(
+  join(root, 'src', 'components', 'machine', 'MonitorScreen', 'MonitorScreen.tsx'),
   'utf8',
 );
 const chassisShellCss = readFileSync(
-  join(root, 'src', 'components', 'shared', 'Chassis', 'chassis-shell.css'),
+  join(root, 'src', 'components', 'machine', 'Chassis', 'chassis-shell.css'),
   'utf8',
 );
 const monitorChassisCss = readFileSync(
-  join(root, 'src', 'components', 'shared', 'MonitorChassis', 'monitor-chassis.css'),
+  join(root, 'src', 'components', 'machine', 'MonitorChassis', 'monitor-chassis.css'),
   'utf8',
 );
 
@@ -41,9 +49,16 @@ describe('page load', () => {
   });
 
   test('monitor PWR and AVP-2026 labels share the chassis label size', () => {
-    expect(monitorChassisSource).toMatch(/<span className="chassis-label">\s*PWR/);
+    expect(monitorPowerButtonSource).toMatch(/<span className="chassis-label">\s*PWR/);
     expect(monitorChassisSource).toMatch(/<div className="chassis-label">\s*AVP-2026/);
     expect(chassisShellCss).toContain('.chassis-label {');
+  });
+
+  test('monitor follows the chassis theme, beige under the light theme', () => {
+    expect(chassisShellCss).toContain(':root[data-chassis-theme="light"] .chassis-shell {');
+    expect(monitorChassisCss).toContain(':root[data-chassis-theme="light"] .monitor-chassis {');
+    expect(monitorScreenSource).toContain('monitor-aperture');
+    expect(monitorScreenSource).not.toContain('border-[#151515]');
   });
 
   test('uses the local noise texture', () => {

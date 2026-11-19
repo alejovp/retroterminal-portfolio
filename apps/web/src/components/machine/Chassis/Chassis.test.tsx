@@ -10,8 +10,8 @@ import {
 } from '@tests/test-utils';
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { Chassis } from './Chassis';
-import { driveReadMs, pcCaseMediaQuery } from '@/components/shared/Chassis/machine-state';
-import { powerOffMs } from '@/components/shared/Chassis/screen-power';
+import { driveReadMs, pcCaseMediaQuery } from '@/components/machine/Chassis/machine-state';
+import { powerOffMs } from '@/components/machine/Chassis/screen-power';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 

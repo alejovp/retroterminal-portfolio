@@ -7,7 +7,7 @@ import { NotFound } from '@/components/shared/NotFound/NotFound';
 import { ChatSessionProvider } from '@/components/chat/ChatSessionProvider/ChatSessionProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { healthQuery } from '../services/queries';
-import { Chassis } from '@/components/shared/Chassis/Chassis';
+import { Chassis } from '@/components/machine/Chassis/Chassis';
 
 export const Route = createRootRoute({
   component: RootLayout,

@@ -4,7 +4,7 @@ import {
   initialMachineState,
   nextMachineState,
   type MachineEvent,
-} from '@/components/shared/Chassis/machine-state';
+} from '@/components/machine/Chassis/machine-state';
 
 const on = { power: 'on', program: 'portfolio', diskInserted: true, bootKind: 'cold' } as const;
 const dosReady = { power: 'on', program: 'dos', diskInserted: true, bootKind: 'cold' } as const;

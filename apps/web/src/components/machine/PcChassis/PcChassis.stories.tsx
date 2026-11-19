@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { createDriveActivity } from '@/components/machine/Chassis/drive-activity';
 import { PcChassis } from './PcChassis';
 
 const meta = {
-  title: 'Shared/PcChassis',
+  title: 'Machine/PcChassis',
   component: PcChassis,
   args: {
     diskInserted: true,
-    driveBusy: false,
+    driveActivity: createDriveActivity(500),
     hardDiskBusy: false,
     driveClickable: true,
     alwaysVisible: true,
@@ -29,10 +30,6 @@ export const DiskIn: Story = {};
 
 export const DiskOut: Story = {
   args: { diskInserted: false },
-};
-
-export const DriveBusy: Story = {
-  args: { driveBusy: true },
 };
 
 export const Booting: Story = {

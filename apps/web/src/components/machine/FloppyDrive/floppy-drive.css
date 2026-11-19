@@ -1,0 +1,229 @@
+.pc-drive {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 3.5 / 1;
+  background: var(--pc-drive-face);
+  border-radius: 1px;
+  box-shadow: var(--pc-bay-shadow);
+}
+
+.pc-drive::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 64%;
+  bottom: 10%;
+  border-top: 1px solid var(--pc-drive-seam);
+  box-shadow: var(--pc-drive-seam-shadow);
+  pointer-events: none;
+}
+
+.pc-drive-a {
+  cursor: pointer;
+}
+
+.pc-drive-a:disabled {
+  cursor: default;
+}
+
+.pc-drive-a:focus-visible {
+  outline: 2px solid #ffb000;
+  outline-offset: 2px;
+}
+
+.pc-drive-led {
+  position: absolute;
+  left: 5%;
+  top: 16%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pc-led-off);
+  box-shadow: var(--pc-led-off-shadow);
+}
+
+.pc-drive[data-disk="in"] .pc-drive-led {
+  background: #c41a0e;
+  box-shadow: 0 0 4px rgba(255, 42, 26, 0.6);
+}
+
+.pc-drive[data-busy] .pc-drive-led {
+  background: #ff2a1a;
+  box-shadow:
+    0 0 6px #ff2a1a,
+    0 0 2px #fff inset;
+}
+
+.pc-drive-recess {
+  position: absolute;
+  left: var(--pc-pocket-left);
+  top: 11%;
+  bottom: 8%;
+  width: 25%;
+  z-index: 1;
+  background:
+    linear-gradient(
+      transparent var(--pc-pocket-seam-top),
+      var(--pc-drive-seam) var(--pc-pocket-seam-top) calc(var(--pc-pocket-seam-top) + 1px),
+      var(--pc-drive-seam-dark) calc(var(--pc-pocket-seam-top) + 1px)
+        calc(var(--pc-pocket-seam-top) + 2px),
+      transparent calc(var(--pc-pocket-seam-top) + 2px)
+    ),
+    var(--pc-pocket-face);
+  border-radius: 2px;
+  box-shadow: var(--pc-pocket-shadow);
+}
+
+.pc-drive-recess::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 40%;
+  background:
+    linear-gradient(
+      transparent var(--pc-pocket-deep-seam-top),
+      var(--pc-drive-seam) var(--pc-pocket-deep-seam-top) calc(var(--pc-pocket-deep-seam-top) + 1px),
+      var(--pc-drive-seam-dark) calc(var(--pc-pocket-deep-seam-top) + 1px)
+        calc(var(--pc-pocket-deep-seam-top) + 2px),
+      transparent calc(var(--pc-pocket-deep-seam-top) + 2px)
+    ),
+    var(--pc-pocket-inner-face);
+  border-radius: 0 2px 2px 0;
+  box-shadow: var(--pc-pocket-inner-shadow);
+}
+
+.pc-drive-slot {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 44%;
+  height: 11%;
+  z-index: 2;
+  background: linear-gradient(#000, #050505 60%, #161616);
+  border-radius: 1px;
+  box-shadow: var(--pc-slot-shadow);
+}
+
+.pc-drive-lever {
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--pc-pocket-left) + 1.5%);
+  top: 15%;
+  width: 22%;
+  height: 15%;
+  background: var(--pc-lever-face);
+  border-radius: 2px;
+  box-shadow: var(--pc-lever-shadow);
+  transform-origin: 6% 50%;
+  transform: translateY(var(--pc-lever-closed-lift)) rotate(90deg);
+}
+
+.pc-drive[data-disk="out"] .pc-drive-lever,
+.pc-drive[data-disk="empty"] .pc-drive-lever {
+  transform: translateY(0) rotate(0deg);
+}
+
+.pc-drive-disk {
+  position: absolute;
+  z-index: 4;
+  left: 9%;
+  right: 9%;
+  top: 46%;
+  height: 0;
+  pointer-events: none;
+  perspective: 420px;
+  perspective-origin: 50% -150%;
+}
+
+.pc-drive-disk > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  background: linear-gradient(#141312, #2a2826 30%, #3c3a36 75%, #47443f);
+  border-radius: 0 0 3px 3px;
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 255, 255, 0.08),
+    0 10px 14px rgba(0, 0, 0, 0.7);
+  transform-origin: 50% 0;
+  transform: rotateX(60deg);
+  overflow: hidden;
+}
+
+.pc-drive-disk > span::before {
+  content: "PORTFOLIO";
+  position: absolute;
+  left: 8%;
+  width: 55%;
+  bottom: 6px;
+  height: 15px;
+  background: linear-gradient(#f2ead2, #ddd3b6);
+  color: #2a2a2a;
+  font: 700 8px system-ui;
+  letter-spacing: 0.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 3px solid #c0392b;
+}
+
+.pc-drive-disk > span::after {
+  content: "";
+  position: absolute;
+  right: 6%;
+  bottom: 8px;
+  width: 10px;
+  height: 6px;
+  background: #000;
+}
+
+.pc-drive[data-disk="out"] .pc-drive-disk > span {
+  height: 78px;
+}
+
+.pc-drive-slot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: linear-gradient(#4a4743, #3a3835);
+  opacity: 0;
+}
+
+.pc-drive[data-disk="in"] .pc-drive-slot::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-drive-lever {
+    transition: transform 0.3s cubic-bezier(0.5, 1.5, 0.6, 1);
+  }
+
+  .pc-drive-disk > span {
+    transition: height 0.4s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .pc-drive-led {
+    transition:
+      background 0.1s linear,
+      box-shadow 0.1s linear;
+  }
+
+  .pc-drive[data-disk="in"]:not([data-busy]) .pc-drive-led {
+    transition-delay: 0.5s;
+  }
+
+  .pc-drive[data-disk="in"] .pc-drive-slot::after {
+    transition: opacity 0.05s linear 0.15s;
+  }
+}

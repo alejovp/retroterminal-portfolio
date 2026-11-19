@@ -2,16 +2,17 @@ import { render, screen, stubFetch, stubReducedMotion } from '@tests/test-utils'
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MonitorChassis, type MonitorChassisProps } from './MonitorChassis';
+import { MonitorScreen, type MonitorScreenProps } from './MonitorScreen';
 
-function renderMonitor(overrides: Partial<MonitorChassisProps> = {}) {
-  const props: MonitorChassisProps = {
+const stylesheet = readFileSync(join(import.meta.dir, 'monitor-screen.css'), 'utf8');
+
+function renderScreen(overrides: Partial<MonitorScreenProps> = {}) {
+  const props: MonitorScreenProps = {
     power: 'on',
     program: 'portfolio',
     bootKind: 'cold',
     diskInserted: true,
     dosFocusSignal: 0,
-    onPowerButtonPressed: () => {},
     onPowerAnimationFinished: () => {},
     onBootFinished: () => {},
     onDriveRead: () => {},
@@ -20,7 +21,7 @@ function renderMonitor(overrides: Partial<MonitorChassisProps> = {}) {
     ...overrides,
   };
 
-  return render(<MonitorChassis {...props} />);
+  return render(<MonitorScreen {...props} />);
 }
 
 beforeEach(() => {
@@ -28,9 +29,18 @@ beforeEach(() => {
   stubFetch(() => new Promise<Response>(() => {}));
 });
 
-describe('MonitorChassis', () => {
+describe('MonitorScreen', () => {
+  test('shows the page while the portfolio runs', () => {
+    renderScreen();
+
+    expect(screen.getByText('Page content').closest('[data-screen-content]')).not.toHaveAttribute(
+      'inert',
+    );
+    expect(screen.queryByRole('textbox', { name: 'DOS command' })).toBeNull();
+  });
+
   test('shows the DOS screen and hides the page while the program is dos', () => {
-    renderMonitor({ program: 'dos' });
+    renderScreen({ program: 'dos' });
 
     expect(screen.getByRole('textbox', { name: 'DOS command' })).toBeInTheDocument();
     expect(screen.getByText('Page content').closest('[data-screen-content]')).toHaveAttribute(
@@ -39,7 +49,6 @@ describe('MonitorChassis', () => {
   });
 
   test('hides the whole picture with opacity while off, so child transitions cannot show through', () => {
-    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
     const offRule =
       stylesheet.match(/\[data-power="off"\] \.screen-picture \{([^}]*)\}/)?.[1] ?? '';
 
@@ -48,8 +57,7 @@ describe('MonitorChassis', () => {
   });
 
   test('sets the screen glass into the bezel with a lit rim and an inner shadow', () => {
-    const { container } = renderMonitor();
-    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
+    const { container } = renderScreen();
     const rimRule = stylesheet.match(/\.screen-glass-rim \{([^}]*)\}/)?.[1] ?? '';
 
     expect(container.querySelector('.screen-glass-rim')).not.toBeNull();
@@ -60,8 +68,7 @@ describe('MonitorChassis', () => {
   });
 
   test('runs the power-on flash only on a cold boot, so a warm boot shows just the BIOS screen', () => {
-    const { container } = renderMonitor({ power: 'booting', bootKind: 'warm' });
-    const stylesheet = readFileSync(join(import.meta.dir, 'monitor-chassis.css'), 'utf8');
+    const { container } = renderScreen({ power: 'booting', bootKind: 'warm' });
     const bootingSelectors = stylesheet.match(/\[data-power="booting"\][^,{]*/g) ?? [];
 
     expect(container.querySelector('[data-power]')).toHaveAttribute('data-boot', 'warm');
@@ -70,5 +77,12 @@ describe('MonitorChassis', () => {
     for (const selector of bootingSelectors) {
       expect(selector).toContain(':not([data-boot="warm"])');
     }
+  });
+
+  test('draws the screen border from the monitor aperture variable', () => {
+    const { container } = renderScreen();
+
+    expect(container.querySelector('[data-power]')).toHaveClass('monitor-aperture');
+    expect(stylesheet).toContain('border-color: var(--monitor-aperture-border);');
   });
 });

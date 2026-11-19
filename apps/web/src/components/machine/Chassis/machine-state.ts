@@ -3,7 +3,7 @@ import {
   nextScreenPower,
   type ScreenPower,
   type ScreenPowerEvent,
-} from '@/components/shared/Chassis/screen-power';
+} from '@/components/machine/Chassis/screen-power';
 
 export type Program = 'portfolio' | 'dos';
 

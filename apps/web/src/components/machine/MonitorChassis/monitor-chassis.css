@@ -1,0 +1,40 @@
+.monitor-chassis {
+  --monitor-aperture-border: #151515;
+  --monitor-faint-ink: #444;
+  --monitor-divider: #333;
+  --monitor-badge-rule: #1a1a1a;
+  flex: 1 1 var(--monitor-max-width);
+  min-width: 0;
+  max-width: var(--monitor-max-width);
+}
+
+@media (min-width: 768px) {
+  .monitor-chassis {
+    border-radius: var(--chassis-radius);
+  }
+}
+
+:root[data-chassis-theme="light"] .monitor-chassis {
+  --monitor-faint-ink: var(--plastic-ink);
+  --monitor-divider: var(--plastic-edge);
+  --monitor-badge-rule: var(--plastic-edge);
+}
+
+.monitor-faint-label {
+  color: var(--monitor-faint-ink);
+}
+
+.monitor-divider {
+  background: var(--monitor-divider);
+}
+
+.monitor-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.monitor-badge-rule {
+  background: var(--monitor-badge-rule);
+}

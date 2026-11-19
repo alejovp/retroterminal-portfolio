@@ -1,0 +1,29 @@
+.monitor-power-key {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--chassis-key-face);
+  box-shadow: var(--chassis-key-shadow);
+}
+
+.monitor-power-button:active .monitor-power-key {
+  box-shadow: var(--chassis-key-pressed-shadow);
+  filter: brightness(0.9);
+  transform: scale(0.94);
+}
+
+@media (min-width: 768px) {
+  .monitor-power-key {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .monitor-power-key {
+    transition:
+      box-shadow 0.08s ease-out,
+      filter 0.08s ease-out,
+      transform 0.08s ease-out;
+  }
+}
