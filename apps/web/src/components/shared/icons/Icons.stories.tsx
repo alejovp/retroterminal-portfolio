@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { BulbIcon } from './BulbIcon';
 import { ChatIcon } from './ChatIcon';
 import { CodeIcon } from './CodeIcon';
 import { FolderIcon } from './FolderIcon';
@@ -29,6 +30,7 @@ const icons = [
   { name: 'FolderIcon', Icon: FolderIcon },
   { name: 'ChatIcon', Icon: ChatIcon },
   { name: 'CodeIcon', Icon: CodeIcon },
+  { name: 'BulbIcon', Icon: BulbIcon },
 ];
 
 const meta = {

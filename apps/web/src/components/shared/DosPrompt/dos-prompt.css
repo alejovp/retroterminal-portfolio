@@ -86,10 +86,18 @@
 }
 
 .dos-hint-icon {
+  position: relative;
   flex: none;
   width: 0.7em;
   height: 1em;
   margin-top: 0.1em;
-  fill: currentColor;
-  shape-rendering: crispEdges;
+  overflow: clip;
+}
+
+.dos-hint-icon > svg {
+  position: absolute;
+  top: -0.3em;
+  left: -0.4em;
+  width: 1.6em;
+  height: 1.6em;
 }
