@@ -11,6 +11,8 @@ function renderMonitor(overrides: Partial<MonitorChassisProps> = {}) {
     power: 'on',
     program: 'portfolio',
     bootKind: 'cold',
+    computer: 'on',
+    dosStart: 'disk-error',
     diskInserted: true,
     dosFocusSignal: 0,
     onPowerButtonPressed: () => {},

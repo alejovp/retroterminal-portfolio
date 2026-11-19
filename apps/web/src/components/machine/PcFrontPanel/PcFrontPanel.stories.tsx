@@ -6,6 +6,12 @@ import { PcFrontPanel } from './PcFrontPanel';
 const meta = {
   title: 'Machine/PcFrontPanel',
   component: PcFrontPanel,
+  args: {
+    computer: 'on',
+    resetEnabled: true,
+    onPowerPress: () => {},
+    onResetPress: () => {},
+  },
   decorators: [
     (Story) => (
       <div
@@ -23,3 +29,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const ComputerOff: Story = {
+  args: { computer: 'off', resetEnabled: false },
+};

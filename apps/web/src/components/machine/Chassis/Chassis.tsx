@@ -5,6 +5,7 @@ import '@/components/machine/Chassis/full-view.css';
 import { createDriveActivity } from '@/components/machine/Chassis/drive-activity';
 import {
   canClickDrive,
+  canReset,
   driveReadMs,
   initialMachineState,
   nextMachineState,
@@ -68,6 +69,16 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
     dispatchMachine({ type: 'powerButtonPressed', reducedMotion: prefersReducedMotion() });
   }, [cancelPendingBoot]);
 
+  const pressComputerPower = useCallback(() => {
+    cancelPendingBoot();
+    dispatchMachine({ type: 'casePowerPressed', reducedMotion: prefersReducedMotion() });
+  }, [cancelPendingBoot]);
+
+  const pressReset = useCallback(() => {
+    cancelPendingBoot();
+    dispatchMachine({ type: 'resetPressed', reducedMotion: prefersReducedMotion() });
+  }, [cancelPendingBoot]);
+
   const finishPowerAnimation = useCallback(() => {
     dispatchMachine({ type: 'animationFinished' });
   }, []);
@@ -100,6 +111,10 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
     cancelPendingBoot();
     dispatchMachine({ type: 'driveClicked' });
 
+    if (machineState.computer === 'off') {
+      return;
+    }
+
     if (machineState.diskInserted) {
       flashDriveLight();
     }
@@ -115,6 +130,8 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
         power={machineState.power}
         program={machineState.program}
         bootKind={machineState.bootKind}
+        computer={machineState.computer}
+        dosStart={machineState.dosStart}
         diskInserted={machineState.diskInserted}
         dosFocusSignal={dosFocusSignal}
         onPowerButtonPressed={pressPowerButton}
@@ -131,7 +148,11 @@ export const Chassis: React.FC<{ children: React.ReactNode }> = ({ children }) =
         driveActivity={driveActivity}
         hardDiskBusy={machineState.power === 'booting'}
         driveClickable={canClickDrive(machineState.power)}
+        computer={machineState.computer}
+        resetEnabled={canReset(machineState)}
         onDriveClick={clickDrive}
+        onComputerPowerPress={pressComputerPower}
+        onResetPress={pressReset}
       />
     </div>
   );

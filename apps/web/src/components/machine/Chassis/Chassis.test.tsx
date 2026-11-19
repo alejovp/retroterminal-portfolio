@@ -29,8 +29,14 @@ function renderChassis() {
   const dosInput = () => screen.getByRole('textbox', { name: 'DOS command' });
   const ejectButton = () => screen.getByRole('button', { name: 'Eject portfolio disk' });
   const insertButton = () => screen.getByRole('button', { name: 'Insert portfolio disk' });
+  const casePower = () => screen.getByRole('button', { name: 'Computer power' });
+  const resetButton = () => screen.getByRole('button', { name: 'Reset' });
+  const noSignal = () => screen.queryByText('NO SIGNAL');
 
   return {
+    casePower,
+    resetButton,
+    noSignal,
     ...result,
     content,
     picture,
@@ -372,5 +378,161 @@ describe('Chassis', () => {
     });
 
     expect(hardDisk()).toHaveAttribute('data-busy');
+  });
+
+  test('case PWR turns the computer off to NO SIGNAL and keeps the page mounted', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, content, aperture, noSignal, casePower } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(casePower());
+
+    expect(noSignal()).toBeInTheDocument();
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(screen.getByText('Page content')).toBeInTheDocument();
+    expect(content()).toHaveAttribute('inert');
+    expect(casePower()).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('case PWR turns it back on through the boot screen to the page', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, content, aperture, noSignal, casePower } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(casePower());
+    await user.click(casePower());
+
+    expect(aperture()).toHaveAttribute('data-power', 'booting');
+    expect(aperture()).toHaveAttribute('data-boot', 'warm');
+    expect(noSignal()).toBeNull();
+
+    await user.click(screen.getByRole('status'));
+
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(content()).not.toHaveAttribute('inert');
+  });
+
+  test('RESET reboots into the portfolio and keeps the page', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, content, aperture, resetButton } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(resetButton());
+
+    expect(aperture()).toHaveAttribute('data-power', 'booting');
+    expect(resetButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(resetButton()).toHaveFocus();
+    expect(screen.getByText('Page content')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('status'));
+
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(content()).not.toHaveAttribute('inert');
+  });
+
+  test('RESET with the disk out lands in DOS', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, aperture, dosInput, ejectButton, resetButton } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(ejectButton());
+    await user.click(resetButton());
+
+    expect(aperture()).toHaveAttribute('data-power', 'booting');
+
+    await user.click(screen.getByRole('status'));
+
+    expect(dosInput()).toBeInTheDocument();
+    expect(screen.getByRole('log')).not.toHaveTextContent('Non-System disk or disk error');
+  });
+
+  test('case PWR on with the disk out lands at a clean C:\\> prompt', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, dosInput, ejectButton, casePower } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(ejectButton());
+    await user.click(casePower());
+    await user.click(casePower());
+    await user.click(screen.getByRole('status'));
+
+    expect(dosInput()).toBeInTheDocument();
+    expect(screen.getByRole('log')).not.toHaveTextContent('Non-System disk or disk error');
+    expect(screen.getByText('C:\\>')).toBeInTheDocument();
+  });
+
+  test('marks the case off so the drive and hard disk lights go dark', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, container, casePower } = renderChassis();
+    const pcCase = () => container.querySelector('.pc-chassis');
+
+    await user.keyboard('a');
+
+    expect(pcCase()).toHaveAttribute('data-computer', 'on');
+
+    await user.click(casePower());
+
+    expect(pcCase()).toHaveAttribute('data-computer', 'off');
+  });
+
+  test('cancels the PORTFOLIO boot when the computer is turned off during the read', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, aperture, noSignal, casePower, ejectButton, insertButton } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(ejectButton());
+    await user.click(insertButton());
+    await user.keyboard('A:{Enter}PORTFOLIO{Enter}');
+    await user.click(casePower());
+
+    await waitMs(driveReadMs + 100);
+
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(noSignal()).toBeInTheDocument();
+  });
+
+  test('turns the computer back on when the case hides', async () => {
+    const mediaQueries = stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, content, noSignal, casePower } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(casePower());
+
+    act(() => mediaQueries.change(pcCaseMediaQuery, false));
+
+    expect(noSignal()).toBeNull();
+    expect(content()).not.toHaveAttribute('inert');
+  });
+
+  test('monitor PWR cycles back to NO SIGNAL while the computer is off', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, content, picture, aperture, noSignal, casePower } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(casePower());
+    await user.click(screen.getByRole('button', { name: 'Power off' }));
+    fireEvent.animationEnd(picture(), { animationName: 'screen-power-off' });
+
+    expect(aperture()).toHaveAttribute('data-power', 'off');
+    expect(noSignal()).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Power on' }));
+    fireEvent.animationEnd(picture(), { animationName: 'screen-power-on' });
+
+    expect(aperture()).toHaveAttribute('data-power', 'on');
+    expect(noSignal()).toBeInTheDocument();
+    expect(content()).toHaveAttribute('inert');
+  });
+
+  test('does not light the drive with the computer off', async () => {
+    stubMediaQueries({ [pcCaseMediaQuery]: true });
+    const { user, casePower, ejectButton, insertButton } = renderChassis();
+
+    await user.keyboard('a');
+    await user.click(casePower());
+    await user.click(ejectButton());
+
+    expect(insertButton()).not.toHaveAttribute('data-busy');
+    expect(screen.queryByRole('textbox', { name: 'DOS command' })).toBeNull();
   });
 });

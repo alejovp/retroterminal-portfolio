@@ -1,5 +1,6 @@
 import React from 'react';
 import type { DriveActivity } from '@/components/machine/Chassis/drive-activity';
+import type { ComputerPower } from '@/components/machine/Chassis/machine-state';
 import { ChassisThemeSwitch } from '@/components/machine/ChassisThemeSwitch/ChassisThemeSwitch';
 import { FloppyDrive } from '@/components/machine/FloppyDrive/FloppyDrive';
 import { HardDiskBay } from '@/components/machine/HardDiskBay/HardDiskBay';
@@ -13,8 +14,12 @@ export interface PcChassisProps {
   driveActivity: DriveActivity;
   hardDiskBusy: boolean;
   driveClickable: boolean;
+  computer: ComputerPower;
+  resetEnabled: boolean;
   alwaysVisible?: boolean;
   onDriveClick: () => void;
+  onComputerPowerPress: () => void;
+  onResetPress: () => void;
 }
 
 export const PcChassis: React.FC<PcChassisProps> = ({
@@ -22,13 +27,18 @@ export const PcChassis: React.FC<PcChassisProps> = ({
   driveActivity,
   hardDiskBusy,
   driveClickable,
+  computer,
+  resetEnabled,
   alwaysVisible = false,
   onDriveClick,
+  onComputerPowerPress,
+  onResetPress,
 }) => {
   return (
     <aside
       className="pc-chassis chassis-shell"
       aria-label="PC case"
+      data-computer={computer}
       data-always-visible={alwaysVisible || undefined}
     >
       <div
@@ -40,7 +50,12 @@ export const PcChassis: React.FC<PcChassisProps> = ({
         aria-hidden="true"
       />
 
-      <PcFrontPanel />
+      <PcFrontPanel
+        computer={computer}
+        resetEnabled={resetEnabled}
+        onPowerPress={onComputerPowerPress}
+        onResetPress={onResetPress}
+      />
 
       <div className="pc-drive-cage">
         <HardDiskBay busy={hardDiskBusy} />

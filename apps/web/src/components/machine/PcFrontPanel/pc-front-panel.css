@@ -53,6 +53,45 @@
   box-shadow: var(--pc-button-shadow);
 }
 
+.pc-power-button,
+.pc-button {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.pc-button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.pc-power-button:focus-visible,
+.pc-button:focus-visible {
+  outline: 2px solid #ffb000;
+  outline-offset: 2px;
+}
+
+.pc-power-button:active,
+.pc-button:not([aria-disabled="true"]):active {
+  box-shadow: var(--chassis-key-pressed-shadow);
+  filter: brightness(0.9);
+  transform: scale(0.94);
+}
+
+.pc-controls[data-power="off"] .pc-lamp-green {
+  background: var(--pc-lamp-green-off);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-power-button,
+  .pc-button {
+    transition:
+      box-shadow 0.08s ease-out,
+      filter 0.08s ease-out,
+      transform 0.08s ease-out;
+  }
+}
+
 .pc-jack {
   width: 14px;
   height: 14px;

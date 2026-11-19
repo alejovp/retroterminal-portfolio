@@ -1,5 +1,13 @@
-import { render, screen, stubFetch, stubReducedMotion } from '@tests/test-utils';
-import { beforeEach, describe, expect, test } from 'bun:test';
+import {
+  createTestQueryClient,
+  render,
+  screen,
+  stubFetch,
+  stubReducedMotion,
+  waitFor,
+} from '@tests/test-utils';
+import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import { queryKeys } from '@/services/queries';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MonitorScreen, type MonitorScreenProps } from './MonitorScreen';
@@ -11,6 +19,8 @@ function renderScreen(overrides: Partial<MonitorScreenProps> = {}) {
     power: 'on',
     program: 'portfolio',
     bootKind: 'cold',
+    computer: 'on',
+    dosStart: 'disk-error',
     diskInserted: true,
     dosFocusSignal: 0,
     onPowerAnimationFinished: () => {},
@@ -46,6 +56,73 @@ describe('MonitorScreen', () => {
     expect(screen.getByText('Page content').closest('[data-screen-content]')).toHaveAttribute(
       'inert',
     );
+  });
+
+  test('shows NO SIGNAL and hides the page while the computer is off', () => {
+    const { container } = renderScreen({ computer: 'off' });
+
+    expect(screen.getByRole('status')).toHaveTextContent('NO SIGNAL');
+    expect(screen.getByText('Page content').closest('[data-screen-content]')).toHaveAttribute(
+      'inert',
+    );
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
+  test('hides the page at once, so transition-all children cannot linger over NO SIGNAL', () => {
+    const hiddenRule =
+      stylesheet.match(/\[data-screen-content\]\.screen-content-hidden \{([^}]*)\}/)?.[1] ?? '';
+
+    expect(hiddenRule).toContain('visibility: hidden;');
+    expect(hiddenRule).toContain('opacity: 0;');
+    expect(hiddenRule).toContain('animation: none;');
+  });
+
+  test('hides the DOS screen while the computer is off', () => {
+    renderScreen({ computer: 'off', program: 'dos' });
+
+    expect(screen.queryByRole('textbox', { name: 'DOS command' })).toBeNull();
+  });
+
+  test('shows no NO SIGNAL box while the monitor is off', () => {
+    renderScreen({ computer: 'off', power: 'off' });
+
+    expect(screen.queryByText('NO SIGNAL')).toBeNull();
+  });
+
+  test('shows no NO SIGNAL box while the computer is on', () => {
+    renderScreen();
+
+    expect(screen.queryByText('NO SIGNAL')).toBeNull();
+  });
+
+  test('passes the disk to the boot screen', async () => {
+    const onBootFinished = mock(() => {});
+    const queryClient = createTestQueryClient();
+
+    queryClient.setQueryData(queryKeys.health, true);
+    render(
+      <MonitorScreen
+        power="booting"
+        program="dos"
+        bootKind="warm"
+        computer="on"
+        dosStart="prompt"
+        diskInserted={false}
+        dosFocusSignal={0}
+        onPowerAnimationFinished={() => {}}
+        onBootFinished={onBootFinished}
+        onDriveRead={() => {}}
+        onBootPortfolio={() => {}}
+      >
+        <p>Page content</p>
+      </MonitorScreen>,
+      { queryClient },
+    );
+
+    await waitFor(() => expect(onBootFinished).toHaveBeenCalledTimes(1), { timeout: 4000 });
+
+    expect(screen.getByText('ARCHIVE SERVICE .... OK')).toBeInTheDocument();
+    expect(screen.queryByText('BOOTING PORTFOLIO_')).toBeNull();
   });
 
   test('hides the whole picture with opacity while off, so child transitions cannot show through', () => {

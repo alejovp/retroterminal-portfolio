@@ -11,7 +11,11 @@ function caseProps(overrides: Partial<PcChassisProps> = {}): PcChassisProps {
     driveActivity: createDriveActivity(60_000),
     hardDiskBusy: false,
     driveClickable: true,
+    computer: 'on',
+    resetEnabled: true,
     onDriveClick: () => {},
+    onComputerPowerPress: () => {},
+    onResetPress: () => {},
     ...overrides,
   };
 }
@@ -36,6 +40,37 @@ describe('PcChassis', () => {
     expect(screen.getByRole('complementary', { name: 'PC case' })).toBeInTheDocument();
   });
 
+  test('wires the front panel buttons to the computer power and reset', async () => {
+    const onComputerPowerPress = mock(() => {});
+    const onResetPress = mock(() => {});
+    const { user } = render(
+      <PcChassis {...caseProps({ computer: 'off', onComputerPowerPress, onResetPress })} />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Computer power' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Computer power' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(onComputerPowerPress).toHaveBeenCalledTimes(1);
+    expect(onResetPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('turns drive A and the hard disk lights dark while the computer is off', () => {
+    const { container, rerender } = render(<PcChassis {...caseProps()} />);
+
+    expect(container.querySelector('.pc-chassis')).toHaveAttribute('data-computer', 'on');
+
+    rerender(<PcChassis {...caseProps({ computer: 'off' })} />);
+
+    expect(container.querySelector('.pc-chassis')).toHaveAttribute('data-computer', 'off');
+    expect(stylesheet).toContain('.pc-chassis[data-computer="off"] .pc-drive .pc-drive-led');
+    expect(stylesheet).toContain('.pc-chassis[data-computer="off"] .pc-hard-disk .pc-lamp-amber');
+  });
+
   test('builds the front from the panel, the hard disk bay, drive A, drive B and the grille', () => {
     const { container } = render(<PcChassis {...caseProps()} />);
     const cage = container.querySelector('.pc-drive-cage');
@@ -52,7 +87,7 @@ describe('PcChassis', () => {
     const onDriveClick = mock(() => {});
     const { user } = render(<PcChassis {...caseProps({ onDriveClick })} />);
 
-    await user.click(screen.getByRole('button'));
+    await user.click(screen.getByRole('button', { name: /portfolio disk/ }));
 
     expect(onDriveClick).toHaveBeenCalledTimes(1);
   });
@@ -60,7 +95,7 @@ describe('PcChassis', () => {
   test("disables drive A when it can't be clicked", () => {
     render(<PcChassis {...caseProps({ driveClickable: false })} />);
 
-    expect(screen.getByRole('button')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /portfolio disk/ })).toBeDisabled();
   });
 
   test('lights drive A from the drive activity and the hard disk bay from hardDiskBusy', () => {
@@ -68,8 +103,11 @@ describe('PcChassis', () => {
     const { container, rerender } = render(<PcChassis {...caseProps({ driveActivity })} />);
     const hardDisk = container.querySelector('.pc-hard-disk');
 
-    expect(screen.getByRole('button')).toHaveAttribute('data-disk', 'in');
-    expect(screen.getByRole('button')).not.toHaveAttribute('data-busy');
+    expect(screen.getByRole('button', { name: /portfolio disk/ })).toHaveAttribute(
+      'data-disk',
+      'in',
+    );
+    expect(screen.getByRole('button', { name: /portfolio disk/ })).not.toHaveAttribute('data-busy');
     expect(hardDisk).not.toHaveAttribute('data-busy');
 
     act(() => driveActivity.flash());
@@ -77,27 +115,32 @@ describe('PcChassis', () => {
       <PcChassis {...caseProps({ driveActivity, diskInserted: false, hardDiskBusy: true })} />,
     );
 
-    expect(screen.getByRole('button')).toHaveAttribute('data-disk', 'out');
-    expect(screen.getByRole('button')).toHaveAttribute('data-busy');
+    expect(screen.getByRole('button', { name: /portfolio disk/ })).toHaveAttribute(
+      'data-disk',
+      'out',
+    );
+    expect(screen.getByRole('button', { name: /portfolio disk/ })).toHaveAttribute('data-busy');
     expect(hardDisk).toHaveAttribute('data-busy');
 
     driveActivity.dispose();
   });
 
-  test('hides everything but drive A and the theme switch from assistive tech', () => {
+  test('hides everything but PWR, RESET, drive A and the theme switch from assistive tech', () => {
     const { container } = render(<PcChassis {...caseProps()} />);
 
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
     expect(screen.getAllByRole('switch')).toHaveLength(1);
 
-    for (const selector of ['.pc-controls', '.pc-hard-disk', '.pc-drive-b']) {
+    for (const selector of ['.pc-lamp-green', '.pc-jacks', '.pc-hard-disk', '.pc-drive-b']) {
       const element = container.querySelector(selector);
 
       expect(element).not.toBeNull();
       expect(element?.closest('[aria-hidden="true"]')).not.toBeNull();
     }
 
-    expect(screen.getByRole('button').closest('[aria-hidden="true"]')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: /portfolio disk/ }).closest('[aria-hidden="true"]'),
+    ).toBeNull();
   });
 
   test('shows only on wide, tall windows', () => {

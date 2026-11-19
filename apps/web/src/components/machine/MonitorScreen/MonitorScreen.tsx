@@ -2,7 +2,12 @@ import React, { useEffect } from 'react';
 import { BootScreen } from '@/components/shared/BootScreen/BootScreen';
 import { CurvedGrid } from '@/components/shared/CurvedGrid/CurvedGrid';
 import { DosPrompt } from '@/components/shared/DosPrompt/DosPrompt';
-import type { BootKind, Program } from '@/components/machine/Chassis/machine-state';
+import type {
+  BootKind,
+  ComputerPower,
+  DosStart,
+  Program,
+} from '@/components/machine/Chassis/machine-state';
 import { powerOffMs, powerOnMs, type ScreenPower } from '@/components/machine/Chassis/screen-power';
 import { buildCrtGlassPath, crtGlassShapeId } from './crt-glass-path';
 import './monitor-screen.css';
@@ -15,6 +20,8 @@ export interface MonitorScreenProps {
   power: ScreenPower;
   program: Program;
   bootKind: BootKind;
+  computer: ComputerPower;
+  dosStart: DosStart;
   diskInserted: boolean;
   dosFocusSignal: number;
   onPowerAnimationFinished: () => void;
@@ -40,6 +47,8 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
   power,
   program,
   bootKind,
+  computer,
+  dosStart,
   diskInserted,
   dosFocusSignal,
   onPowerAnimationFinished,
@@ -48,8 +57,11 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
   onBootPortfolio,
   children,
 }) => {
-  const contentHidden = power === 'booting' || power === 'off' || program === 'dos';
-  const dosVisible = program === 'dos' && power !== 'booting' && power !== 'off';
+  const computerOff = computer === 'off';
+  const contentHidden = computerOff || power === 'booting' || power === 'off' || program === 'dos';
+  const dosVisible = !computerOff && program === 'dos' && power !== 'booting' && power !== 'off';
+  const noSignalVisible = computerOff && power !== 'off';
+  const gridVisible = !computerOff && power !== 'off';
 
   useEffect(() => {
     const fallbackDelay = fallbackDelayFor(power);
@@ -105,7 +117,7 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
         onAnimationEnd={handleAnimationEnd}
       >
         {/* Background grid */}
-        {power !== 'off' && <CurvedGrid />}
+        {gridVisible && <CurvedGrid />}
 
         {/* CONTENT LAYER */}
         <div
@@ -117,11 +129,26 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
           {children}
         </div>
 
-        {power === 'booting' && <BootScreen onFinished={onBootFinished} />}
+        {power === 'booting' && (
+          <BootScreen
+            onFinished={onBootFinished}
+            diskInserted={diskInserted}
+          />
+        )}
+
+        {noSignalVisible && (
+          <div
+            className="screen-no-signal"
+            role="status"
+          >
+            NO SIGNAL
+          </div>
+        )}
 
         {dosVisible && (
           <DosPrompt
             diskInserted={diskInserted}
+            startsWithDiskError={dosStart === 'disk-error'}
             focusSignal={dosFocusSignal}
             onDriveRead={onDriveRead}
             onBoot={onBootPortfolio}

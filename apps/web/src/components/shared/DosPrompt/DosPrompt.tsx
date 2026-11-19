@@ -14,12 +14,19 @@ import './dos-prompt.css';
 
 export interface DosPromptProps {
   diskInserted: boolean;
+  startsWithDiskError?: boolean;
   focusSignal: number;
   onDriveRead: () => void;
   onBoot: () => void;
 }
 
-const startingLines = [...dosErrorLines, ''];
+function startingLinesFor(startsWithDiskError: boolean): string[] {
+  if (startsWithDiskError) {
+    return [...dosErrorLines, ''];
+  }
+
+  return [];
+}
 
 function keepNewestLines(lines: string[]): string[] {
   return lines.slice(-dosScrollbackLimit);
@@ -27,6 +34,7 @@ function keepNewestLines(lines: string[]): string[] {
 
 export const DosPrompt: React.FC<DosPromptProps> = ({
   diskInserted,
+  startsWithDiskError = true,
   focusSignal,
   onDriveRead,
   onBoot,
@@ -34,7 +42,7 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [shellState, setShellState] = useState<DosShellState>(initialDosShellState);
-  const [lines, setLines] = useState<string[]>(startingLines);
+  const [lines, setLines] = useState<string[]>(() => startingLinesFor(startsWithDiskError));
   const [inputValue, setInputValue] = useState('');
 
   useLayoutEffect(() => {
