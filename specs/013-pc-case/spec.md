@@ -140,10 +140,24 @@ or insert. Under reduced motion the states switch instantly.
 State is shown with data attributes (`data-disk="in" | "out"`, `data-busy`), styled in
 `pc-chassis.css`. No `style` props, no `!important`. The widths and the body, radius, shadow,
 noise and bevel shared with the monitor are CSS variables and classes in
-`Chassis/chassis-shell.css`. Like a period tower, the case front is nearly flat with tight corners
-(`--pc-case-radius: 14px`, not the monitor's 40px) and its sides curve away towards the back: an
-18px shade darkens the left and right edges (`--pc-side-curve-width`, `--pc-side-shade`, beige
-in the light theme). The monitor's `AVP-2026` sits 5px under its rule (`.monitor-badge`).
+`Chassis/chassis-shell.css`. Like period hardware, both chassis have a nearly flat front with
+tight corners (`--chassis-radius: 14px` on the case; the monitor casing is tighter still,
+`--monitor-radius: 10px`, its bezel opening a little rounder, `--monitor-recess-radius: 28px`,
+12px on phones, and its glass roundest, like a CRT tube, `--monitor-screen-radius: 56px`, 20px
+on phones, set back at the bottom of a wide sloped bezel, as on period all-in-one monitors:
+`.monitor-screen-recess`, a 16px slope, 8px on phones, inside a 32px flat rim (48px of bezel in all, as before), shaded by one smooth vertical gradient
+from the top slope in shadow (`--monitor-slope-top`) through mid-tone sides to the lit bottom
+slope (`--monitor-slope-bottom`), so no seams show at the corners; the screen keeps its size;
+the glass's top edge is shaded by the slope above it instead of lit, and the glass is shaped
+like a CRT tube: an SVG `clipPath` (`crt-glass-path.ts`, `objectBoundingBox` units, so it scales
+with the screen) gives it round corners and sides that bulge slightly, by 1.2% of the width, with
+the top and bottom bulging half as much; the aperture, picture and glass effects are all clipped
+to it, so the dark rim follows the curve and the scan band never shows over the slope; the badge, BRT and PWR sit centred in `.monitor-chin`, the strip below the bezel,
+`--monitor-chin-height` minus the bezel depth)
+and sides that curve away towards the back: an 18px
+shade darkens the left and right edges (`.chassis-shell::after`, `--chassis-side-curve-width`,
+`--chassis-side-shade`, beige in the light theme). Below 768px the monitor fills the phone
+screen with square corners and no side shade. The monitor's `AVP-2026` sits 5px under its rule (`.monitor-badge`).
 
 `PcChassis` is presentational: props `diskInserted`, `driveBusy`, `hardDiskBusy`,
 `onDriveClick`, and whether the drive can be clicked now.

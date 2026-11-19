@@ -46,9 +46,6 @@
   --pc-grille: repeating-linear-gradient(90deg, #0b0b0b 0 3px, #1a1a1a 3px 4px, #262626 4px 10px);
   --pc-grille-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
   --pc-plate: #1a1a1a;
-  --pc-case-radius: 14px;
-  --pc-side-curve-width: 18px;
-  --pc-side-shade: rgba(0, 0, 0, 0.45);
   --pc-pocket-left: 30%;
   --pc-pocket-seam-top: 64%;
   --pc-pocket-deep-seam-top: 62.5%;
@@ -61,7 +58,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px 14px;
-  border-radius: var(--pc-case-radius);
+  border-radius: var(--chassis-radius);
   font-family: system-ui, sans-serif;
 }
 
@@ -71,7 +68,6 @@
   --pc-bezel-shade: #bab29c;
   --pc-power-width: var(--pc-key-height);
   --pc-power-radius: 2px;
-  --pc-side-shade: rgba(70, 60, 40, 0.32);
   --pc-label-gap: 11px;
   --pc-ink: var(--plastic-ink);
   --pc-bay-ink: var(--plastic-ink);
@@ -131,21 +127,6 @@
   .pc-chassis {
     display: flex;
   }
-}
-
-.pc-chassis::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--pc-side-shade),
-    transparent var(--pc-side-curve-width),
-    transparent calc(100% - var(--pc-side-curve-width)),
-    var(--pc-side-shade)
-  );
-  pointer-events: none;
 }
 
 .pc-chassis[data-always-visible] {

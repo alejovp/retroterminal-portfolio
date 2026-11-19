@@ -217,17 +217,13 @@ describe('PcChassis', () => {
     expect(stylesheet).toContain('--pc-pocket-deep-seam-top: 62.5%;');
   });
 
-  test('keeps the front nearly flat with tight corners and shades the sides as they curve back', () => {
+  test('takes the shared flat-front shape with curved-back sides', () => {
     const caseRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis {'));
     const caseDeclarations = caseRule.slice(0, caseRule.indexOf('\n}'));
-    const sideRule = stylesheet.slice(stylesheet.indexOf('.pc-chassis::after {'));
-    const sideDeclarations = sideRule.slice(0, sideRule.indexOf('\n}'));
 
-    expect(caseDeclarations).toContain('--pc-case-radius: 14px;');
-    expect(caseDeclarations).toContain('border-radius: var(--pc-case-radius);');
-    expect(sideDeclarations).toContain('var(--pc-side-shade)');
-    expect(sideDeclarations).toContain('transparent var(--pc-side-curve-width)');
-    expect(sideDeclarations).toContain('pointer-events: none;');
-    expect(stylesheet.match(/--pc-side-shade:/g)).toHaveLength(2);
+    expect(caseDeclarations).toContain('border-radius: var(--chassis-radius);');
+    expect(stylesheet).not.toContain(
+      '::after {\n  content: "";\n  position: absolute;\n  inset: 0;',
+    );
   });
 });

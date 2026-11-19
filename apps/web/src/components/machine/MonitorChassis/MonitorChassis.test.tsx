@@ -70,4 +70,48 @@ describe('MonitorChassis', () => {
     );
     expect(badgeRule.slice(0, badgeRule.indexOf('}'))).toContain('gap: 5px;');
   });
+
+  test('sinks the screen into a wide sloped bezel shaded smoothly from the top slope to the bottom slope', () => {
+    const { container } = renderMonitor();
+    const recessRule = monitorStylesheet.slice(
+      monitorStylesheet.indexOf('.monitor-screen-recess {'),
+    );
+    const recessDeclarations = recessRule.slice(0, recessRule.indexOf('\n}'));
+    const wideRules = monitorStylesheet.slice(
+      monitorStylesheet.indexOf('@media (min-width: 768px)'),
+    );
+    const lightRule = monitorStylesheet.slice(
+      monitorStylesheet.indexOf(':root[data-chassis-theme="light"] .monitor-chassis {'),
+    );
+    const lightDeclarations = lightRule.slice(0, lightRule.indexOf('\n}'));
+
+    expect(container.querySelector('.monitor-screen-recess > .monitor-aperture')).not.toBeNull();
+    expect(recessDeclarations).toContain('padding: var(--monitor-recess-depth);');
+    expect(recessDeclarations).toContain('var(--monitor-slope-top),');
+    expect(recessDeclarations).toContain(
+      'var(--monitor-slope-side) calc(var(--monitor-recess-depth) * 1.5),',
+    );
+    expect(recessDeclarations).toContain('var(--monitor-slope-bottom)');
+    expect(recessDeclarations).not.toContain('border-color');
+    expect(recessDeclarations).toContain('border-radius: var(--monitor-recess-radius);');
+    expect(wideRules).toContain('--monitor-recess-radius: 28px;');
+    expect(wideRules).toContain('--monitor-recess-depth: 16px;');
+    expect(lightDeclarations).toContain('--monitor-slope-top:');
+    expect(lightDeclarations).toContain('--monitor-slope-bottom:');
+  });
+
+  test('centres the badge and the controls in the chin under the bezel', () => {
+    const { container } = renderMonitor();
+    const chin = container.querySelector('.monitor-chin');
+    const chinRule = monitorStylesheet.slice(monitorStylesheet.indexOf('.monitor-chin {'));
+
+    expect(chin).toContainElement(screen.getByText('AVP-2026'));
+    expect(chin?.querySelector('.monitor-chin-controls')).toContainElement(
+      screen.getByRole('button', { name: 'Power off' }),
+    );
+    expect(chinRule.slice(0, chinRule.indexOf('}'))).toContain(
+      'height: calc(var(--monitor-chin-height) - var(--monitor-recess-depth));',
+    );
+    expect(chinRule.slice(0, chinRule.indexOf('}'))).toContain('align-items: center;');
+  });
 });

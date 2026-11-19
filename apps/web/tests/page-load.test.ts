@@ -61,6 +61,33 @@ describe('page load', () => {
     expect(monitorScreenSource).not.toContain('border-[#151515]');
   });
 
+  test('gives both chassis a flat front with tight corners and sides shaded as they curve back', () => {
+    const sideRule = chassisShellCss.slice(chassisShellCss.indexOf('.chassis-shell::after {'));
+    const sideDeclarations = sideRule.slice(0, sideRule.indexOf('\n}'));
+    const monitorWideRules = monitorChassisCss.slice(
+      monitorChassisCss.indexOf('@media (min-width: 768px)'),
+    );
+
+    expect(chassisShellCss).toContain('--chassis-radius: 14px;');
+    expect(chassisShellCss.match(/--chassis-side-shade:/g)).toHaveLength(2);
+    expect(sideDeclarations).toContain('transparent var(--chassis-side-curve-width)');
+    expect(sideDeclarations).toContain('pointer-events: none;');
+    expect(monitorChassisCss).toContain('.monitor-chassis::after {\n  display: none;');
+    expect(monitorWideRules).toContain('.monitor-chassis::after {\n    display: block;');
+  });
+
+  test('keeps the monitor casing corners tight and rounds its screen like a period CRT tube', () => {
+    const monitorWideRules = monitorChassisCss.slice(
+      monitorChassisCss.indexOf('@media (min-width: 768px)'),
+    );
+
+    expect(monitorChassisCss).toContain('--monitor-radius: 10px;');
+    expect(monitorChassisCss).toContain('--monitor-screen-radius: 20px;');
+    expect(monitorWideRules).toContain('--monitor-screen-radius: 56px;');
+    expect(monitorWideRules).toContain('border-radius: var(--monitor-radius);');
+    expect(monitorScreenSource).not.toMatch(/rounded-\[\d+px\]/);
+  });
+
   test('uses the local noise texture', () => {
     const urls = [...chassisShellCss.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(0);

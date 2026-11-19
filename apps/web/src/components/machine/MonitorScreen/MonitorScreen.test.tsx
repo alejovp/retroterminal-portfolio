@@ -56,14 +56,15 @@ describe('MonitorScreen', () => {
     expect(offRule).toContain('opacity: 0;');
   });
 
-  test('sets the screen glass into the bezel with a lit rim and an inner shadow', () => {
+  test('sets the screen glass into the bezel, shaded at the top by the slope above it', () => {
     const { container } = renderScreen();
     const rimRule = stylesheet.match(/\.screen-glass-rim \{([^}]*)\}/)?.[1] ?? '';
 
     expect(container.querySelector('.screen-glass-rim')).not.toBeNull();
     expect(rimRule).toContain('pointer-events: none;');
     expect(rimRule).toContain('border-radius: inherit;');
-    expect(rimRule).toContain('inset 0 1px 0 rgba(255, 255, 255, 0.16)');
+    expect(rimRule).toContain('inset 0 12px 14px -8px rgba(0, 0, 0, 0.6)');
+    expect(rimRule).not.toContain('inset 0 1px 0 rgba(255, 255, 255, 0.16)');
     expect(rimRule).toContain('inset 0 0 28px rgba(0, 0, 0, 0.55)');
   });
 
@@ -79,10 +80,27 @@ describe('MonitorScreen', () => {
     }
   });
 
-  test('draws the screen border from the monitor aperture variable', () => {
+  test('draws the screen border and its rounded corners from the monitor variables', () => {
     const { container } = renderScreen();
 
     expect(container.querySelector('[data-power]')).toHaveClass('monitor-aperture');
     expect(stylesheet).toContain('border-color: var(--monitor-aperture-border);');
+    expect(stylesheet).toContain('border-radius: var(--monitor-screen-radius);');
+  });
+
+  test('shapes the glass like a CRT tube, sides slightly bulging, and clips every glass layer to it', () => {
+    const { container } = renderScreen();
+    const shape = container.querySelector('clipPath#monitor-glass-shape');
+    const clipRule = stylesheet.slice(
+      stylesheet.indexOf('.monitor-aperture,\n.screen-picture,\n.screen-glass {'),
+    );
+
+    expect(shape).toHaveAttribute('clipPathUnits', 'objectBoundingBox');
+    expect(shape?.querySelector('path')?.getAttribute('d')).toMatch(/^M .+ Z$/);
+    expect(container.querySelector('.screen-glass .scanline')).not.toBeNull();
+    expect(clipRule.slice(0, clipRule.indexOf('}'))).toContain(
+      'clip-path: url("#monitor-glass-shape");',
+    );
+    expect(stylesheet).toContain('border: var(--monitor-glass-rim-width) solid;');
   });
 });

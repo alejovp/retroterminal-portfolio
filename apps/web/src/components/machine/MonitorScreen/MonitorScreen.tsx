@@ -4,10 +4,12 @@ import { CurvedGrid } from '@/components/shared/CurvedGrid/CurvedGrid';
 import { DosPrompt } from '@/components/shared/DosPrompt/DosPrompt';
 import type { BootKind, Program } from '@/components/machine/Chassis/machine-state';
 import { powerOffMs, powerOnMs, type ScreenPower } from '@/components/machine/Chassis/screen-power';
+import { buildCrtGlassPath, crtGlassShapeId } from './crt-glass-path';
 import './monitor-screen.css';
 
 const powerAnimationNames = new Set(['screen-power-off', 'screen-power-on']);
 const fallbackExtraMs = 300;
+const crtGlassPath = buildCrtGlassPath();
 
 export interface MonitorScreenProps {
   power: ScreenPower;
@@ -82,10 +84,22 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
   return (
     /* SCREEN APERTURE */
     <div
-      className="relative flex-1 mx-3 mt-3 mb-14 md:mx-12 md:mt-12 md:mb-20 bg-[#0a0806] rounded-[20px] md:rounded-[32px] overflow-clip shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] border-[4px] monitor-aperture"
+      className="relative flex-1 bg-[#0a0806] overflow-clip shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] monitor-aperture"
       data-power={power}
       data-boot={bootKind}
     >
+      <svg
+        className="screen-glass-shape"
+        aria-hidden="true"
+      >
+        <clipPath
+          id={crtGlassShapeId}
+          clipPathUnits="objectBoundingBox"
+        >
+          <path d={crtGlassPath} />
+        </clipPath>
+      </svg>
+
       <div
         className="screen-picture absolute inset-0"
         onAnimationEnd={handleAnimationEnd}
@@ -121,7 +135,7 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
       />
 
       {/* SCREEN GLASS EFFECTS */}
-      <div className="absolute inset-0 pointer-events-none z-40 rounded-[inherit]">
+      <div className="screen-glass absolute inset-0 pointer-events-none z-40 rounded-[inherit]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_50%,rgba(0,0,0,0.6)_100%)]"></div>
         <div className="scanline"></div>
         <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_4px,6px_100%] pointer-events-none"></div>

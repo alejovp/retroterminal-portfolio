@@ -41,37 +41,39 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
         <div className="chassis-noise"></div>
         <div className="chassis-bevel"></div>
 
-        <MonitorScreen
-          power={power}
-          program={program}
-          bootKind={bootKind}
-          diskInserted={diskInserted}
-          dosFocusSignal={dosFocusSignal}
-          onPowerAnimationFinished={onPowerAnimationFinished}
-          onBootFinished={onBootFinished}
-          onDriveRead={onDriveRead}
-          onBootPortfolio={onBootPortfolio}
-        >
-          {children}
-        </MonitorScreen>
-
-        {/* CHASSIS CHIN CONTROLS */}
-        <div className="absolute bottom-5 right-8 md:bottom-8 md:right-16 z-50 flex items-center gap-3">
-          <div className="flex flex-col items-center gap-1">
-            <div className="w-8 h-1 bg-[#111] rounded-full shadow-[inset_0_1px_2px_rgba(0,0,0,0.8)]"></div>
-            <span className="monitor-faint-label text-[6px] font-bold tracking-widest">BRT</span>
-          </div>
-          <div className="monitor-divider h-6 w-px"></div>
-          <MonitorPowerButton
+        <div className="monitor-screen-recess">
+          <MonitorScreen
             power={power}
-            onPress={onPowerButtonPressed}
-          />
+            program={program}
+            bootKind={bootKind}
+            diskInserted={diskInserted}
+            dosFocusSignal={dosFocusSignal}
+            onPowerAnimationFinished={onPowerAnimationFinished}
+            onBootFinished={onBootFinished}
+            onDriveRead={onDriveRead}
+            onBootPortfolio={onBootPortfolio}
+          >
+            {children}
+          </MonitorScreen>
         </div>
 
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 md:bottom-8 z-50">
+        <div className="monitor-chin">
           <div className="monitor-badge">
             <div className="monitor-badge-rule w-16 h-0.5 mt-1"></div>
             <div className="chassis-label">AVP-2026</div>
+          </div>
+
+          {/* CHASSIS CHIN CONTROLS */}
+          <div className="monitor-chin-controls">
+            <div className="flex flex-col items-center gap-1">
+              <div className="w-8 h-1 bg-[#111] rounded-full shadow-[inset_0_1px_2px_rgba(0,0,0,0.8)]"></div>
+              <span className="monitor-faint-label text-[6px] font-bold tracking-widest">BRT</span>
+            </div>
+            <div className="monitor-divider h-6 w-px"></div>
+            <MonitorPowerButton
+              power={power}
+              onPress={onPowerButtonPressed}
+            />
           </div>
         </div>
       </div>
