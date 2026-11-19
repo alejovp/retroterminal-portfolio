@@ -1,4 +1,6 @@
 .pc-drive {
+  --pc-disk-seated-delay: 0.15s;
+  --pc-disk-line-inset: 2px;
   position: relative;
   display: block;
   width: 100%;
@@ -192,8 +194,8 @@
 .pc-drive-slot::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--pc-disk-line-inset);
+  right: var(--pc-disk-line-inset);
   top: calc(50% - 1px);
   height: 2px;
   background: linear-gradient(#4a4743, #3a3835);
@@ -224,6 +226,10 @@
   }
 
   .pc-drive[data-disk="in"] .pc-drive-slot::after {
-    transition: opacity 0.05s linear 0.15s;
+    transition: opacity 0.05s linear var(--pc-disk-seated-delay);
+  }
+
+  .pc-drive[data-disk="in"] .pc-drive-lever {
+    transition-delay: var(--pc-disk-seated-delay);
   }
 }

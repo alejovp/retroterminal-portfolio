@@ -222,4 +222,17 @@ describe('DosPrompt', () => {
     );
     expect(cursorRule.slice(0, cursorRule.indexOf('}'))).toContain('content: "_";');
   });
+
+  it('keeps the hint near the bottom of the screen, with a gap above it', () => {
+    const stylesheet = readFileSync(join(import.meta.dir, 'dos-prompt.css'), 'utf8');
+    const promptRule = stylesheet.slice(stylesheet.indexOf('.dos-prompt {'));
+    const hintRule = stylesheet.slice(stylesheet.indexOf('.dos-hint {'));
+
+    expect(promptRule.slice(0, promptRule.indexOf('}'))).toContain(
+      'padding-bottom: var(--dos-hint-bottom);',
+    );
+    expect(hintRule.slice(0, hintRule.indexOf('}'))).toContain('margin-top: var(--dos-hint-gap);');
+    expect(stylesheet).toContain('--dos-hint-gap: 2rem;');
+    expect(stylesheet).toContain('--dos-hint-bottom: 20px;');
+  });
 });

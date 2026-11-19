@@ -94,7 +94,8 @@ describe('FloppyDrive', () => {
     expect(stylesheet).toContain(
       '.pc-drive[data-disk="in"] .pc-drive-slot::after {\n  opacity: 1;',
     );
-    expect(motionBlock).toContain('transition: opacity 0.05s linear 0.15s;');
+    expect(ruleBody('.pc-drive')).toContain('--pc-disk-seated-delay: 0.15s;');
+    expect(motionBlock).toContain('transition: opacity 0.05s linear var(--pc-disk-seated-delay);');
     expect(stylesheet).toContain('transition: height 0.4s');
   });
 
@@ -125,5 +126,25 @@ describe('FloppyDrive', () => {
     expect(ruleBody('.pc-drive-recess')).toContain('var(--pc-pocket-seam-top)');
     expect(ruleBody('.pc-drive-recess::before')).toContain('var(--pc-pocket-deep-seam-top)');
     expect(ruleBody('.pc-drive-slot')).toContain('z-index: 2;');
+  });
+
+  test('turns the lever down only once the disk is in, and lifts it at once on eject', () => {
+    const motionBlock = stylesheet.slice(
+      stylesheet.indexOf('@media (prefers-reduced-motion: no-preference)'),
+    );
+    const closingRule = motionBlock.slice(
+      motionBlock.indexOf('.pc-drive[data-disk="in"] .pc-drive-lever {'),
+    );
+
+    expect(closingRule.slice(0, closingRule.indexOf('}'))).toContain(
+      'transition-delay: var(--pc-disk-seated-delay);',
+    );
+    expect(motionBlock).not.toContain('.pc-drive[data-disk="out"] .pc-drive-lever {');
+  });
+
+  test('keeps the loaded disk line short of both ends of the slot', () => {
+    expect(ruleBody('.pc-drive')).toContain('--pc-disk-line-inset: 2px;');
+    expect(ruleBody('.pc-drive-slot::after')).toContain('left: var(--pc-disk-line-inset);');
+    expect(ruleBody('.pc-drive-slot::after')).toContain('right: var(--pc-disk-line-inset);');
   });
 });

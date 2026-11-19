@@ -128,7 +128,9 @@ Disk: a dark gray jacket (it stands out against the black slot and the beige bez
 shaded darkest where it leaves the slot and lighter towards the viewer. While it is in, its
 gray edge shows as a thin line centered in drive A's slot (the slot's `::after`); on insert the
 line fades in at 150 ms, when the disk's springy slide has fully entered the slot, and on
-eject it goes at once. Ejected, it sticks out of the slot towards the viewer about a third
+eject it goes at once; it stops 2px short of each end of the slot (`--pc-disk-line-inset`). On
+insert the lever waits for the same moment (`--pc-disk-seated-delay`) before turning down; on
+eject it lifts at once. Ejected, it sticks out of the slot towards the viewer about a third
 of its depth, drawn in perspective (a CSS 3D tilt hinged on the slot, seen from slightly above,
 so the near end is wider and the label is foreshortened), over the top of drive B, with
 a cream label with a red top stripe reading `PORTFOLIO` and the write-protect notch.
@@ -223,7 +225,8 @@ Replace and strike any key when ready
 C:\>_
 ```
 
-and, under the prompt area, a dim hint line led by a pixel light bulb icon (amber, in place of a
+and, at the bottom of the screen (20px from its edge, 12px on phones, always at least 2rem below
+the prompt line, 1.25rem on phones), a dim hint line led by a pixel light bulb icon (amber, in place of a
 `TIP:` label; screen readers hear "Tip:"): `INSERT THE DISK, TYPE "A:" AND PRESS ENTER TO
 CHANGE DRIVE, THEN TYPE "PORTFOLIO" AND PRESS ENTER TO RUN IT` (both commands in double quotes) while the disk is out, and the same without
 `INSERT THE DISK,` while it is in (for example after the case hid and the

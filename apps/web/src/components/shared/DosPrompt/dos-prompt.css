@@ -65,10 +65,24 @@
   }
 }
 
+.dos-prompt {
+  --dos-hint-gap: 1.25rem;
+  --dos-hint-bottom: 12px;
+  padding-bottom: var(--dos-hint-bottom);
+}
+
+@media (min-width: 768px) {
+  .dos-prompt {
+    --dos-hint-gap: 2rem;
+    --dos-hint-bottom: 20px;
+  }
+}
+
 .dos-hint {
   display: flex;
   align-items: flex-start;
   gap: 0.6em;
+  margin-top: var(--dos-hint-gap);
 }
 
 .dos-hint-icon {
