@@ -9,6 +9,7 @@ import {
   runDosCommand,
 } from '@/services/dos-shell';
 import type { DosShellResult, DosShellState } from '@/services/dos-shell';
+import { BulbIcon } from '../icons/BulbIcon';
 import './dos-prompt.css';
 
 export interface DosPromptProps {
@@ -19,9 +20,6 @@ export interface DosPromptProps {
 }
 
 const startingLines = [...dosErrorLines, ''];
-
-const bulbIconPath =
-  'M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM2 7h3v1h-3zM2 8h3v1h-3zM3 9h1v1h-1z';
 
 function keepNewestLines(lines: string[]): string[] {
   return lines.slice(-dosScrollbackLimit);
@@ -185,14 +183,13 @@ export const DosPrompt: React.FC<DosPromptProps> = ({
         id={hintId}
         className="dos-hint text-sm md:text-lg opacity-60"
       >
-        <svg
+        <span
           className="dos-hint-icon"
-          viewBox="0 0 7 10"
           aria-hidden="true"
           data-testid="dos-hint-icon"
         >
-          <path d={bulbIconPath} />
-        </svg>
+          <BulbIcon />
+        </span>
         <span className="sr-only">Tip: </span>
         <span>{hint}</span>
       </p>

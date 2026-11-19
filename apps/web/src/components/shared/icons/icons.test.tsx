@@ -1,5 +1,6 @@
 import { render } from '@tests/test-utils';
 import { describe, expect, test } from 'bun:test';
+import { BulbIcon } from './BulbIcon';
 import { ChatIcon } from './ChatIcon';
 import { CodeIcon } from './CodeIcon';
 import { FolderIcon } from './FolderIcon';
@@ -8,6 +9,7 @@ describe.each([
   ['FolderIcon', FolderIcon],
   ['ChatIcon', ChatIcon],
   ['CodeIcon', CodeIcon],
+  ['BulbIcon', BulbIcon],
 ])('%s', (_name, Icon) => {
   test('is a decorative pixel svg in the current colour', () => {
     const { container } = render(<Icon />);
