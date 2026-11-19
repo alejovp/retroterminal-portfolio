@@ -1,6 +1,8 @@
 .pc-chassis {
   --pc-key-height: 26px;
   --pc-lamp-size: 6px;
+  --pc-lamp-green-off: #1c2a14;
+  --pc-lamp-amber-off: #3a2a06;
   --pc-power-width: 34px;
   --pc-power-radius: 3px;
   --pc-label-gap: 7px;
@@ -147,6 +149,16 @@
 .pc-lamp-amber {
   background: #fb0;
   box-shadow: 0 0 6px #fb0;
+}
+
+.pc-chassis[data-computer="off"] .pc-drive .pc-drive-led {
+  background: var(--pc-led-off);
+  box-shadow: var(--pc-led-off-shadow);
+}
+
+.pc-chassis[data-computer="off"] .pc-hard-disk .pc-lamp-amber {
+  background: var(--pc-lamp-amber-off);
+  box-shadow: none;
 }
 
 .pc-drive-cage {

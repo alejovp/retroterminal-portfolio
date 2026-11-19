@@ -5,6 +5,7 @@ import './boot-screen.css';
 
 export interface BootScreenProps {
   onFinished: () => void;
+  diskInserted?: boolean;
   lineIntervalMs?: number;
   archiveTimeoutMs?: number;
   finishDelayMs?: number;
@@ -36,6 +37,7 @@ function archiveLineText(result: ArchiveResult): string {
 
 export const BootScreen: React.FC<BootScreenProps> = ({
   onFinished,
+  diskInserted = true,
   lineIntervalMs = 250,
   archiveTimeoutMs = 4000,
   finishDelayMs = 400,
@@ -136,7 +138,7 @@ export const BootScreen: React.FC<BootScreenProps> = ({
     lines.push(archiveLineText(archiveResult));
   }
 
-  if (bootingShown) {
+  if (bootingShown && diskInserted) {
     lines.push(bootingLine);
   }
 

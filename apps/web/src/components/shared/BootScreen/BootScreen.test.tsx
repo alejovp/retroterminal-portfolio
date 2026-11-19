@@ -62,6 +62,36 @@ describe('BootScreen', () => {
     ]);
   });
 
+  test('ends on BOOTING PORTFOLIO with the disk in', async () => {
+    render(
+      <BootScreen
+        onFinished={() => {}}
+        {...fastTimings}
+      />,
+      { queryClient: queryClientWithHealthyArchive() },
+    );
+
+    expect(await screen.findByText('BOOTING PORTFOLIO_')).toBeInTheDocument();
+  });
+
+  test('leaves out the BOOTING PORTFOLIO line with the disk out', async () => {
+    const onFinished = mock(() => {});
+
+    render(
+      <BootScreen
+        onFinished={onFinished}
+        diskInserted={false}
+        {...fastTimings}
+      />,
+      { queryClient: queryClientWithHealthyArchive() },
+    );
+
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+
+    expect(screen.getByText('ARCHIVE SERVICE .... OK')).toBeInTheDocument();
+    expect(screen.queryByText('BOOTING PORTFOLIO_')).toBeNull();
+  });
+
   test('shows OK when the archive answers', async () => {
     const onFinished = mock(() => {});
 

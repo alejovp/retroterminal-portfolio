@@ -10,8 +10,12 @@ const meta = {
     driveActivity: createDriveActivity(500),
     hardDiskBusy: false,
     driveClickable: true,
+    computer: 'on',
+    resetEnabled: true,
     alwaysVisible: true,
     onDriveClick: () => {},
+    onComputerPowerPress: () => {},
+    onResetPress: () => {},
   },
   decorators: [
     (Story) => (
@@ -33,5 +37,9 @@ export const DiskOut: Story = {
 };
 
 export const Booting: Story = {
-  args: { hardDiskBusy: true, driveClickable: false },
+  args: { hardDiskBusy: true, driveClickable: false, resetEnabled: false },
+};
+
+export const ComputerOff: Story = {
+  args: { computer: 'off', resetEnabled: false },
 };

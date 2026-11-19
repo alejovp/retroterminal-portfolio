@@ -1,5 +1,10 @@
 import React from 'react';
-import type { BootKind, Program } from '@/components/machine/Chassis/machine-state';
+import type {
+  BootKind,
+  ComputerPower,
+  DosStart,
+  Program,
+} from '@/components/machine/Chassis/machine-state';
 import type { ScreenPower } from '@/components/machine/Chassis/screen-power';
 import { MonitorPowerButton } from '@/components/machine/MonitorPowerButton/MonitorPowerButton';
 import { MonitorScreen } from '@/components/machine/MonitorScreen/MonitorScreen';
@@ -10,6 +15,8 @@ export interface MonitorChassisProps {
   power: ScreenPower;
   program: Program;
   bootKind: BootKind;
+  computer: ComputerPower;
+  dosStart: DosStart;
   diskInserted: boolean;
   dosFocusSignal: number;
   onPowerButtonPressed: () => void;
@@ -24,6 +31,8 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
   power,
   program,
   bootKind,
+  computer,
+  dosStart,
   diskInserted,
   dosFocusSignal,
   onPowerButtonPressed,
@@ -46,6 +55,8 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
             power={power}
             program={program}
             bootKind={bootKind}
+            computer={computer}
+            dosStart={dosStart}
             diskInserted={diskInserted}
             dosFocusSignal={dosFocusSignal}
             onPowerAnimationFinished={onPowerAnimationFinished}

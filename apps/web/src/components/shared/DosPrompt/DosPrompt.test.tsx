@@ -44,6 +44,26 @@ describe('DosPrompt', () => {
     ).toBeInTheDocument();
   });
 
+  it('starts at a clean prompt after a boot from the hard disk', () => {
+    render(
+      <DosPrompt
+        diskInserted={false}
+        startsWithDiskError={false}
+        focusSignal={0}
+        onDriveRead={() => {}}
+        onBoot={() => {}}
+      />,
+    );
+
+    const log = screen.getByRole('log');
+
+    for (const line of dosErrorLines) {
+      expect(log).not.toHaveTextContent(line);
+    }
+
+    expect(screen.getByText('C:\\>')).toBeInTheDocument();
+  });
+
   it('shows the short hint while the disk is in', () => {
     renderPrompt({ diskInserted: true });
 
