@@ -65,11 +65,6 @@ export const MonitorChassis: React.FC<MonitorChassisProps> = ({
 
           {/* CHASSIS CHIN CONTROLS */}
           <div className="monitor-chin-controls">
-            <div className="flex flex-col items-center gap-1">
-              <div className="w-8 h-1 bg-[#111] rounded-full shadow-[inset_0_1px_2px_rgba(0,0,0,0.8)]"></div>
-              <span className="monitor-faint-label text-[6px] font-bold tracking-widest">BRT</span>
-            </div>
-            <div className="monitor-divider h-6 w-px"></div>
             <MonitorPowerButton
               power={power}
               onPress={onPowerButtonPressed}

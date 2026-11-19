@@ -153,7 +153,7 @@ section and revision 1 disagree, this section wins.
 
 ### Out of scope (revision 2)
 
-- Remembering the power state across reloads, sound effects, the `BRT` control, latency in the boot screen.
+- Remembering the power state across reloads, sound effects, latency in the boot screen.
 
 ## Revision 3 — what visitors can do
 
