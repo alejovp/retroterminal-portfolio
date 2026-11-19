@@ -27,10 +27,10 @@ export const FullViewSwitch: React.FC = () => {
       title="Full view"
       aria-pressed={fullViewOn}
       data-light={lightState}
-      className={`flex items-center px-2 py-1.5 -my-1.5 text-base md:text-lg leading-none hover:text-[#ffb000] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ffb000] cursor-pointer ${buttonClassName}`}
+      className={`flex items-center px-2 py-1.5 -my-1.5 leading-none hover:text-[#ffb000] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ffb000] cursor-pointer ${buttonClassName}`}
       onClick={toggleFullView}
     >
-      <ExpandIcon />
+      <ExpandIcon size="sm" />
     </button>
   );
 };

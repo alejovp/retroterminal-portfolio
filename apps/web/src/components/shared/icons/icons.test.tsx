@@ -26,4 +26,23 @@ describe.each([
       expect(child.tagName.toLowerCase()).toBe('rect');
     }
   });
+
+  test('follows the text size when no size is given', () => {
+    const { container } = render(<Icon />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('width', '1em');
+    expect(svg).not.toHaveAttribute('class');
+  });
+
+  test.each([
+    ['sm', 'text-base'],
+    ['md', 'text-2xl'],
+    ['lg', 'text-5xl'],
+    ['xl', 'text-8xl'],
+  ] as const)('takes the %s size', (size, sizeClassName) => {
+    const { container } = render(<Icon size={size} />);
+
+    expect(container.querySelector('svg')).toHaveClass(sizeClassName);
+  });
 });
