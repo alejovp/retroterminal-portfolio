@@ -65,7 +65,8 @@ lives there (see "Split components by state" in `apps/web/AGENTS.md`).
 Finish: two chassis themes, dark and light, shared by the monitor and the case and switched
 by `ChassisThemeSwitch` (a DARK / LIGHT slide switch on a small plate in the top-right corner of
 the ventilation grille, `role="switch"` named `Light chassis`). Like `SCROLL_FX`, the switch owns
-its state: it starts light, saves the choice in `localStorage` (`chassis-theme`) and writes
+its state: it starts dark (beige only once a visitor picks it), saves the choice in
+`localStorage` (`chassis-theme`) and writes
 `data-chassis-theme` on `<html>`, so only the switch re-renders and both chassis restyle from CSS.
 Every colour is a CSS variable: the base rules hold the original dark finish (`#222` plastic,
 black bezels, pockets and levers, a dark grille with the same vertical slats, a dark PWR key), and
