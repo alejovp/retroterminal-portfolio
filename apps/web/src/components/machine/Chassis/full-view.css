@@ -1,0 +1,30 @@
+:root[data-full-view="on"] .pc-chassis,
+:root[data-full-view="on"] .monitor-chassis .chassis-noise,
+:root[data-full-view="on"] .monitor-chassis .chassis-bevel,
+:root[data-full-view="on"] .monitor-chassis::after,
+:root[data-full-view="on"] .monitor-chin,
+:root[data-full-view="on"] .screen-glass-shape,
+:root[data-full-view="on"] .screen-glass-rim {
+  display: none;
+}
+
+:root[data-full-view="on"] .monitor-chassis {
+  --monitor-edge: 0px;
+  --monitor-chin-height: 0px;
+  --monitor-recess-depth: 0px;
+  --monitor-screen-radius: 0px;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-full-view="on"] .monitor-screen-recess {
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-full-view="on"] .monitor-aperture,
+:root[data-full-view="on"] .screen-picture,
+:root[data-full-view="on"] .screen-glass {
+  clip-path: none;
+  border-width: 0;
+}

@@ -3,22 +3,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BulbIcon } from './BulbIcon';
 import { ChatIcon } from './ChatIcon';
 import { CodeIcon } from './CodeIcon';
+import { ExpandIcon } from './ExpandIcon';
 import { FolderIcon } from './FolderIcon';
+import type { IconSize } from './PixelIcon';
 
-type IconSize = 'sm' | 'md' | 'lg' | 'xl';
 type IconColor = 'amber' | 'cyan' | 'danger';
 
 interface IconStoryArgs {
   size: IconSize;
   color: IconColor;
 }
-
-const sizeClassNames: Record<IconSize, string> = {
-  sm: 'text-base',
-  md: 'text-2xl',
-  lg: 'text-5xl',
-  xl: 'text-8xl',
-};
 
 const colorClassNames: Record<IconColor, string> = {
   amber: 'text-[#ffb000]',
@@ -31,6 +25,7 @@ const icons = [
   { name: 'ChatIcon', Icon: ChatIcon },
   { name: 'CodeIcon', Icon: CodeIcon },
   { name: 'BulbIcon', Icon: BulbIcon },
+  { name: 'ExpandIcon', Icon: ExpandIcon },
 ];
 
 const meta = {
@@ -57,8 +52,8 @@ export const AllIcons: Story = {
           key={name}
           className="flex flex-col items-center gap-3 border border-[#ffb000]/30 bg-[#1a1815] p-4"
         >
-          <span className={`${sizeClassNames[args.size]} ${colorClassNames[args.color]}`}>
-            <Icon />
+          <span className={colorClassNames[args.color]}>
+            <Icon size={args.size} />
           </span>
           <figcaption className="font-mono text-xs text-[#ffb000]/70">{name}</figcaption>
         </figure>

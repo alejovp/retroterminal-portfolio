@@ -1,5 +1,5 @@
 import React from 'react';
-import { PixelIcon, type Pixel } from './PixelIcon';
+import { PixelIcon, type IconProps, type Pixel } from './PixelIcon';
 
 const codePixels: Pixel[] = [
   [4, 4, 1, 1],
@@ -22,6 +22,11 @@ const codePixels: Pixel[] = [
   [6, 10, 1, 3],
 ];
 
-export const CodeIcon: React.FC = () => {
-  return <PixelIcon pixels={codePixels} />;
+export const CodeIcon: React.FC<IconProps> = ({ size }) => {
+  return (
+    <PixelIcon
+      pixels={codePixels}
+      size={size}
+    />
+  );
 };

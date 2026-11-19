@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-11-19_
 
 ## Status
 
@@ -29,6 +29,7 @@ _Last updated: 2026-11-18_
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
 - Roadmap:
+  - full view (2026-11-19, no spec): a corner icon in the status bar on every page hides the monitor and PC chassis and the curved glass, keeping the CRT screen at the monitor's max width; saved in `localStorage`. The owner rejected a settings menu and icons for both switches: SCROLL_FX stays text
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
   - spec 007 (shared UI kit, modals and Storybook): merged in PR #8 on 2026-11-13
   - spec 008 (Home scroll story): implemented 2026-11-14, revision 2 on 2026-11-15 (PWR button powers the screen off/on with a CRT animation, BIOS boot screen on page load that covers the API wake-up with a 4 s cap, glitch-and-wipe hero (jolt, then a scan line erases it)); six sections (hero, word-by-word statement, sliding skill rows, WHAT_YOU_CAN_DO, system statistics, staggered call to action) with native CSS scroll-driven animations inside the monitor screen. An earlier Three.js system-map attempt was rejected
@@ -45,4 +46,5 @@ _Last updated: 2026-11-18_
 
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
+- `ChassisThemeSwitch` repeats the `useSavedSwitch` logic with dark/light values; full view has no PWR or drive, so DOS and power-off need full view off
 - `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up

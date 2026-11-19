@@ -1,31 +1,22 @@
-import React, { useLayoutEffect, useState } from 'react';
-import { loadScrollEffects, saveScrollEffects, type ScrollEffects } from './scroll-effects';
+import React from 'react';
+import { useSavedSwitch } from '@/services/use-saved-switch';
+import { scrollEffectsStorageKey } from './scroll-effects';
 import './scroll-effects-switch.css';
 
 export const ScrollEffectsSwitch: React.FC = () => {
-  const [scrollEffects, setScrollEffects] = useState<ScrollEffects>(loadScrollEffects);
-  const effectsOn = scrollEffects === 'on';
+  const {
+    switchState: lightState,
+    switchOn: effectsOn,
+    toggleSwitch: toggleScrollEffects,
+  } = useSavedSwitch({
+    storageKey: scrollEffectsStorageKey,
+    attributeName: 'data-scroll-effects',
+    defaultState: 'on',
+  });
 
-  useLayoutEffect(() => {
-    document.documentElement.setAttribute('data-scroll-effects', scrollEffects);
-  }, [scrollEffects]);
-
-  const toggleScrollEffects = () => {
-    let nextScrollEffects: ScrollEffects = 'on';
-
-    if (effectsOn) {
-      nextScrollEffects = 'off';
-    }
-
-    saveScrollEffects(nextScrollEffects);
-    setScrollEffects(nextScrollEffects);
-  };
-
-  let lightState = 'on';
   let lightClassName = 'w-1.5 h-1.5 md:w-2 md:h-2 bg-[#33ff66] shadow-[0_0_4px_#33ff66]';
 
   if (!effectsOn) {
-    lightState = 'off';
     lightClassName = 'w-1.5 h-1.5 md:w-2 md:h-2 border border-[#ffb000]/60';
   }
 

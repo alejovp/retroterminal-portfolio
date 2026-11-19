@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { BulbIcon } from './BulbIcon';
 import { ChatIcon } from './ChatIcon';
 import { CodeIcon } from './CodeIcon';
+import { ExpandIcon } from './ExpandIcon';
 import { FolderIcon } from './FolderIcon';
 
 describe.each([
@@ -10,6 +11,7 @@ describe.each([
   ['ChatIcon', ChatIcon],
   ['CodeIcon', CodeIcon],
   ['BulbIcon', BulbIcon],
+  ['ExpandIcon', ExpandIcon],
 ])('%s', (_name, Icon) => {
   test('is a decorative pixel svg in the current colour', () => {
     const { container } = render(<Icon />);
@@ -23,5 +25,24 @@ describe.each([
     for (const child of Array.from(svg?.children ?? [])) {
       expect(child.tagName.toLowerCase()).toBe('rect');
     }
+  });
+
+  test('follows the text size when no size is given', () => {
+    const { container } = render(<Icon />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('width', '1em');
+    expect(svg).not.toHaveAttribute('class');
+  });
+
+  test.each([
+    ['sm', 'text-base'],
+    ['md', 'text-2xl'],
+    ['lg', 'text-5xl'],
+    ['xl', 'text-8xl'],
+  ] as const)('takes the %s size', (size, sizeClassName) => {
+    const { container } = render(<Icon size={size} />);
+
+    expect(container.querySelector('svg')).toHaveClass(sizeClassName);
   });
 });
