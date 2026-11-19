@@ -1,7 +1,5 @@
 .monitor-chassis {
   --monitor-aperture-border: #151515;
-  --monitor-faint-ink: #444;
-  --monitor-divider: #333;
   --monitor-badge-rule: #1a1a1a;
   --monitor-radius: 10px;
   --monitor-recess-radius: 12px;
@@ -40,8 +38,6 @@
 }
 
 :root[data-chassis-theme="light"] .monitor-chassis {
-  --monitor-faint-ink: var(--plastic-ink);
-  --monitor-divider: var(--plastic-edge);
   --monitor-badge-rule: var(--plastic-edge);
   --monitor-slope-top: #aea48a;
   --monitor-slope-side: #c4bba4;
@@ -99,14 +95,6 @@
   .monitor-chin-controls {
     right: 64px;
   }
-}
-
-.monitor-faint-label {
-  color: var(--monitor-faint-ink);
-}
-
-.monitor-divider {
-  background: var(--monitor-divider);
 }
 
 .monitor-badge {
