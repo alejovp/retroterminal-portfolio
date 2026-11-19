@@ -1,5 +1,7 @@
-.screen-content-hidden {
+[data-screen-content].screen-content-hidden {
   visibility: hidden;
+  opacity: 0;
+  animation: none;
 }
 
 .screen-no-signal {

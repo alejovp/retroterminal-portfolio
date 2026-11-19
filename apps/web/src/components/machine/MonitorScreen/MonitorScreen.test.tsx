@@ -68,6 +68,15 @@ describe('MonitorScreen', () => {
     expect(container.querySelector('canvas')).toBeNull();
   });
 
+  test('hides the page at once, so transition-all children cannot linger over NO SIGNAL', () => {
+    const hiddenRule =
+      stylesheet.match(/\[data-screen-content\]\.screen-content-hidden \{([^}]*)\}/)?.[1] ?? '';
+
+    expect(hiddenRule).toContain('visibility: hidden;');
+    expect(hiddenRule).toContain('opacity: 0;');
+    expect(hiddenRule).toContain('animation: none;');
+  });
+
   test('hides the DOS screen while the computer is off', () => {
     renderScreen({ computer: 'off', program: 'dos' });
 
