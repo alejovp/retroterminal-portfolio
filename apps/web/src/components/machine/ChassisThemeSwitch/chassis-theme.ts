@@ -4,14 +4,14 @@ export const chassisThemeStorageKey = 'chassis-theme';
 
 export function loadChassisTheme(): ChassisTheme {
   try {
-    if (window.localStorage.getItem(chassisThemeStorageKey) === 'dark') {
-      return 'dark';
+    if (window.localStorage.getItem(chassisThemeStorageKey) === 'light') {
+      return 'light';
     }
   } catch {
-    return 'light';
+    return 'dark';
   }
 
-  return 'light';
+  return 'dark';
 }
 
 export function saveChassisTheme(chassisTheme: ChassisTheme): void {
