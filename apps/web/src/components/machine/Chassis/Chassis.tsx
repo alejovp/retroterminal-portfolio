@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { MonitorChassis } from '@/components/machine/MonitorChassis/MonitorChassis';
 import { PcChassis } from '@/components/machine/PcChassis/PcChassis';
+import '@/components/machine/Chassis/full-view.css';
 import { createDriveActivity } from '@/components/machine/Chassis/drive-activity';
 import {
   canClickDrive,

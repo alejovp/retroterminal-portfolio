@@ -1,7 +1,9 @@
 import React from 'react';
 import { useRouterState } from '@tanstack/react-router';
+import { FullViewSwitch } from '@/components/shared/FullViewSwitch/FullViewSwitch';
 import { MemoryReadout } from '@/components/shared/MemoryReadout/MemoryReadout';
 import { ScrollEffectsSwitch } from '@/components/shared/ScrollEffectsSwitch/ScrollEffectsSwitch';
+import { StatusSeparator } from '@/components/shared/StatusSeparator/StatusSeparator';
 
 export const StatusBar: React.FC = () => {
   const onHome = useRouterState({ select: (state) => state.location.pathname === '/' });
@@ -13,15 +15,12 @@ export const StatusBar: React.FC = () => {
         {onHome && (
           <>
             <ScrollEffectsSwitch />
-            <span
-              className="scroll-effects-separator text-[#ffb000]"
-              aria-hidden="true"
-            >
-              |
-            </span>
+            <StatusSeparator className="scroll-effects-separator" />
           </>
         )}
         <MemoryReadout />
+        <StatusSeparator />
+        <FullViewSwitch />
       </div>
     </div>
   );

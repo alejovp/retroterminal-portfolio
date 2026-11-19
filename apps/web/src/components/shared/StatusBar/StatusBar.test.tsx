@@ -28,7 +28,13 @@ describe('StatusBar', () => {
     expect(await screen.findByRole('button', { name: 'Scroll animations' })).toBeInTheDocument();
   });
 
-  test('hides the switch on other pages', async () => {
+  test('offers the full view switch on every page', async () => {
+    render(<StatusBar />, { route: '/projects' });
+
+    expect(await screen.findByRole('button', { name: 'Full view' })).toBeInTheDocument();
+  });
+
+  test('hides the scroll animations switch on other pages', async () => {
     render(<StatusBar />, { route: '/projects' });
 
     await screen.findByText(/^MEM: /);
