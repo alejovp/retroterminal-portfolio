@@ -1,4 +1,5 @@
 import React from 'react';
+import { onOffStates } from '@/services/saved-switch';
 import { useSavedSwitch } from '@/services/use-saved-switch';
 import { scrollEffectsStorageKey } from './scroll-effects';
 import './scroll-effects-switch.css';
@@ -11,6 +12,7 @@ export const ScrollEffectsSwitch: React.FC = () => {
   } = useSavedSwitch({
     storageKey: scrollEffectsStorageKey,
     attributeName: 'data-scroll-effects',
+    states: onOffStates,
     defaultState: 'on',
   });
 

@@ -46,5 +46,4 @@ _Last updated: 2026-11-19_
 
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
-- `ChassisThemeSwitch` repeats the `useSavedSwitch` logic with dark/light values; full view has no PWR or drive, so DOS and power-off need full view off
 - `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up

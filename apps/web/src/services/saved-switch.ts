@@ -1,11 +1,20 @@
-export type SwitchState = 'on' | 'off';
+export type SwitchStates<State extends string> = readonly [offState: State, onState: State];
 
-export function loadSwitchState(storageKey: string, defaultState: SwitchState): SwitchState {
+export type OnOffState = 'on' | 'off';
+
+export const onOffStates: SwitchStates<OnOffState> = ['off', 'on'];
+
+export function loadSwitchState<State extends string>(
+  storageKey: string,
+  states: SwitchStates<State>,
+  defaultState: State,
+): State {
   try {
     const savedState = window.localStorage.getItem(storageKey);
+    const knownState = states.find((state) => state === savedState);
 
-    if (savedState === 'on' || savedState === 'off') {
-      return savedState;
+    if (knownState) {
+      return knownState;
     }
   } catch {
     return defaultState;
@@ -14,7 +23,7 @@ export function loadSwitchState(storageKey: string, defaultState: SwitchState): 
   return defaultState;
 }
 
-export function saveSwitchState(storageKey: string, switchState: SwitchState): void {
+export function saveSwitchState(storageKey: string, switchState: string): void {
   try {
     window.localStorage.setItem(storageKey, switchState);
   } catch {
