@@ -25,15 +25,17 @@ export const MaskRevealSection: React.FC = () => {
                   {action.title}
                 </h3>
                 <p className="font-prime text-xs md:text-sm opacity-90">{action.description}</p>
-                <div className="mt-auto">
-                  <Button
-                    to={action.link.to}
-                    variant="outlined"
-                    size="sm"
-                  >
-                    {action.link.label}
-                  </Button>
-                </div>
+                {action.link && (
+                  <div className="mt-auto">
+                    <Button
+                      to={action.link.to}
+                      variant="outlined"
+                      size="sm"
+                    >
+                      {action.link.label}
+                    </Button>
+                  </div>
+                )}
               </article>
             ))}
           </div>
