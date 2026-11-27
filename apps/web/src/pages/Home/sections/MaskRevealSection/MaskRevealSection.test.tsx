@@ -22,7 +22,7 @@ describe('MaskRevealSection', () => {
     expect(mask).toHaveTextContent('EXPLORE');
   });
 
-  test('shows the three actions behind the mask', async () => {
+  test('leads with the chatbot and the machine, without projects', async () => {
     const { container } = render(<MaskRevealSection />, { route: '/' });
 
     await screen.findByRole('heading', { level: 2, name: 'WHAT_YOU_CAN_DO' });
@@ -31,11 +31,9 @@ describe('MaskRevealSection', () => {
       (title) => title.textContent,
     );
 
-    expect(titles).toEqual(['01BROWSE_PROJECTS', '02READ_ME', '03ASK_THE_AI']);
-    expect(screen.getByRole('link', { name: 'OPEN_PROJECTS' })).toHaveAttribute(
-      'href',
-      '/projects',
-    );
+    expect(titles).toEqual(['01ASK_THE_AI', '02USE_THE_MACHINE', '03READ_ME']);
     expect(screen.getByRole('link', { name: 'START_CHAT' })).toHaveAttribute('href', '/chat');
+    expect(screen.getByRole('link', { name: 'OPEN_README' })).toHaveAttribute('href', '/about');
+    expect(screen.queryByRole('link', { name: /PROJECTS/ })).toBeNull();
   });
 });

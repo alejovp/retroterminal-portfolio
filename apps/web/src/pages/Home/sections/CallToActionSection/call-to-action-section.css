@@ -14,10 +14,6 @@
   --item-index: 3;
 }
 
-.cta-item[data-item-index="4"] {
-  --item-index: 4;
-}
-
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-scroll-effects="off"]) .cta-item {

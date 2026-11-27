@@ -43,11 +43,10 @@ describe('Home', () => {
     ).toBeInTheDocument();
   });
 
-  test('links to projects, chat and source with icons', async () => {
+  test('links to chat and source with icons', async () => {
     render(<Home />, { route: '/' });
 
     const expectedLinks = [
-      ['VIEW_PROJECTS', '/projects'],
       ['TALK_TO_AI', '/chat'],
       ['SOURCE', 'https://github.com/alejovp/retroterminal-portfolio'],
     ];
@@ -58,6 +57,8 @@ describe('Home', () => {
       expect(link).toHaveAttribute('href', href);
       expect(link.querySelector('svg')).not.toBeNull();
     }
+
+    expect(screen.queryByRole('link', { name: 'VIEW_PROJECTS' })).toBeNull();
   });
 
   test('uses no inline styles', async () => {
@@ -115,7 +116,7 @@ describe('Home', () => {
   test('uses the same outlined look for every call to action button', async () => {
     render(<Home />, { route: '/' });
 
-    for (const name of ['VIEW_PROJECTS', 'TALK_TO_AI', 'SOURCE']) {
+    for (const name of ['TALK_TO_AI', 'SOURCE']) {
       expect(await screen.findByRole('link', { name })).toHaveClass('bg-transparent');
     }
   });
