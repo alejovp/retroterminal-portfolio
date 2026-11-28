@@ -38,6 +38,7 @@ export const TabPanel: React.FC<TabPanelProps> = ({
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const [ownActiveIndex, setOwnActiveIndex] = useState(0);
   const currentIndex = activeIndex ?? ownActiveIndex;
+  const hasTabs = panels.length > 1;
   const classes = ['tab-panel'];
 
   if (className) {
@@ -84,8 +85,8 @@ export const TabPanel: React.FC<TabPanelProps> = ({
               <section
                 key={panel.id}
                 id={`${idPrefix}-panel-${index}`}
-                role="tabpanel"
-                aria-labelledby={`${idPrefix}-tab-${index}`}
+                role={hasTabs ? 'tabpanel' : undefined}
+                aria-labelledby={hasTabs ? `${idPrefix}-tab-${index}` : undefined}
                 inert={navigation === 'tabs' && !isActive}
                 className="tab-panel-item"
                 data-item-index={index}
@@ -98,39 +99,43 @@ export const TabPanel: React.FC<TabPanelProps> = ({
           })}
         </div>
       </div>
-      <div className="tab-panel-bar">
-        <div
-          role="tablist"
-          className="tab-panel-tabs"
-        >
-          {panels.map((panel, index) => {
-            const isActive = index === currentIndex;
+      {(hasTabs || statusRight) && (
+        <div className="tab-panel-bar">
+          {hasTabs && (
+            <div
+              role="tablist"
+              className="tab-panel-tabs"
+            >
+              {panels.map((panel, index) => {
+                const isActive = index === currentIndex;
 
-            return (
-              <button
-                key={panel.id}
-                ref={(button) => {
-                  tabButtons.current[index] = button;
-                }}
-                id={`${idPrefix}-tab-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`${idPrefix}-panel-${index}`}
-                tabIndex={isActive ? 0 : -1}
-                className="tab-panel-tab"
-                data-tab-index={index}
-                data-active={isActive ? 'true' : undefined}
-                onClick={() => selectPanel(index)}
-                onKeyDown={(event) => moveWithKeyboard(event, index)}
-              >
-                {`[${index}] ${panel.tab}`}
-              </button>
-            );
-          })}
+                return (
+                  <button
+                    key={panel.id}
+                    ref={(button) => {
+                      tabButtons.current[index] = button;
+                    }}
+                    id={`${idPrefix}-tab-${index}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`${idPrefix}-panel-${index}`}
+                    tabIndex={isActive ? 0 : -1}
+                    className="tab-panel-tab"
+                    data-tab-index={index}
+                    data-active={isActive ? 'true' : undefined}
+                    onClick={() => selectPanel(index)}
+                    onKeyDown={(event) => moveWithKeyboard(event, index)}
+                  >
+                    {`[${index}] ${panel.tab}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {statusRight && <span className="tab-panel-status-right">{statusRight}</span>}
         </div>
-        {statusRight && <span className="tab-panel-status-right">{statusRight}</span>}
-      </div>
+      )}
     </div>
   );
 };

@@ -133,6 +133,33 @@ describe('TabPanel', () => {
     expect(container.querySelector('.tab-panel[data-navigation="tabs"]')).not.toBeNull();
   });
 
+  test('shows a single panel without tabs', () => {
+    render(<TabPanel panels={[panels[0]]} />);
+
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('tabpanel')).toBeNull();
+    expect(screen.getByText('Chat content')).toBeVisible();
+  });
+
+  test('keeps statusRight in the bar for a single panel', () => {
+    const { container } = render(
+      <TabPanel
+        panels={[panels[0]]}
+        statusRight="LIVE"
+      />,
+    );
+
+    expect(container.querySelector('.tab-panel-bar > .tab-panel-status-right')).toHaveTextContent(
+      'LIVE',
+    );
+  });
+
+  test('renders no bar for a single panel without statusRight', () => {
+    const { container } = render(<TabPanel panels={[panels[0]]} />);
+
+    expect(container.querySelector('.tab-panel-bar')).toBeNull();
+  });
+
   test('renders no style attribute', () => {
     const { container } = render(<TabPanel panels={panels} />);
 
