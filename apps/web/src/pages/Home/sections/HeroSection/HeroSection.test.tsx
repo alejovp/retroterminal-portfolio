@@ -15,7 +15,7 @@ describe('HeroSection', () => {
 
     expect(frame).toContainElement(screen.getByRole('heading', { level: 1 }));
     expect(frame).toContainElement(
-      screen.getByText('My portfolio, built as a working retro computer.'),
+      screen.getByText('My homepage, built as a working retro computer.'),
     );
     expect(frame).toContainElement(screen.getByText('SCROLL ↓'));
   });
@@ -47,7 +47,7 @@ describe('HeroSection', () => {
   test('keeps the scroll hint last, under the tagline', () => {
     const { container } = render(<HeroSection />);
     const items = Array.from(container.querySelectorAll('.hero-content > *'));
-    const tagline = screen.getByText('My portfolio, built as a working retro computer.');
+    const tagline = screen.getByText('My homepage, built as a working retro computer.');
 
     expect(items.at(-1)).toBe(screen.getByText('SCROLL ↓'));
     expect(items.indexOf(tagline)).toBe(items.length - 2);
