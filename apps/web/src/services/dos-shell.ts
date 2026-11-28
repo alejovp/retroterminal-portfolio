@@ -23,6 +23,18 @@ export const dosScrollbackLimit = 200;
 
 export const dosCommandMaxLength = 127;
 
+export interface DosCommandGuideEntry {
+  command: string;
+  description: string;
+}
+
+export const dosCommandGuide: DosCommandGuideEntry[] = [
+  { command: 'DIR', description: 'list the files on the current drive' },
+  { command: 'CLS', description: 'clear the screen' },
+  { command: 'A: / C:', description: 'switch between the floppy and the hard disk' },
+  { command: 'PORTFOLIO', description: 'run this site again (disk in, from drive A:)' },
+];
+
 const driveNotReadyLines = ['Not ready reading drive A', 'Abort, Retry, Fail?'];
 
 const badCommandLines = ['Bad command or file name'];

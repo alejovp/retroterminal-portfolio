@@ -5,6 +5,8 @@ import { useArchiveStatus } from '@/services/use-archive-status';
 import { ArchiveStatus } from '@/components/shared/ArchiveStatus/ArchiveStatus';
 import { Panel } from '@/components/shared/Panel/Panel';
 import { StatusMessage } from '@/components/shared/StatusMessage/StatusMessage';
+import { dosCommandGuide } from '@/services/dos-shell';
+import './about-page.css';
 
 export const About: React.FC = () => {
   const query = useQuery(aboutQuery);
@@ -38,19 +40,19 @@ export const About: React.FC = () => {
           <p key={idx}>{paragraph}</p>
         ))}
 
-        <div className="mt-6 md:mt-8 p-3 md:p-4 bg-[#ffb000]/10 border border-[#ffb000]">
-          <h3 className="font-bold mb-2 text-lg md:text-xl font-terminal">SKILL_MATRIX:</h3>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs md:text-sm">
-            {data.skills.map((skill, idx) => (
-              <li
-                key={idx}
-                className="flex items-center"
-              >
-                <span className="mr-2 text-[#ffb000]">{'>'}</span>
-                {skill}
-              </li>
+        <div className="about-box">
+          <h3 className="font-bold mb-2 text-lg md:text-xl font-terminal">DOS_COMMANDS:</h3>
+          <dl className="about-command-list text-xs md:text-sm">
+            {dosCommandGuide.map((entry) => (
+              <React.Fragment key={entry.command}>
+                <dt className="flex items-center">
+                  <span className="mr-2 text-[#ffb000]">{'>'}</span>
+                  {entry.command}
+                </dt>
+                <dd>{entry.description}</dd>
+              </React.Fragment>
             ))}
-          </ul>
+          </dl>
         </div>
       </div>
     </Panel>
