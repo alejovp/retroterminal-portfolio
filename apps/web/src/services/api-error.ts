@@ -39,5 +39,5 @@ export async function request<T extends { ok: boolean }>(call: () => Promise<T>)
 }
 
 export function defaultBaseUrl(): string {
-  return import.meta.env.VITE_API_URL || window.location.origin;
+  return import.meta.env.VITE_API_URL || `${window.location.origin}/api`;
 }

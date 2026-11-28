@@ -17,7 +17,7 @@ declare module 'hono' {
   }
 }
 
-const CHAT_ROUTE = '/api/chat';
+const CHAT_ROUTE = '/chat';
 
 export function createChatRequestLog(log: RequestLog | undefined, now: () => number) {
   return createMiddleware(async function logChatRequest(c, next) {

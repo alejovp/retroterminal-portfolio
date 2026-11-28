@@ -4,10 +4,10 @@ import { GithubRequestError, type GithubProvider } from './github-provider';
 import { setupApp } from '../../test/setup-app';
 
 describe('stats routes', () => {
-  test('GET /api/stats answers the shared schema with Cache-Control public, max-age=60', async () => {
+  test('GET /stats answers the shared schema with Cache-Control public, max-age=60', async () => {
     const { request } = await setupApp();
 
-    const res = await request('/api/stats');
+    const res = await request('/stats');
 
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=60');
@@ -22,7 +22,7 @@ describe('stats routes', () => {
     };
     const { request, logs } = await setupApp({ github });
 
-    await request('/api/stats');
+    await request('/stats');
 
     expect(logs.find((entry) => entry.event === 'github_failed')?.reason).toBe(403);
   });
@@ -35,7 +35,7 @@ describe('stats routes', () => {
     };
     const { request, logs } = await setupApp({ github });
 
-    const res = await request('/api/stats');
+    const res = await request('/stats');
     const body = statsResponseSchema.parse(await res.json());
 
     expect(res.status).toBe(200);

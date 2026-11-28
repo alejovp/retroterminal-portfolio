@@ -8,7 +8,7 @@ export function createStatsClient(options: { baseUrl: string; fetch?: typeof fet
 
   return {
     async getStats(signal?: AbortSignal): Promise<StatsResponse> {
-      const res = await request(() => client.api.stats.$get(undefined, { init: { signal } }));
+      const res = await request(() => client.stats.$get(undefined, { init: { signal } }));
 
       let body: unknown;
 

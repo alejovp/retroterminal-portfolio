@@ -52,7 +52,7 @@ describe('getStats', () => {
     const client = createStatsClient({ baseUrl: 'http://test', fetch: fn });
 
     expect(await client.getStats()).toEqual(stats as never);
-    expect(urls[0]).toBe('http://test/api/stats');
+    expect(urls[0]).toBe('http://test/stats');
   });
 
   test('accepts a missing code section', async () => {

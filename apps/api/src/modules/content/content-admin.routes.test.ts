@@ -15,10 +15,10 @@ describe('admin content routes', () => {
   test('every route without a cookie is 401', async () => {
     const { request } = await setupApp();
     const calls: [string, string, unknown?][] = [
-      ['POST', '/api/admin/projects', project],
-      ['PUT', '/api/admin/projects/00000000-0000-4000-8000-000000000000', project],
-      ['DELETE', '/api/admin/projects/00000000-0000-4000-8000-000000000000'],
-      ['PUT', '/api/admin/about', { bio: [], skills: [] }],
+      ['POST', '/admin/projects', project],
+      ['PUT', '/admin/projects/00000000-0000-4000-8000-000000000000', project],
+      ['DELETE', '/admin/projects/00000000-0000-4000-8000-000000000000'],
+      ['PUT', '/admin/about', { bio: [], skills: [] }],
     ];
     for (const [method, path, body] of calls) {
       const res = await request(path, { method, ...(body ? { body } : {}) });
@@ -32,7 +32,7 @@ describe('admin content routes', () => {
     const ctx = await setupApp({ now: () => time });
     const cookie = await sessionCookie(ctx);
     time += 8 * 86_400_000;
-    const res = await ctx.request('/api/admin/projects', {
+    const res = await ctx.request('/admin/projects', {
       method: 'POST',
       body: project,
       headers: { Cookie: cookie },
@@ -44,7 +44,7 @@ describe('admin content routes', () => {
     const ctx = await setupApp();
     const cookie = await sessionCookie(ctx);
     const send = (headers: Record<string, string>) =>
-      ctx.app.request('/api/admin/projects', {
+      ctx.app.request('/admin/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookie, ...headers },
         body: JSON.stringify(project),
@@ -59,7 +59,7 @@ describe('admin content routes', () => {
   test('project create, update, delete', async () => {
     const ctx = await setupApp();
     const headers = { Cookie: await sessionCookie(ctx) };
-    const bad = await ctx.request('/api/admin/projects', {
+    const bad = await ctx.request('/admin/projects', {
       method: 'POST',
       body: { title: '' },
       headers,
@@ -67,7 +67,7 @@ describe('admin content routes', () => {
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: 'INVALID_INPUT' });
 
-    const created = await ctx.request('/api/admin/projects', {
+    const created = await ctx.request('/admin/projects', {
       method: 'POST',
       body: project,
       headers,
@@ -76,7 +76,7 @@ describe('admin content routes', () => {
     const { id } = (await created.json()) as { id: string };
     expect(id).toBeTruthy();
 
-    const updated = await ctx.request(`/api/admin/projects/${id}`, {
+    const updated = await ctx.request(`/admin/projects/${id}`, {
       method: 'PUT',
       body: { ...project, title: 'New' },
       headers,
@@ -84,13 +84,13 @@ describe('admin content routes', () => {
     expect(updated.status).toBe(200);
     expect(((await updated.json()) as { title: string }).title).toBe('New');
 
-    const unknown = await ctx.request('/api/admin/projects/00000000-0000-4000-8000-000000000000', {
+    const unknown = await ctx.request('/admin/projects/00000000-0000-4000-8000-000000000000', {
       method: 'PUT',
       body: project,
       headers,
     });
     expect(unknown.status).toBe(404);
-    const malformed = await ctx.request('/api/admin/projects/not-a-uuid', {
+    const malformed = await ctx.request('/admin/projects/not-a-uuid', {
       method: 'PUT',
       body: project,
       headers,
@@ -98,18 +98,18 @@ describe('admin content routes', () => {
     expect(malformed.status).toBe(404);
     expect(await malformed.json()).toEqual({ error: 'NOT_FOUND' });
 
-    expect(
-      (await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status,
-    ).toBe(204);
-    expect(
-      (await ctx.request(`/api/admin/projects/${id}`, { method: 'DELETE', headers })).status,
-    ).toBe(404);
+    expect((await ctx.request(`/admin/projects/${id}`, { method: 'DELETE', headers })).status).toBe(
+      204,
+    );
+    expect((await ctx.request(`/admin/projects/${id}`, { method: 'DELETE', headers })).status).toBe(
+      404,
+    );
   });
 
   test('about upsert', async () => {
     const ctx = await setupApp();
     const headers = { Cookie: await sessionCookie(ctx) };
-    const res = await ctx.request('/api/admin/about', {
+    const res = await ctx.request('/admin/about', {
       method: 'PUT',
       body: { bio: ['x'], skills: ['y'] },
       headers,
@@ -121,7 +121,7 @@ describe('admin content routes', () => {
   test('a non-JSON content type is 400', async () => {
     const ctx = await setupApp();
     const cookie = await sessionCookie(ctx);
-    const res = await ctx.app.request('/api/admin/about', {
+    const res = await ctx.app.request('/admin/about', {
       method: 'PUT',
       headers: { 'Content-Type': 'text/plain', Origin: ORIGIN, Cookie: cookie },
       body: JSON.stringify({ bio: [], skills: [] }),
@@ -132,7 +132,7 @@ describe('admin content routes', () => {
 
   test('a body over 64 KB is rejected', async () => {
     const ctx = await setupApp();
-    const res = await ctx.request('/api/admin/about', {
+    const res = await ctx.request('/admin/about', {
       method: 'PUT',
       body: { bio: ['x'.repeat(70_000)], skills: [] },
       headers: { Cookie: await sessionCookie(ctx) },
@@ -143,9 +143,9 @@ describe('admin content routes', () => {
   test('logout clears the session so the old cookie is 401', async () => {
     const ctx = await setupApp();
     const headers = { Cookie: await sessionCookie(ctx) };
-    const out = await ctx.request('/api/admin/logout', { method: 'POST', headers });
+    const out = await ctx.request('/admin/logout', { method: 'POST', headers });
     expect(out.status).toBe(204);
-    const res = await ctx.request('/api/admin/projects', {
+    const res = await ctx.request('/admin/projects', {
       method: 'POST',
       body: project,
       headers,

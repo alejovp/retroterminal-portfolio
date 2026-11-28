@@ -40,7 +40,7 @@ async function setup() {
     limiter: createRateLimiter(),
   });
   const post = (body: unknown, headers: Record<string, string> = {}) =>
-    app.request('/api/chat', {
+    app.request('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev', ...headers },
       body: JSON.stringify(body),
@@ -53,14 +53,14 @@ const valid = { messages: [{ role: 'user', content: 'SECRET_QUESTION' }] };
 describe('app', () => {
   test('health', async () => {
     const { app } = await setup();
-    const res = await app.request('/api/health');
+    const res = await app.request('/health');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
   });
 
   test('preflight', async () => {
     const { app } = await setup();
-    const res = await app.request('/api/chat', {
+    const res = await app.request('/chat', {
       method: 'OPTIONS',
       headers: {
         Origin: 'https://site.dev',

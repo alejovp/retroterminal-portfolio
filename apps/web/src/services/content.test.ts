@@ -48,7 +48,7 @@ describe('getProjects', () => {
     const { fn, calls } = jsonFetch(200, projects);
     const client = createContentClient({ baseUrl: 'http://test', fetch: fn });
     expect(await client.getProjects()).toEqual(projects);
-    expect(calls[0]!.url).toBe('http://test/api/projects');
+    expect(calls[0]!.url).toBe('http://test/projects');
   });
 
   test('maps a 502 body to UPSTREAM_ERROR', async () => {
@@ -95,7 +95,7 @@ describe('wakeApi', () => {
     const { fn, calls } = jsonFetch(200, { ok: true });
     const client = createContentClient({ baseUrl: 'http://test', fetch: fn });
     await client.wakeApi();
-    expect(calls[0]!.url).toBe('http://test/api/health');
+    expect(calls[0]!.url).toBe('http://test/health');
     expect(calls[0]!.init?.method ?? 'GET').toBe('GET');
   });
 

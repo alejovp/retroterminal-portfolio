@@ -114,7 +114,7 @@ describe('stream', () => {
     const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
     await collect(client.stream(history, new AbortController().signal));
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe('http://test/api/chat');
+    expect(calls[0]!.url).toBe('http://test/chat');
     expect(calls[0]!.init?.method).toBe('POST');
     expect(JSON.parse(String(calls[0]!.init?.body))).toEqual({
       messages: toApiMessages(history),
