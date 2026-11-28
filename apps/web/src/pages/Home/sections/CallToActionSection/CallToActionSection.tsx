@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from '@/components/shared/Button/Button';
 import { ChatIcon } from '@/components/shared/icons/ChatIcon';
 import { CodeIcon } from '@/components/shared/icons/CodeIcon';
+import { FolderIcon } from '@/components/shared/icons/FolderIcon';
 import { scrollScreenToTop } from './scroll-to-top';
 import './call-to-action-section.css';
 
@@ -26,6 +27,19 @@ export const CallToActionSection: React.FC = () => {
             data-item-index="1"
           >
             <Button
+              to="/projects"
+              variant="outlined"
+              size="lg"
+              icon={<FolderIcon />}
+            >
+              VIEW_PROJECTS
+            </Button>
+          </div>
+          <div
+            className="cta-item"
+            data-item-index="2"
+          >
+            <Button
               to="/chat"
               variant="outlined"
               size="lg"
@@ -36,7 +50,7 @@ export const CallToActionSection: React.FC = () => {
           </div>
           <div
             className="cta-item"
-            data-item-index="2"
+            data-item-index="3"
           >
             <Button
               href={repositoryUrl}
@@ -51,7 +65,7 @@ export const CallToActionSection: React.FC = () => {
       </div>
       <div
         className="cta-item mb-4 md:mb-6"
-        data-item-index="3"
+        data-item-index="4"
       >
         <button
           type="button"

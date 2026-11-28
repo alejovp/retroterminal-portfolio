@@ -28,7 +28,6 @@ _Last updated: 2026-11-19_
 
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
-- Projects hidden (2026-11-23, no spec): until real projects exist, the nav, Home's WHAT_YOU_CAN_DO cards (now chatbot, the machine's controls, README) and the closing call to action no longer link to `/projects`; the route and its admin editing stay, so bringing it back means restoring those three links
 - Roadmap:
   - full view (2026-11-19, no spec): a corner icon in the status bar on every page hides the monitor and PC chassis and the curved glass, keeping the CRT screen at the monitor's max width; saved in `localStorage`. The owner rejected a settings menu and icons for both switches: SCROLL_FX stays text
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13

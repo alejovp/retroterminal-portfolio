@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 
 const navItems = [
   { to: '/', label: 'SYS.ROOT', short: 'ROOT' },
+  { to: '/projects', label: 'DIR.PROJ', short: 'PROJ' },
   { to: '/about', label: 'READ.ME', short: 'ME' },
   { to: '/chat', label: 'EXEC.AI', short: 'AI' },
   { to: '/admin', label: 'SYS.CONFIG', short: 'CFG' },
