@@ -2,7 +2,7 @@
 
 Retro CRT-styled personal portfolio: a React app with a canvas-drawn CRT grid background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
-Browse the web components in the live [Storybook](https://retroterminal-storybook.pages.dev).
+Browse the web components in the live [Storybook](https://retroterminal-portfolio.pages.dev/storybook/).
 
 ## 📑 Contents
 
@@ -85,6 +85,7 @@ Run from the repo root.
 | --- | --- |
 | Dev servers | `bun run dev` |
 | Build the web app | `bun run build` |
+| Build the web app with Storybook at `/storybook/` (the Cloudflare Pages build) | `bun run build:pages` |
 | Bundle treemap (opens `apps/web/stats.html`) | `bun run analyze` |
 | Typecheck | `bun run typecheck` |
 | Lint | `bun run lint` |
@@ -140,12 +141,14 @@ Production runs on Cloudflare Pages (web, `<domain>`), Render (API, `api.<domain
    | --- | --- |
    | Production branch | `main` |
    | Framework preset | None |
-   | Build command | `bun run build` |
+   | Build command | `bun run build:pages` |
    | Build output directory | `apps/web/dist` |
    | Root directory | empty |
 
 3. Environment variables: `VITE_API_URL=https://api.<domain>` (baked in at build time, so set it before the first build) and `BUN_VERSION` matching `packageManager` in `package.json`. Node comes from `.nvmrc`.
 4. **Custom domains:** add `<domain>`. With the zone in the same Cloudflare account, Pages creates the DNS record and the certificate.
+
+`bun run build:pages` builds the app, then the static Storybook into `apps/web/dist/storybook`, so it is served at `/storybook/`. The stories never call the API, so it also works on the `pages.dev` address.
 
 The build has no `404.html`, so Pages serves the app for every path and reloading a route such as `/projects` works.
 
@@ -163,24 +166,6 @@ The build has no `404.html`, so Pages serves the app for every path and reloadin
 - [ ] The chat answers with the real key.
 - [ ] Admin: a wrong password shows `ACCESS_DENIED.`; log in, create, edit and delete a project, edit About, confirm Projects and About show the changes, log out.
 - [ ] The rate limit sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
-
-### 6. Storybook (optional)
-
-The stories never call the API, so the static Storybook build needs no environment values. It is a second Pages project, `retroterminal-storybook`, from the same repo:
-
-1. **Workers & Pages > Create**, choose **Pages** and import the Git repo again.
-2. Build settings:
-
-   | Setting | Value |
-   | --- | --- |
-   | Project name | `retroterminal-storybook` (served at `retroterminal-storybook.pages.dev`) |
-   | Production branch | `main` |
-   | Framework preset | None |
-   | Build command | `bun run build-storybook` |
-   | Build output directory | `apps/web/storybook-static` |
-   | Root directory | empty |
-
-3. Environment variables: `BUN_VERSION` matching `packageManager` in `package.json`.
 
 ## 📋 Operating notes
 
