@@ -33,6 +33,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           {project.siteLink && (
             <Button
               href={project.siteLink}
+              openInNewTab
               variant="outlined"
               fullWidth
             >
@@ -42,6 +43,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           {project.link && (
             <Button
               href={project.link}
+              openInNewTab
               variant="outlined"
               fullWidth
             >

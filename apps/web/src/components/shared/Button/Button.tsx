@@ -33,6 +33,7 @@ interface RouteButtonProps extends ButtonStyleProps {
 
 interface ExternalButtonProps extends ButtonStyleProps {
   href: string;
+  openInNewTab?: boolean;
   to?: never;
 }
 
@@ -157,6 +158,19 @@ export const Button: React.FC<ButtonProps> = (props) => {
   }
 
   if (elementProps.href !== undefined) {
+    if (elementProps.openInNewTab) {
+      return (
+        <a
+          href={elementProps.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClassName}
+        >
+          {content}
+        </a>
+      );
+    }
+
     return (
       <a
         href={elementProps.href}

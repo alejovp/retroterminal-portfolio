@@ -38,6 +38,15 @@ describe('ProjectCard', () => {
     );
   });
 
+  test('opens both links in a new tab', () => {
+    render(<ProjectCard project={project} />);
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
   test('shows only the link that is set', () => {
     render(<ProjectCard project={{ ...project, link: null }} />);
 

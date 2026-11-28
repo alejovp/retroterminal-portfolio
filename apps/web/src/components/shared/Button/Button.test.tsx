@@ -107,6 +107,22 @@ describe('Button', () => {
     );
   });
 
+  test('with openInNewTab the anchor opens a new tab without an opener', () => {
+    render(
+      <Button
+        href="https://example.com"
+        openInNewTab
+      >
+        SOURCE
+      </Button>,
+    );
+
+    const link = screen.getByRole('link', { name: 'SOURCE' });
+
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   test('a disabled link renders a non-interactive element', () => {
     render(
       <Button
