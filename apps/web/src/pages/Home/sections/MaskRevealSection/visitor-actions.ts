@@ -10,7 +10,7 @@ export const visitorActions: VisitorAction[] = [
     number: '01',
     title: 'ASK_THE_AI',
     description:
-      'Chat with SYSTEM_99, my terminal assistant, about my experience, skills and availability.',
+      'Chat with SYSTEM_99, my terminal assistant, about my work, my experience or anything you are curious about.',
     link: { label: 'START_CHAT', to: '/chat' },
   },
   {
