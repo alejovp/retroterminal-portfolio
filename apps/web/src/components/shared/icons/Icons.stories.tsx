@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BulbIcon } from './BulbIcon';
 import { ChatIcon } from './ChatIcon';
 import { CodeIcon } from './CodeIcon';
+import { CollapseIcon } from './CollapseIcon';
 import { ExpandIcon } from './ExpandIcon';
 import { FolderIcon } from './FolderIcon';
 import type { IconSize } from './PixelIcon';
@@ -26,6 +27,7 @@ const icons = [
   { name: 'CodeIcon', Icon: CodeIcon },
   { name: 'BulbIcon', Icon: BulbIcon },
   { name: 'ExpandIcon', Icon: ExpandIcon },
+  { name: 'CollapseIcon', Icon: CollapseIcon },
 ];
 
 const meta = {
