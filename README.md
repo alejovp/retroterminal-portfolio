@@ -2,6 +2,8 @@
 
 Retro CRT-styled personal portfolio: a React app with a canvas-drawn CRT grid background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
+Browse the web components in the live [Storybook](https://retroterminal-storybook.pages.dev).
+
 ## 📑 Contents
 
 - [Features](#-features)
@@ -161,6 +163,24 @@ The build has no `404.html`, so Pages serves the app for every path and reloadin
 - [ ] The chat answers with the real key.
 - [ ] Admin: a wrong password shows `ACCESS_DENIED.`; log in, create, edit and delete a project, edit About, confirm Projects and About show the changes, log out.
 - [ ] The rate limit sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.
+
+### 6. Storybook (optional)
+
+The stories never call the API, so the static Storybook build needs no environment values. It is a second Pages project, `retroterminal-storybook`, from the same repo:
+
+1. **Workers & Pages > Create**, choose **Pages** and import the Git repo again.
+2. Build settings:
+
+   | Setting | Value |
+   | --- | --- |
+   | Project name | `retroterminal-storybook` (served at `retroterminal-storybook.pages.dev`) |
+   | Production branch | `main` |
+   | Framework preset | None |
+   | Build command | `bun run build-storybook` |
+   | Build output directory | `apps/web/storybook-static` |
+   | Root directory | empty |
+
+3. Environment variables: `BUN_VERSION` matching `packageManager` in `package.json`.
 
 ## 📋 Operating notes
 
