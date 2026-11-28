@@ -20,6 +20,7 @@ const toProject = (row: typeof projects.$inferSelect): Project => ({
   description: row.description,
   tags: row.tags,
   link: row.link,
+  siteLink: row.siteLink,
   year: row.year,
   sortOrder: row.sortOrder,
 });

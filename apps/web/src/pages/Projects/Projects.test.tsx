@@ -12,6 +12,7 @@ const projects: Project[] = [
     year: '2025',
     tags: [],
     link: null,
+    siteLink: null,
     sortOrder: 0,
   },
   {
@@ -21,6 +22,7 @@ const projects: Project[] = [
     year: '2026',
     tags: [],
     link: null,
+    siteLink: null,
     sortOrder: 1,
   },
 ];

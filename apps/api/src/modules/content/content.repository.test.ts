@@ -8,6 +8,7 @@ const input = (title: string, sortOrder: number) => ({
   description: `${title} description`,
   tags: ['a', 'b'],
   link: null,
+  siteLink: null,
   year: '2024',
   sortOrder,
 });
@@ -32,12 +33,17 @@ describe('projects', () => {
 
   test('createProject returns the stored project', async () => {
     const repo = await setup();
-    const created = await repo.createProject({ ...input('x', 2), link: 'https://e.com' });
+    const created = await repo.createProject({
+      ...input('x', 2),
+      link: 'https://e.com',
+      siteLink: 'https://site.e.com',
+    });
     expect(created.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(created).toMatchObject({
       title: 'x',
       tags: ['a', 'b'],
       link: 'https://e.com',
+      siteLink: 'https://site.e.com',
       sortOrder: 2,
     });
   });

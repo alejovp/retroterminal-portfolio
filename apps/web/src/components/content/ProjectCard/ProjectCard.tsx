@@ -28,14 +28,28 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         ))}
       </div>
 
-      <Button
-        href={project.link ?? ''}
-        disabled={!project.link}
-        variant="outlined"
-        fullWidth
-      >
-        {'>'} ACCESS_SOURCE
-      </Button>
+      {(project.siteLink || project.link) && (
+        <div className="flex flex-col sm:flex-row gap-2">
+          {project.siteLink && (
+            <Button
+              href={project.siteLink}
+              variant="outlined"
+              fullWidth
+            >
+              {'>'} LAUNCH_SITE
+            </Button>
+          )}
+          {project.link && (
+            <Button
+              href={project.link}
+              variant="outlined"
+              fullWidth
+            >
+              {'>'} ACCESS_SOURCE
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@ const project = (title: string, sortOrder: number) => ({
   description: 'd',
   tags: ['a'],
   link: null,
+  siteLink: null,
   year: '2024',
   sortOrder,
 });
