@@ -10,10 +10,10 @@ Bun workspaces monorepo:
 
 ## Run locally
 
-**Prerequisites:** [Bun](https://bun.sh)
+**Prerequisites:** [Bun](https://bun.sh), a Postgres database (a free [Neon](https://neon.tech) project, or a local one, e.g. with Docker) and an [OpenRouter](https://openrouter.ai) API key for the chat
 
 1. Install dependencies: `bun install`
-2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL`, `DATABASE_URL` (a Neon `dev` branch connection string), `SITE_ORIGIN=http://localhost:3000` and `ADMIN_PASSWORD_HASH` (leave it empty to keep admin login disabled). `bun run admin:hash` prints the raw hash on stdout and, on stderr, a ready-to-paste `ADMIN_PASSWORD_HASH=\$argon2id\$...` line: use that escaped line in `.env.local`, because Bun expands `$` in env files (even inside quotes) and a raw hash would load corrupted
+2. Create the API env file: copy `apps/api/.env.example` to `apps/api/.env.local` and set `LLM_API_KEY` (OpenRouter key), `LLM_MODEL` (any OpenRouter model id, e.g. the free `nvidia/nemotron-3.5-lightning:free`; the API won't start without one), `DATABASE_URL` (any Postgres connection string: a Neon `dev` branch, or a local database such as `postgres://postgres:dev@localhost:5432/portfolio` from `docker run -d --name portfolio-db -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=portfolio -p 5432:5432 postgres:17-alpine`), `SITE_ORIGIN=http://localhost:3000` and `ADMIN_PASSWORD_HASH` (leave it empty to keep admin login disabled). `bun run admin:hash` prints the raw hash on stdout and, on stderr, a ready-to-paste `ADMIN_PASSWORD_HASH=\$argon2id\$...` line: use that escaped line in `.env.local`, because Bun expands `$` in env files (even inside quotes) and a raw hash would load corrupted
 3. Create the web env file: copy `apps/web/.env.example` to `apps/web/.env.local` (leave `VITE_API_URL` empty locally; Vite proxies `/api`)
 4. Create the private chatbot knowledge file: copy `apps/api/knowledge/portfolio.example.md` to `apps/api/knowledge/portfolio.md` and fill it in (gitignored)
 5. Load the sample content once: `bun run db:seed`
