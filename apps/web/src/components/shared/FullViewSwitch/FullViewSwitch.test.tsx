@@ -1,5 +1,7 @@
 import { render, screen } from '@tests/test-utils';
 import { afterEach, describe, expect, test } from 'bun:test';
+import { CollapseIcon } from '@/components/shared/icons/CollapseIcon';
+import { ExpandIcon } from '@/components/shared/icons/ExpandIcon';
 import { fullViewStorageKey } from './full-view';
 import { FullViewSwitch } from './FullViewSwitch';
 
@@ -55,15 +57,16 @@ describe('FullViewSwitch', () => {
     expect(window.localStorage.getItem(fullViewStorageKey)).toBe('off');
   });
 
-  test('shows an icon that lights up when on', async () => {
+  test('shows the expand icon when off and the collapse icon when on', async () => {
     const { user } = render(<FullViewSwitch />);
     const button = screen.getByRole('button', { name: 'Full view' });
+    const expandMarkup = render(<ExpandIcon size="sm" />).container.innerHTML;
+    const collapseMarkup = render(<CollapseIcon size="sm" />).container.innerHTML;
 
-    expect(button.querySelector('svg')).not.toBeNull();
-    expect(button).toHaveAttribute('data-light', 'off');
+    expect(button.innerHTML).toBe(expandMarkup);
 
     await user.click(button);
 
-    expect(button).toHaveAttribute('data-light', 'on');
+    expect(button.innerHTML).toBe(collapseMarkup);
   });
 });
