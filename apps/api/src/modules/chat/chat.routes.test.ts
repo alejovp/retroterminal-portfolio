@@ -121,7 +121,7 @@ async function setup(
 
   const app = createApp(deps);
   const post = (body: unknown, headers: Record<string, string> = {}) =>
-    app.request('/api/chat', {
+    app.request('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev', ...headers },
       body: JSON.stringify(body),
@@ -421,7 +421,7 @@ describe('chat routes', () => {
 
   test('malformed json', async () => {
     const { app, logs, inputs } = await setup();
-    const res = await app.request('/api/chat', {
+    const res = await app.request('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev' },
       body: '{not json',
@@ -504,7 +504,7 @@ describe('chat routes', () => {
     });
     const client = new AbortController();
     const pending = Promise.resolve(
-      app.request('/api/chat', {
+      app.request('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(valid),
@@ -534,7 +534,7 @@ describe('chat routes', () => {
       ...(await contentDeps()),
       log: (e) => logs.push(e),
     });
-    const res = await app.request('/api/chat', {
+    const res = await app.request('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://site.dev' },
       body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }),

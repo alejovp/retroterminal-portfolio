@@ -50,7 +50,7 @@ Production runs on Cloudflare Pages (web), Render (API) and Neon (Postgres).
 
 1. Install dependencies: `bun install`
 2. Copy `apps/api/.env.example` to `apps/api/.env.local` and fill in the values below.
-3. Copy `apps/web/.env.example` to `apps/web/.env.local`. Leave `VITE_API_URL` empty locally; Vite proxies `/api`.
+3. Copy `apps/web/.env.example` to `apps/web/.env.local`. Leave `VITE_API_URL` empty locally; the web app then calls `/api` and Vite proxies it to the API without the prefix.
 4. Copy `apps/api/knowledge/portfolio.example.md` to `apps/api/knowledge/portfolio.md` and fill it in. This private chatbot knowledge file is gitignored.
 5. Load the sample content once: `bun run db:seed`
 6. Start everything: `bun run dev` (web on http://localhost:3000, API on http://localhost:8080)
@@ -112,7 +112,7 @@ Production runs on Cloudflare Pages (web, `<domain>`), Render (API, `api.<domain
 
 ### 2. Render (API)
 
-1. **New > Blueprint**, connect the repo, branch `main`. `render.yaml` defines `portfolio-api`: a free Docker web service in Frankfurt (Render can't change the region later) with the `/api/health` check and the non-secret env values.
+1. **New > Blueprint**, connect the repo, branch `main`. `render.yaml` defines `portfolio-api`: a free Docker web service in Frankfurt (Render can't change the region later) with the `/health` check and the non-secret env values.
 2. Render asks for the `sync: false` values once, while creating the Blueprint; later, edit them in the service's **Environment** tab:
 
    | Variable | Value |
@@ -129,7 +129,7 @@ Production runs on Cloudflare Pages (web, `<domain>`), Render (API, `api.<domain
    `GITHUB_TOKEN` feeds the Home statistics. The repository is public, so GitHub answers without it, but unauthenticated calls are limited to 60 per hour per IP and Render shares its outbound IPs, so the CODE numbers can drop to `—` and `UNKNOWN`. Use a fine-grained token limited to that one repository with read-only access to Metadata, Contents and Actions; fine-grained tokens expire, so renew it before the expiry date. If the repository is ever made private again, the token becomes required (without it GitHub answers 404).
 
 3. **Environment > Secret Files:** add `portfolio.md` with the contents of `apps/api/knowledge/portfolio.md`; it is mounted at `/etc/secrets/portfolio.md`, which `CHAT_KNOWLEDGE_PATH` points to. Until it exists, startup fails with `CHAT_KNOWLEDGE_PATH does not point to a readable file`.
-4. Check that `https://<service>.onrender.com/api/health` returns `{"ok":true}`. If startup fails, the **Logs** tab names the missing or invalid variable.
+4. Check that `https://<service>.onrender.com/health` returns `{"ok":true}`. If startup fails, the **Logs** tab names the missing or invalid variable.
 5. **Settings > Custom Domains:** add `api.<domain>` and note the CNAME target Render shows.
 
 ### 3. Cloudflare Pages (web)
@@ -162,7 +162,7 @@ The build has no `404.html`, so Pages serves the app for every path and reloadin
 
 ### 5. Check it live
 
-- [ ] `https://api.<domain>/api/health` returns `{"ok":true}`, the site loads and reloading `/projects`, `/about` and `/chat` works.
+- [ ] `https://api.<domain>/health` returns `{"ok":true}`, the site loads and reloading `/projects`, `/about` and `/chat` works.
 - [ ] The chat answers with the real key.
 - [ ] Admin: a wrong password shows `ACCESS_DENIED.`; log in, create, edit and delete a project, edit About, confirm Projects and About show the changes, log out.
 - [ ] The rate limit sees real client IPs: from two devices on different networks, send 11 messages each within a minute; only a device that goes over the limit gets `RATE_LIMIT_EXCEEDED`.

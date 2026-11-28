@@ -12,19 +12,19 @@ const project = {
 };
 
 const login = (ctx: Awaited<ReturnType<typeof setupApp>>, password: unknown, headers = {}) =>
-  ctx.request('/api/admin/login', { method: 'POST', body: { password }, headers });
+  ctx.request('/admin/login', { method: 'POST', body: { password }, headers });
 
 describe('admin session route', () => {
   test('reports unauthenticated without a cookie', async () => {
     const { request } = await setupApp();
-    const res = await request('/api/admin/session');
+    const res = await request('/admin/session');
     expect(await res.json()).toEqual({ authenticated: false });
   });
 
   test('reports authenticated with a valid cookie', async () => {
     const ctx = await setupApp();
     const cookie = await sessionCookie(ctx);
-    const res = await ctx.request('/api/admin/session', { headers: { Cookie: cookie } });
+    const res = await ctx.request('/admin/session', { headers: { Cookie: cookie } });
     expect((await res.json()) as object).toEqual({ authenticated: true });
   });
 });
@@ -42,7 +42,7 @@ describe('password login', () => {
     expect(line).toContain('Max-Age=604800');
     expect(line).not.toContain('Domain');
     expect(line).not.toContain('Secure');
-    const check = await ctx.app.request('/api/admin/session', {
+    const check = await ctx.app.request('/admin/session', {
       headers: { Cookie: ctx.cookieOf(res, 'session')! },
     });
     expect(await check.json()).toEqual({ authenticated: true });
@@ -90,7 +90,7 @@ describe('password login', () => {
   test('login without Origin or with a foreign Origin is 403', async () => {
     const { app } = await setupApp();
     const send = (headers: Record<string, string>) =>
-      app.request('/api/admin/login', {
+      app.request('/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ password: PASSWORD }),
@@ -114,7 +114,7 @@ describe('password login', () => {
 
   test('the old two-step login routes are gone', async () => {
     const { request } = await setupApp();
-    for (const path of ['/api/admin/login/options', '/api/admin/login/verify']) {
+    for (const path of ['/admin/login/options', '/admin/login/verify']) {
       expect((await request(path, { method: 'POST', body: {} })).status).toBe(404);
     }
   });
@@ -136,7 +136,7 @@ describe('auth rate limit and CORS', () => {
 
   test('preflight for PUT allows credentials', async () => {
     const { app } = await setupApp();
-    const res = await app.request('/api/admin/about', {
+    const res = await app.request('/admin/about', {
       method: 'OPTIONS',
       headers: {
         Origin: ORIGIN,
@@ -156,7 +156,7 @@ describe('logging', () => {
     const cookie = await sessionCookie(ctx);
     const ok = await login(ctx, PASSWORD);
     await login(ctx, 'wrong password');
-    await ctx.request('/api/admin/projects', {
+    await ctx.request('/admin/projects', {
       method: 'POST',
       body: project,
       headers: { Cookie: cookie },
@@ -174,7 +174,7 @@ describe('logging', () => {
 describe('origin, limiter scope, CORS and logout cookie', () => {
   test('auth routes require an allowed Origin', async () => {
     const { app } = await setupApp();
-    const paths = ['/api/admin/login', '/api/admin/logout'];
+    const paths = ['/admin/login', '/admin/logout'];
     for (const path of paths) {
       const send = (headers: Record<string, string>) =>
         app.request(path, { method: 'POST', headers });
@@ -199,7 +199,7 @@ describe('origin, limiter scope, CORS and logout cookie', () => {
     }
     expect(statuses.slice(0, 10)).not.toContain(429);
     expect(statuses[10]).toBe(429);
-    for (const path of ['/api/admin/session', '/api/projects']) {
+    for (const path of ['/admin/session', '/projects']) {
       for (let i = 0; i < 12; i++) {
         expect((await request(path, { headers })).status).not.toBe(429);
       }
@@ -208,9 +208,9 @@ describe('origin, limiter scope, CORS and logout cookie', () => {
 
   test('a foreign origin gets no CORS allow-origin header', async () => {
     const { app } = await setupApp();
-    const get = await app.request('/api/projects', { headers: { Origin: 'https://evil.dev' } });
+    const get = await app.request('/projects', { headers: { Origin: 'https://evil.dev' } });
     expect(get.headers.get('access-control-allow-origin')).toBeNull();
-    const pre = await app.request('/api/admin/about', {
+    const pre = await app.request('/admin/about', {
       method: 'OPTIONS',
       headers: {
         Origin: 'https://evil.dev',
@@ -223,7 +223,7 @@ describe('origin, limiter scope, CORS and logout cookie', () => {
 
   test('logout expires the session cookie', async () => {
     const ctx = await setupApp();
-    const res = await ctx.request('/api/admin/logout', {
+    const res = await ctx.request('/admin/logout', {
       method: 'POST',
       headers: { Cookie: await sessionCookie(ctx) },
     });
@@ -238,8 +238,8 @@ describe('admin guards', () => {
     const ctx = await setupApp();
     await login(ctx, PASSWORD);
     const routes = ctx.logs.map((entry) => entry.route);
-    expect(routes).toContain('/api/admin/login');
-    expect(routes).not.toContain('/api/admin/*');
+    expect(routes).toContain('/admin/login');
+    expect(routes).not.toContain('/admin/*');
   });
 
   test('a disabled login counts toward the rate limit and is 404', async () => {

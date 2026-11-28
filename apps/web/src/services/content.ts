@@ -17,7 +17,7 @@ export function createContentClient(opts: { baseUrl: string; fetch?: typeof fetc
   return {
     async wakeApi(signal?: AbortSignal): Promise<void> {
       try {
-        await client.api.health.$get(undefined, { init: { signal } });
+        await client.health.$get(undefined, { init: { signal } });
       } catch (error) {
         if (signal?.aborted) {
           throw error;
@@ -26,12 +26,12 @@ export function createContentClient(opts: { baseUrl: string; fetch?: typeof fetc
     },
 
     async getProjects(signal?: AbortSignal): Promise<Project[]> {
-      const res = await request(() => client.api.projects.$get(undefined, { init: { signal } }));
+      const res = await request(() => client.projects.$get(undefined, { init: { signal } }));
       return parse<Project[]>(res);
     },
 
     async getAbout(signal?: AbortSignal): Promise<AboutData> {
-      const res = await request(() => client.api.about.$get(undefined, { init: { signal } }));
+      const res = await request(() => client.about.$get(undefined, { init: { signal } }));
       return parse<AboutData>(res);
     },
   };

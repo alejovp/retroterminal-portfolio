@@ -25,37 +25,37 @@ export function createAdminClient(opts: { baseUrl: string; fetch?: typeof fetch 
   return {
     async getSession(signal?: AbortSignal): Promise<SessionState> {
       const res = await request(() =>
-        client.api.admin.session.$get(undefined, { init: { credentials: 'include', signal } }),
+        client.admin.session.$get(undefined, { init: { credentials: 'include', signal } }),
       );
       return parse<SessionState>(res);
     },
 
     async loginWithPassword(password: string): Promise<void> {
-      await request(() => client.api.admin.login.$post({ json: { password } }));
+      await request(() => client.admin.login.$post({ json: { password } }));
     },
 
     async logout(): Promise<void> {
-      await request(() => client.api.admin.logout.$post());
+      await request(() => client.admin.logout.$post());
     },
 
     async createProject(input: ProjectInput): Promise<Project> {
-      const res = await request(() => client.api.admin.projects.$post({ json: input }));
+      const res = await request(() => client.admin.projects.$post({ json: input }));
       return parse<Project>(res);
     },
 
     async updateProject(id: string, input: ProjectInput): Promise<Project> {
       const res = await request(() =>
-        client.api.admin.projects[':id'].$put({ param: { id }, json: input }),
+        client.admin.projects[':id'].$put({ param: { id }, json: input }),
       );
       return parse<Project>(res);
     },
 
     async deleteProject(id: string): Promise<void> {
-      await request(() => client.api.admin.projects[':id'].$delete({ param: { id } }));
+      await request(() => client.admin.projects[':id'].$delete({ param: { id } }));
     },
 
     async saveAbout(data: AboutData): Promise<AboutData> {
-      const res = await request(() => client.api.admin.about.$put({ json: data }));
+      const res = await request(() => client.admin.about.$put({ json: data }));
       return parse<AboutData>(res);
     },
   };

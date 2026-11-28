@@ -42,10 +42,10 @@ describe('error classification', () => {
 describe('request logs', () => {
   test('a successful public request is logged without an error tag', async () => {
     const { request, logs } = await setupApp();
-    const res = await request('/api/projects');
+    const res = await request('/projects');
     expect(res.status).toBe(200);
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ route: '/api/projects', status: 200 });
+    expect(logs[0]).toMatchObject({ route: '/projects', status: 200 });
     expect(typeof logs[0]!.latencyMs).toBe('number');
     expect('error' in logs[0]!).toBe(false);
   });
@@ -60,11 +60,11 @@ describe('request logs', () => {
         },
       }),
     });
-    const res = await request('/api/about');
+    const res = await request('/about');
     expect(res.status).toBe(500);
     expect(await res.text()).toBe('Internal Server Error');
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ route: '/api/about', status: 500, error: 'db' });
+    expect(logs[0]).toMatchObject({ route: '/about', status: 500, error: 'db' });
     expect(JSON.stringify(logs)).not.toContain('no_such_table');
   });
 
@@ -77,10 +77,10 @@ describe('request logs', () => {
         },
       }),
     });
-    const res = await request('/api/projects');
+    const res = await request('/projects');
     expect(res.status).toBe(500);
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ route: '/api/projects', status: 500, error: 'internal' });
+    expect(logs[0]).toMatchObject({ route: '/projects', status: 500, error: 'internal' });
     expect(JSON.stringify(logs)).not.toContain('SECRET_DETAIL');
   });
 
@@ -90,10 +90,10 @@ describe('request logs', () => {
     sessions.isValid = async () => {
       throw dbError;
     };
-    const res = await request('/api/admin/session', { headers: { Cookie: 'session=x' } });
+    const res = await request('/admin/session', { headers: { Cookie: 'session=x' } });
     expect(res.status).toBe(500);
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({ route: '/api/admin/session', status: 500, error: 'db' });
+    expect(logs[0]).toMatchObject({ route: '/admin/session', status: 500, error: 'db' });
   });
 });
 

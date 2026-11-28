@@ -59,12 +59,12 @@ const caught = async (p: Promise<unknown>) => {
 describe('credentials', () => {
   test('every admin call includes credentials', async () => {
     const { fn, calls } = routedFetch({
-      'GET /api/admin/session': { status: 200, body: { authenticated: true } },
-      'POST /api/admin/logout': { status: 204 },
-      'POST /api/admin/projects': { status: 201, body: project },
-      'PUT /api/admin/projects/p1': { status: 200, body: project },
-      'DELETE /api/admin/projects/p1': { status: 204 },
-      'PUT /api/admin/about': { status: 200, body: { bio: [], skills: [] } },
+      'GET /admin/session': { status: 200, body: { authenticated: true } },
+      'POST /admin/logout': { status: 204 },
+      'POST /admin/projects': { status: 201, body: project },
+      'PUT /admin/projects/p1': { status: 200, body: project },
+      'DELETE /admin/projects/p1': { status: 204 },
+      'PUT /admin/about': { status: 200, body: { bio: [], skills: [] } },
     });
     const client = createAdminClient({ baseUrl: 'http://test', fetch: fn });
     await client.getSession();
@@ -83,12 +83,12 @@ describe('credentials', () => {
 describe('loginWithPassword', () => {
   test('posts the password as JSON with credentials included', async () => {
     const { fn, calls } = routedFetch({
-      'POST /api/admin/login': { status: 200, body: { ok: true } },
+      'POST /admin/login': { status: 200, body: { ok: true } },
     });
     const client = createAdminClient({ baseUrl: 'http://test', fetch: fn });
     await client.loginWithPassword('correct horse battery');
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe('/api/admin/login');
+    expect(calls[0]!.url).toBe('/admin/login');
     expect(calls[0]!.method).toBe('POST');
     expect(calls[0]!.credentials).toBe('include');
     expect(JSON.parse(calls[0]!.body)).toEqual({ password: 'correct horse battery' });
@@ -96,7 +96,7 @@ describe('loginWithPassword', () => {
 
   test('401 maps to UNAUTHORIZED', async () => {
     const { fn } = routedFetch({
-      'POST /api/admin/login': { status: 401, body: { error: 'UNAUTHORIZED' } },
+      'POST /admin/login': { status: 401, body: { error: 'UNAUTHORIZED' } },
     });
     const client = createAdminClient({ baseUrl: 'http://test', fetch: fn });
     const err = await caught(client.loginWithPassword('wrong password'));
@@ -114,7 +114,7 @@ describe('loginWithPassword', () => {
 
   test('429 maps to RATE_LIMITED', async () => {
     const { fn } = routedFetch({
-      'POST /api/admin/login': { status: 429, body: { error: 'RATE_LIMITED' } },
+      'POST /admin/login': { status: 429, body: { error: 'RATE_LIMITED' } },
     });
     const client = createAdminClient({ baseUrl: 'http://test', fetch: fn });
     const err = await caught(client.loginWithPassword('any password'));
@@ -125,7 +125,7 @@ describe('loginWithPassword', () => {
 describe('errors', () => {
   test('401 on updateProject becomes UNAUTHORIZED', async () => {
     const { fn } = routedFetch({
-      'PUT /api/admin/projects/p1': { status: 401, body: { error: 'UNAUTHORIZED' } },
+      'PUT /admin/projects/p1': { status: 401, body: { error: 'UNAUTHORIZED' } },
     });
     const client = createAdminClient({ baseUrl: 'http://test', fetch: fn });
     const err = await caught(client.updateProject('p1', input));

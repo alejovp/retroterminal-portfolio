@@ -66,9 +66,9 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
 
   return {
     async *stream(history: ChatMessage[], signal: AbortSignal): AsyncIterable<ChatReplyEvent> {
-      let res: Awaited<ReturnType<typeof client.api.chat.$post>>;
+      let res: Awaited<ReturnType<typeof client.chat.$post>>;
       try {
-        res = await client.api.chat.$post(
+        res = await client.chat.$post(
           { json: { messages: toApiMessages(history) } },
           { headers: { Accept: 'text/event-stream' }, init: { signal } },
         );
@@ -142,7 +142,7 @@ let defaultClient: ReturnType<typeof createChatClient> | undefined;
 function getDefaultClient() {
   if (!defaultClient) {
     defaultClient = createChatClient({
-      baseUrl: import.meta.env.VITE_API_URL || window.location.origin,
+      baseUrl: import.meta.env.VITE_API_URL || `${window.location.origin}/api`,
     });
   }
   return defaultClient;

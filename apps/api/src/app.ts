@@ -62,7 +62,7 @@ export function createApp(deps: AppDeps) {
 
     deps.chatEvents.record(details).catch(function logChatEventFailure() {
       log?.({
-        route: '/api/chat',
+        route: '/chat',
         status: 200,
         latencyMs: now() - startedAt,
         event: 'chat_event_failed',
@@ -75,7 +75,7 @@ export function createApp(deps: AppDeps) {
     github: deps.github,
     now,
     onGithubFailure: function logGithubFailure(reason) {
-      log?.({ route: '/api/stats', status: 200, latencyMs: 0, event: 'github_failed', reason });
+      log?.({ route: '/stats', status: 200, latencyMs: 0, event: 'github_failed', reason });
     },
   });
 
@@ -93,7 +93,7 @@ export function createApp(deps: AppDeps) {
 
   return new Hono()
     .use(
-      '/api/*',
+      '*',
       cors({
         origin: allowedOrigins,
         allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -101,18 +101,18 @@ export function createApp(deps: AppDeps) {
         allowHeaders: ['Content-Type'],
       }),
     )
-    .get('/api/health', (c) => c.json({ ok: true }))
-    .route('/api', createContentRoutes(contentService, contentRoutesOptions))
-    .route('/api', createStatsRoutes(statsService, statsRoutesOptions))
+    .get('/health', (c) => c.json({ ok: true }))
+    .route('/', createContentRoutes(contentService, contentRoutesOptions))
+    .route('/', createStatsRoutes(statsService, statsRoutesOptions))
     .use(
-      '/api/admin/*',
+      '/admin/*',
       createRequestLogger(log, now),
       requireSameOrigin(allowedOrigins),
       limitBodySize,
       requireJson,
     )
     .route(
-      '/api/admin',
+      '/admin',
       createAuthRoutes({
         authService,
         authLimiter: deps.authLimiter,
@@ -120,7 +120,7 @@ export function createApp(deps: AppDeps) {
       }),
     )
     .route(
-      '/api/admin',
+      '/admin',
       createContentAdminRoutes({
         contentService,
         authService,
@@ -128,7 +128,7 @@ export function createApp(deps: AppDeps) {
       }),
     )
     .route(
-      '/api',
+      '/',
       createChatRoutes({
         chatService,
         limiter: deps.limiter,
