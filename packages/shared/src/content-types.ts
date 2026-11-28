@@ -4,6 +4,7 @@ export type Project = {
   description: string;
   tags: string[];
   link: string | null;
+  siteLink: string | null;
   year: string;
   sortOrder: number;
 };

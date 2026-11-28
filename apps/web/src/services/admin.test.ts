@@ -10,6 +10,7 @@ const project = {
   description: 'D',
   tags: [],
   link: null,
+  siteLink: null,
   year: '2024',
   sortOrder: 0,
 };
@@ -18,6 +19,7 @@ const input = {
   description: 'D',
   tags: [],
   link: null,
+  siteLink: null,
   year: '2024',
   sortOrder: 0,
 };

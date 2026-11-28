@@ -50,6 +50,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
       year: new Date().getFullYear().toString(),
       tags: [],
       link: null,
+      siteLink: null,
       sortOrder: 0,
     });
   };
@@ -66,6 +67,7 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
       year: editForm.year ?? '',
       tags: parseTags(tagsText),
       link: editForm.link?.trim() ? editForm.link.trim() : null,
+      siteLink: editForm.siteLink?.trim() ? editForm.siteLink.trim() : null,
       sortOrder: Math.trunc(Number(orderText)) || 0,
     };
 
@@ -138,8 +140,15 @@ export const ProjectsManager: React.FC<ManagerProps> = ({ onStatus, guard }) => 
             onChange={(e) => setTagsText(e.target.value)}
           />
           <TextField
+            id="project-site-link"
+            label="SITE URL"
+            hint="https://…, optional"
+            value={editForm.siteLink || ''}
+            onChange={(e) => setEditForm({ ...editForm, siteLink: e.target.value })}
+          />
+          <TextField
             id="project-link"
-            label="LINK URL"
+            label="SOURCE URL"
             hint="https://…, optional"
             value={editForm.link || ''}
             onChange={(e) => setEditForm({ ...editForm, link: e.target.value })}

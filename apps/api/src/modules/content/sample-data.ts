@@ -7,6 +7,7 @@ export const SAMPLE_PROJECTS: ProjectInput[] = [
     tags: ['React', 'Three.js', 'TensorFlow.js'],
     year: '2023',
     link: null,
+    siteLink: null,
     sortOrder: 0,
   },
   {
@@ -15,6 +16,7 @@ export const SAMPLE_PROJECTS: ProjectInput[] = [
     tags: ['WebSocket', 'D3.js', 'Node.js'],
     year: '2022',
     link: null,
+    siteLink: null,
     sortOrder: 1,
   },
   {
@@ -23,6 +25,7 @@ export const SAMPLE_PROJECTS: ProjectInput[] = [
     tags: ['CSS3', 'React', 'TypeScript'],
     year: '2024',
     link: null,
+    siteLink: null,
     sortOrder: 2,
   },
 ];

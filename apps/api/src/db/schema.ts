@@ -10,6 +10,7 @@ export const projects = pgTable('projects', {
     .notNull()
     .default(sql`'{}'::text[]`),
   link: text('link'),
+  siteLink: text('site_link'),
   year: text('year').notNull(),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

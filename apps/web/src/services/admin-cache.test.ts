@@ -19,6 +19,7 @@ const project = (id: string): Project => ({
   description: 'd',
   tags: [],
   link: null,
+  siteLink: null,
   year: '2026',
   sortOrder: 0,
 });

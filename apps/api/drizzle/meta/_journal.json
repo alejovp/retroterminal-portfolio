@@ -29,6 +29,13 @@
       "when": 1794853586378,
       "tag": "0003_low_micromacro",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795882757874,
+      "tag": "0004_easy_joystick",
+      "breakpoints": true
     }
   ]
 }

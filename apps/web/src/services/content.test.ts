@@ -34,7 +34,16 @@ const caught = async (p: Promise<unknown>) => {
 describe('getProjects', () => {
   test('returns parsed JSON', async () => {
     const projects = [
-      { id: 'a', title: 'T', description: 'D', tags: [], link: null, year: '2024', sortOrder: 0 },
+      {
+        id: 'a',
+        title: 'T',
+        description: 'D',
+        tags: [],
+        link: null,
+        siteLink: null,
+        year: '2024',
+        sortOrder: 0,
+      },
     ];
     const { fn, calls } = jsonFetch(200, projects);
     const client = createContentClient({ baseUrl: 'http://test', fetch: fn });

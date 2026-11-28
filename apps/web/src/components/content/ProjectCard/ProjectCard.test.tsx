@@ -10,6 +10,7 @@ const project: Project = {
   year: '2026',
   tags: ['React', 'Three.js'],
   link: 'https://example.com/source',
+  siteLink: 'https://example.com',
   sortOrder: 0,
 };
 
@@ -24,19 +25,30 @@ describe('ProjectCard', () => {
     expect(screen.getByText('ID: 2026-a1b2c3d4')).toBeInTheDocument();
   });
 
-  test('links to the source when there is a link', () => {
+  test('links to the live site and the source when both are set', () => {
     render(<ProjectCard project={project} />);
 
+    expect(screen.getByRole('link', { name: /LAUNCH_SITE/ })).toHaveAttribute(
+      'href',
+      'https://example.com',
+    );
     expect(screen.getByRole('link', { name: /ACCESS_SOURCE/ })).toHaveAttribute(
       'href',
       'https://example.com/source',
     );
   });
 
-  test('shows a disabled source line when there is no link', () => {
+  test('shows only the link that is set', () => {
     render(<ProjectCard project={{ ...project, link: null }} />);
 
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /LAUNCH_SITE/ })).toBeInTheDocument();
+  });
+
+  test('shows no link buttons when neither link is set', () => {
+    render(<ProjectCard project={{ ...project, link: null, siteLink: null }} />);
+
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText(/ACCESS_SOURCE/)).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

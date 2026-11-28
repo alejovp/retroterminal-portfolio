@@ -20,6 +20,7 @@ const project: Project = {
   year: '2025',
   tags: ['React', 'Three.js'],
   link: null,
+  siteLink: null,
   sortOrder: 3,
 };
 
@@ -94,6 +95,7 @@ describe('ProjectsManager', () => {
       year: '2025',
       tags: ['React', 'Three.js'],
       link: null,
+      siteLink: null,
       sortOrder: 3,
     });
     expect(onStatus).toHaveBeenCalledWith('PROJECT_WRITTEN_TO_DISK');
@@ -111,7 +113,8 @@ describe('ProjectsManager', () => {
     await user.type(screen.getByLabelText('YEAR'), '2026');
     await user.type(screen.getByLabelText('DESCRIPTION'), 'Fresh.');
     await user.type(screen.getByLabelText(/TAGS/), 'Bun, Hono');
-    await user.type(screen.getByLabelText(/LINK URL/), ' https://example.com ');
+    await user.type(screen.getByLabelText(/SITE URL/), ' https://example.com ');
+    await user.type(screen.getByLabelText(/SOURCE URL/), 'https://example.com/source');
     await user.click(screen.getByRole('button', { name: 'SAVE_CHANGES' }));
 
     const post = calls.find((call) => call.method === 'POST');
@@ -121,7 +124,8 @@ describe('ProjectsManager', () => {
       description: 'Fresh.',
       year: '2026',
       tags: ['Bun', 'Hono'],
-      link: 'https://example.com',
+      link: 'https://example.com/source',
+      siteLink: 'https://example.com',
       sortOrder: 0,
     });
     expect(onStatus).toHaveBeenCalledWith('PROJECT_WRITTEN_TO_DISK');

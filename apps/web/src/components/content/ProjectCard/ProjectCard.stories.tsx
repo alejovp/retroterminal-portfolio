@@ -11,7 +11,8 @@ const meta = {
       description:
         'A CRT-styled portfolio with a canvas-drawn grid background and a terminal chatbot.',
       tags: ['React', 'Canvas', 'Bun'],
-      link: 'https://example.com',
+      link: 'https://example.com/source',
+      siteLink: 'https://example.com',
       year: '2026',
       sortOrder: 0,
     },
@@ -29,10 +30,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const WithLink: Story = {};
+export const WithLinks: Story = {};
 
-export const WithoutLink: Story = {
+export const SourceOnly: Story = {
   args: {
-    project: { ...meta.args.project, link: null },
+    project: { ...meta.args.project, siteLink: null },
+  },
+};
+
+export const WithoutLinks: Story = {
+  args: {
+    project: { ...meta.args.project, link: null, siteLink: null },
   },
 };
