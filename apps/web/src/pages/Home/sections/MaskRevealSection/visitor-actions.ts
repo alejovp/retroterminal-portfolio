@@ -2,7 +2,7 @@ export interface VisitorAction {
   number: string;
   title: string;
   description: string;
-  link?: { label: string; to: '/about' | '/chat' };
+  link: { label: string; to: '/projects' | '/about' | '/chat' };
 }
 
 export const visitorActions: VisitorAction[] = [
@@ -15,14 +15,15 @@ export const visitorActions: VisitorAction[] = [
   },
   {
     number: '02',
-    title: 'USE_THE_MACHINE',
-    description:
-      'This site is a working retro computer. Press PWR to switch the monitor off, hit RESET to reboot, or on a wide screen eject the floppy to drop into DOS.',
+    title: 'BROWSE_PROJECTS',
+    description: 'Selected work, what each project solved and links to the source.',
+    link: { label: 'OPEN_PROJECTS', to: '/projects' },
   },
   {
     number: '03',
     title: 'READ_ME',
-    description: 'My background, how I work and the skills I bring to a team.',
+    description:
+      'Who I am and how I work, plus a guide to this retro computer: what it is and how to use it.',
     link: { label: 'OPEN_README', to: '/about' },
   },
 ];
