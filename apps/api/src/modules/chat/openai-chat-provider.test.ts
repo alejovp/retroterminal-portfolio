@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type OpenAI from 'openai';
-import type { ChatStreamPart } from './chat-provider';
+import OpenAI from 'openai';
+import { ChatQuotaExceededError, type ChatStreamPart } from './chat-provider';
 import { createOpenAIProvider } from './openai-chat-provider';
 
 type Call = { body: any; options: any };
@@ -203,5 +203,45 @@ describe('createOpenAIProvider', () => {
     await expect(
       collect(provider.stream({ system: 'S', messages: [] }, new AbortController().signal)),
     ).rejects.toThrow('boom');
+  });
+
+  test('turns a rate limit with a reset time into a quota error', async () => {
+    const rateLimit = new OpenAI.RateLimitError(
+      429,
+      {
+        message: 'Rate limit exceeded: free-models-per-day.',
+        code: 429,
+        metadata: { headers: { 'X-RateLimit-Reset': '1795910400000' } },
+      },
+      undefined,
+      new Headers(),
+    );
+    const { client } = fakeClient([], rateLimit);
+    const provider = createOpenAIProvider({ ...base, client });
+
+    const failure = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
+    ).catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ChatQuotaExceededError);
+    expect((failure as ChatQuotaExceededError).resetsAt).toBe(1795910400000);
+  });
+
+  test('turns a rate limit without a reset time into a quota error', async () => {
+    const rateLimit = new OpenAI.RateLimitError(
+      429,
+      { message: 'Rate limited upstream' },
+      undefined,
+      new Headers(),
+    );
+    const { client } = fakeClient([], rateLimit);
+    const provider = createOpenAIProvider({ ...base, client });
+
+    const failure = await collect(
+      provider.stream({ system: 'S', messages: [] }, new AbortController().signal),
+    ).catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ChatQuotaExceededError);
+    expect((failure as ChatQuotaExceededError).resetsAt).toBeUndefined();
   });
 });

@@ -17,7 +17,8 @@ export type ChatReplyDetails = {
 export type ChatStreamEvent =
   | { type: 'delta'; text: string }
   | ({ type: 'done' } & ChatReplyDetails)
-  | { type: 'error'; error: 'UPSTREAM_ERROR' };
+  | { type: 'error'; error: 'UPSTREAM_ERROR' }
+  | { type: 'error'; error: 'QUOTA_EXCEEDED'; resetsAt?: number };
 
 export const CHAT_STREAM_PING = ': ping\n\n';
 
@@ -72,6 +73,16 @@ function buildEvent(type: string, data: unknown): ChatStreamEvent | null {
   }
 
   if (type === 'error') {
+    if (data.error === 'QUOTA_EXCEEDED') {
+      const event: ChatStreamEvent = { type: 'error', error: 'QUOTA_EXCEEDED' };
+
+      if (isCount(data.resetsAt)) {
+        event.resetsAt = data.resetsAt;
+      }
+
+      return event;
+    }
+
     if (data.error !== 'UPSTREAM_ERROR') {
       return null;
     }

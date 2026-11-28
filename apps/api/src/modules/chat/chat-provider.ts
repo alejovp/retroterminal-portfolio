@@ -13,3 +13,13 @@ export interface ChatProvider {
     signal: AbortSignal,
   ): AsyncIterable<ChatStreamPart>;
 }
+
+export class ChatQuotaExceededError extends Error {
+  readonly resetsAt: number | undefined;
+
+  constructor(resetsAt: number | undefined) {
+    super('QUOTA_EXCEEDED');
+    this.name = 'ChatQuotaExceededError';
+    this.resetsAt = resetsAt;
+  }
+}

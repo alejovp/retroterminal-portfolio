@@ -32,6 +32,19 @@ function bubbleStyleFor(role: ChatMessageData['role']): BubbleStyle {
   return { align: 'left', color: 'green', sender: 'SYS_99' };
 }
 
+function quotaReachedLine(resetsAt: number | undefined): string {
+  if (resetsAt === undefined) {
+    return 'ERR: DAILY_QUOTA_REACHED. PLEASE COME BACK LATER.';
+  }
+
+  const resetTime = new Date(resetsAt).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return `ERR: DAILY_QUOTA_REACHED. SYSTEM_99 RETURNS AT ${resetTime}. PLEASE COME BACK THEN.`;
+}
+
 export const TerminalChat: React.FC = () => {
   const [messages, setMessages] = useChatMessages();
   const greetingNotShownYet = useGreetingNotShownYet();
@@ -144,6 +157,8 @@ export const TerminalChat: React.FC = () => {
         text = 'ERR: INPUT_REJECTED.';
       } else if (error instanceof ChatError && error.code === 'RATE_LIMITED') {
         text = 'ERR: RATE_LIMIT_EXCEEDED. TRY AGAIN SHORTLY.';
+      } else if (error instanceof ChatError && error.code === 'QUOTA_EXCEEDED') {
+        text = quotaReachedLine(error.resetsAt);
       } else if (received) {
         text = 'ERR: CONNECTION_LOST.';
       }

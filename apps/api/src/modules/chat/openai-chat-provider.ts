@@ -2,7 +2,7 @@ import OpenAI from 'openai';
 import type { CompletionUsage } from 'openai/resources/completions';
 import type { ChatCompletionCreateParamsStreaming } from 'openai/resources/chat/completions';
 import type { ChatFinishReason, ChatReplyUsage } from '@portfolio/shared/chat-stream';
-import type { ChatProvider } from './chat-provider';
+import { ChatQuotaExceededError, type ChatProvider } from './chat-provider';
 
 type StreamingBody = ChatCompletionCreateParamsStreaming & { reasoning?: { effort: string } };
 
@@ -46,6 +46,26 @@ function toReplyUsage(providerUsage: CompletionUsage): ChatReplyUsage {
   return usage;
 }
 
+function readQuotaResetTime(rateLimit: InstanceType<typeof OpenAI.APIError>): number | undefined {
+  const body = rateLimit.error as { metadata?: { headers?: Record<string, unknown> } } | undefined;
+  const resetHeader = body?.metadata?.headers?.['X-RateLimit-Reset'];
+  const resetsAt = Number(resetHeader);
+
+  if (typeof resetHeader !== 'string' || !Number.isFinite(resetsAt) || resetsAt <= 0) {
+    return undefined;
+  }
+
+  return resetsAt;
+}
+
+function toQuotaErrorIfRateLimited(error: unknown): unknown {
+  if (error instanceof OpenAI.APIError && error.status === 429) {
+    return new ChatQuotaExceededError(readQuotaResetTime(error));
+  }
+
+  return error;
+}
+
 export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvider {
   const client = options.client ?? new OpenAI({ baseURL: options.baseURL, apiKey: options.apiKey });
 
@@ -67,7 +87,14 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): ChatProvid
         body.reasoning = { effort: options.reasoningEffort };
       }
 
-      const completion = await client.chat.completions.create(body, { signal });
+      let completion;
+
+      try {
+        completion = await client.chat.completions.create(body, { signal });
+      } catch (error) {
+        throw toQuotaErrorIfRateLimited(error);
+      }
+
       let reportedModel = false;
 
       for await (const chunk of completion) {

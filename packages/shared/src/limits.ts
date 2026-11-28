@@ -3,7 +3,12 @@ export const MAX_MESSAGES = 20;
 export const MAX_USER_CHARS = 500;
 export const MAX_ASSISTANT_CHARS = 2000;
 
-export const CHAT_ERROR_CODES = ['INVALID_INPUT', 'RATE_LIMITED', 'UPSTREAM_ERROR'] as const;
+export const CHAT_ERROR_CODES = [
+  'INVALID_INPUT',
+  'RATE_LIMITED',
+  'QUOTA_EXCEEDED',
+  'UPSTREAM_ERROR',
+] as const;
 
 export const API_ERROR_CODES = [
   ...CHAT_ERROR_CODES,
