@@ -3,7 +3,7 @@
 Project memory across sessions. Maximum ~50 lines: summarize or remove anything that no
 longer adds value.
 
-_Last updated: 2026-11-19_
+_Last updated: 2026-11-28_
 
 ## Status
 
@@ -28,13 +28,15 @@ _Last updated: 2026-11-19_
 
 - Deployed 2026-11-12: site, API health, TLS and CORS checked live. Neon `main` was seeded with sample content; the real About/projects exist only in Neon `dev` so far (`sample-data.ts` stays placeholder on purpose)
 - Next: replace the sample content through Admin, check admin and chat live, run the two-network rate-limit test
+- Going public (2026-11-28): a from-scratch README run works (any Postgres, e.g. Docker; see PR #34) and a full-history scan found no live secrets and no real domain (only the dead Firebase key in `db9953a`); still the owner's call: every past commit carries their personal author email, so switch to the GitHub no-reply address or accept it. Until the repo is public, GitHub answers 404 and the Home CODE numbers need `GITHUB_TOKEN`
 - Roadmap:
+  - README page (no spec): merged in PR #33 on 2026-11-28; `/about` is titled `> README` (owner intro, the 80s-computer-meets-AI idea, how to play; the bio text is pasted through Admin) and shows a `DOS_COMMANDS` box from `dosCommandGuide` in `services/dos-shell.ts` instead of SKILL_MATRIX (skills still feed Home's rows); Home's tagline says "My homepage"
   - full view (2026-11-19, no spec): a corner icon in the status bar on every page hides the monitor and PC chassis and the curved glass, keeping the CRT screen at the monitor's max width; saved in `localStorage`. The owner rejected a settings menu and icons for both switches: SCROLL_FX stays text
   - spec 005 (API modules, no behaviour change): merged in PR #9 on 2026-11-13
   - spec 007 (shared UI kit, modals and Storybook): merged in PR #8 on 2026-11-13
   - spec 008 (Home scroll story): implemented 2026-11-14, revision 2 on 2026-11-15 (PWR button powers the screen off/on with a CRT animation, BIOS boot screen on page load that covers the API wake-up with a 4 s cap, glitch-and-wipe hero (jolt, then a scan line erases it)); six sections (hero, word-by-word statement, sliding skill rows, WHAT_YOU_CAN_DO, system statistics, staggered call to action) with native CSS scroll-driven animations inside the monitor screen. An earlier Three.js system-map attempt was rejected
   - spec 013 (PC case with the portfolio floppy): implemented 2026-11-18; on windows of at least 1440x760 a PC case stands right of the monitor (`Chassis` parent owns the machine state), eject the disk for a DOS screen (`DosPrompt`, `services/dos-shell.ts`), insert it and run `A:` then `PORTFOLIO` to boot back; the monitor's PWR never reboots the computer
-  - spec 014 (working PWR and RESET on the PC case): implemented 2026-11-19 on `feat/pc-power`; the computer has its own power (`computer` in `machine-state.ts`), separate from the monitor's; case PWR off shows `NO SIGNAL` with the page still mounted, PWR on and RESET replay the warm `BootScreen` and land on the portfolio (disk in) or DOS (disk out); the green lamp follows the computer
+  - spec 014 (working PWR and RESET on the PC case): merged in PR #32 on 2026-11-19; the computer has its own power (`computer` in `machine-state.ts`), separate from the monitor's; case PWR off shows `NO SIGNAL` with the page still mounted, PWR on and RESET replay the warm `BootScreen` and land on the portfolio (disk in) or DOS (disk out); the green lamp follows the computer
   - spec 012 (canvas grid background): merged in PR #22 on 2026-11-17 (with `bun run analyze`, a bundle treemap from `rollup-plugin-visualizer`); the curved amber grid behind the screen is drawn on a 2D canvas (`services/curved-grid.ts`, `components/shared/CurvedGrid`) with a pointer tilt that now works and stops redrawing once still; `three`, `@react-three/fiber` and `@react-three/drei` removed (about 845 KB)
   - spec 011 (memory readout): merged in PR #21 on 2026-11-17; the status bar's `MEM:` label shows the decoded bytes the site has loaded in this visit (Resource Timing, `services/loaded-bytes.ts`) instead of the fixed `64KB`
   - spec 010 (Home system statistics): merged in PR #18 on 2026-11-17 (sections reorganized into `pages/Home/sections/` in PR #19) and verified in production; `SYSTEM_STATISTICS` replaces `SELECTED_WORK` on Home (live chat and GitHub numbers from `GET /api/stats`, build facts baked in by Vite, shared `TabPanel`)
