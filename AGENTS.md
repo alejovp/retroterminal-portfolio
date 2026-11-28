@@ -18,7 +18,6 @@ Use **Bun** for everything (no npm/yarn/pnpm, no `package-lock.json`). Run from 
 | Install deps | `bun install` |
 | Dev servers (web on 3000, API on 8080; Vite proxies `/api`) | `bun run dev` |
 | Production build (web) | `bun run build` |
-| Cloudflare Pages build (web app plus the static Storybook in `apps/web/dist/storybook`) | `bun run build:pages` |
 | Bundle treemap (web build with module sizes, opens `apps/web/stats.html`, gitignored) | `bun run analyze` |
 | Typecheck all workspaces | `bun run typecheck` |
 | Lint all workspaces | `bun run lint` |

@@ -15,7 +15,6 @@
   "scripts": {
     "dev": "bun run --parallel --filter '*' dev",
     "build": "bun --filter @portfolio/web build",
-    "build:pages": "bun run build && bun run --cwd apps/web build-storybook -o dist/storybook",
     "analyze": "bun --filter @portfolio/web analyze",
     "typecheck": "bun --filter '*' typecheck",
     "test": "bun --filter '*' test",
