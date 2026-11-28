@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   answerDriveNotReady,
+  dosCommandGuide,
   dosCommandMaxLength,
   dosErrorLines,
   dosPromptText,
@@ -137,5 +138,15 @@ describe('answerDriveNotReady', () => {
   test('ignores other keys', () => {
     expect(answerDriveNotReady(waiting, 'Enter', true)).toBeNull();
     expect(answerDriveNotReady(waiting, 'x', true)).toBeNull();
+  });
+});
+
+describe('dosCommandGuide', () => {
+  test('lists only commands the shell understands', () => {
+    const guideCommands = dosCommandGuide.flatMap((entry) => entry.command.split(' / '));
+
+    for (const command of guideCommands) {
+      expect(runDosCommand(onA, command, true).lines).not.toEqual(['Bad command or file name']);
+    }
   });
 });
