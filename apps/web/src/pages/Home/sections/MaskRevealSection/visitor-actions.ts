@@ -23,7 +23,7 @@ export const visitorActions: VisitorAction[] = [
     number: '03',
     title: 'READ_ME',
     description:
-      'Who I am and how I work, plus a guide to this retro computer: what it is and how to use it.',
+      'Who I am, why an 80s computer meets the AI era here, and how to play with it, DOS commands included.',
     link: { label: 'OPEN_README', to: '/about' },
   },
 ];
