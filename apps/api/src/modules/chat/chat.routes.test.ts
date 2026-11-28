@@ -6,7 +6,7 @@ import {
 } from '@portfolio/shared/chat-stream';
 import { createApp, type AppDeps, type LogEntry } from '../../app';
 import { createRateLimiter } from '../../shared/rate-limit/rate-limiter';
-import type { ChatProvider, ChatStreamPart } from './chat-provider';
+import { ChatQuotaExceededError, type ChatProvider, type ChatStreamPart } from './chat-provider';
 import { createSessionRepository } from '../auth/session.repository';
 import { createContentRepository } from '../content/content.repository';
 import { createTestDb } from '../../db/test-db';
@@ -376,6 +376,29 @@ describe('chat routes', () => {
     expect(logs.length).toBe(1);
     expect(logs[0]!.status).toBe(502);
     expect('empty' in logs[0]!).toBe(false);
+  });
+
+  test('a used-up provider quota sends a quota error with its reset time', async () => {
+    const { post, logs } = await setup(async function* () {
+      yield* [];
+      throw new ChatQuotaExceededError(1795910400000);
+    });
+    const res = await post(valid);
+    expect(res.status).toBe(200);
+    expect(parseEvents(await res.text())).toEqual([
+      { type: 'error', error: 'QUOTA_EXCEEDED', resetsAt: 1795910400000 },
+    ]);
+    expect(logs.length).toBe(1);
+    expect(logs[0]!.status).toBe(429);
+  });
+
+  test('a used-up provider quota without a reset time leaves it out', async () => {
+    const { post } = await setup(async function* () {
+      yield* [];
+      throw new ChatQuotaExceededError(undefined);
+    });
+    const res = await post(valid);
+    expect(parseEvents(await res.text())).toEqual([{ type: 'error', error: 'QUOTA_EXCEEDED' }]);
   });
 
   test('a failure after text sends an error event and closes normally', async () => {

@@ -15,9 +15,15 @@ const minimalDone: ChatStreamEvent = {
 };
 const delta: ChatStreamEvent = { type: 'delta', text: 'Hello\nworld' };
 const failure: ChatStreamEvent = { type: 'error', error: 'UPSTREAM_ERROR' };
+const quotaWithReset: ChatStreamEvent = {
+  type: 'error',
+  error: 'QUOTA_EXCEEDED',
+  resetsAt: 1795910400000,
+};
+const quotaWithoutReset: ChatStreamEvent = { type: 'error', error: 'QUOTA_EXCEEDED' };
 
 test('encodes and parses every event', () => {
-  for (const event of [delta, fullDone, minimalDone, failure]) {
+  for (const event of [delta, fullDone, minimalDone, failure, quotaWithReset, quotaWithoutReset]) {
     const parser = createChatEventParser();
 
     expect(parser.push(encodeChatEvent(event))).toEqual([event]);
@@ -61,4 +67,12 @@ test('end flushes a final event without a trailing blank line', () => {
 
   expect(parser.push('event: delta\ndata: {"text":"tail"}\n')).toEqual([]);
   expect(parser.end()).toEqual([{ type: 'delta', text: 'tail' }]);
+});
+
+test('drops a quota reset time that is not a number', () => {
+  const parser = createChatEventParser();
+
+  expect(
+    parser.push('event: error\ndata: {"error":"QUOTA_EXCEEDED","resetsAt":"soon"}\n\n'),
+  ).toEqual([{ type: 'error', error: 'QUOTA_EXCEEDED' }]);
 });

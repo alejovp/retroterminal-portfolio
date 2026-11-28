@@ -314,6 +314,31 @@ describe('TerminalChat', () => {
     ).toBeInTheDocument();
   });
 
+  test('invites the visitor back at the reset time when the daily quota is used up', async () => {
+    const resetsAt = 1795910400000;
+    const resetTime = new Date(resetsAt).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    stubFetch(() => sseResponse([{ type: 'error', error: 'QUOTA_EXCEEDED', resetsAt }]));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+
+    expect(await screen.findByText(/^ERR: DAILY_QUOTA_REACHED\./)).toHaveTextContent(resetTime);
+  });
+
+  test('invites the visitor back later when the quota reset time is unknown', async () => {
+    stubFetch(() => sseResponse([{ type: 'error', error: 'QUOTA_EXCEEDED' }]));
+    const { user } = render(<TerminalChat />);
+
+    await user.type(input(), 'hello{Enter}');
+
+    expect(await screen.findByText(/^ERR: DAILY_QUOTA_REACHED\./)).toHaveTextContent(
+      'COME BACK LATER',
+    );
+  });
+
   test('shows the rejected input line for invalid input', async () => {
     stubFetch(() => jsonResponse({ error: 'INVALID_INPUT' }, 400));
     const { user } = render(<TerminalChat />);

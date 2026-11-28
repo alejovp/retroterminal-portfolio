@@ -6,12 +6,12 @@ import {
   type ChatReplyUsage,
   type ChatStreamEvent,
 } from '@portfolio/shared/chat-stream';
-import type { ChatStreamPart } from './chat-provider';
+import { ChatQuotaExceededError, type ChatStreamPart } from './chat-provider';
 
 export const CHAT_HEARTBEAT_MS = 10_000;
 
 export type ChatStreamOutcome = {
-  status: 200 | 502;
+  status: 200 | 429 | 502;
   sentText: boolean;
   usage?: ChatReplyUsage;
   finishReason?: ChatFinishReason;
@@ -37,6 +37,16 @@ function waitAtMost<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIME
   });
 
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function quotaExceededEvent(quotaError: ChatQuotaExceededError): ChatStreamEvent {
+  const event: ChatStreamEvent = { type: 'error', error: 'QUOTA_EXCEEDED' };
+
+  if (quotaError.resetsAt !== undefined) {
+    event.resetsAt = quotaError.resetsAt;
+  }
+
+  return event;
 }
 
 function ignoreFailureUntilAwaited() {
@@ -72,7 +82,7 @@ export function createChatResponseStream({
   let reportedUsage: ChatReplyUsage | undefined;
   let finishReason: ChatFinishReason | undefined;
 
-  function finish(status: 200 | 502, details?: ChatReplyDetails) {
+  function finish(status: ChatStreamOutcome['status'], details?: ChatReplyDetails) {
     if (finished) {
       return;
     }
@@ -190,16 +200,23 @@ export function createChatResponseStream({
 
           return;
         }
-      } catch {
+      } catch (error) {
         if (finished) {
           return;
         }
 
-        streamController.enqueue(encodeEvent({ type: 'error', error: 'UPSTREAM_ERROR' }));
+        if (error instanceof ChatQuotaExceededError) {
+          streamController.enqueue(encodeEvent(quotaExceededEvent(error)));
+        } else {
+          streamController.enqueue(encodeEvent({ type: 'error', error: 'UPSTREAM_ERROR' }));
+        }
+
         streamController.close();
 
         if (sentText) {
           finish(200);
+        } else if (error instanceof ChatQuotaExceededError) {
+          finish(429);
         } else {
           finish(502);
         }

@@ -250,6 +250,24 @@ describe('errors', () => {
     expect((err as ChatError).code).toBe('UPSTREAM_ERROR');
   });
 
+  test('a quota error event throws QUOTA_EXCEEDED with the reset time', async () => {
+    const { fn } = streamFetch([
+      sse({ type: 'error', error: 'QUOTA_EXCEEDED', resetsAt: 1795910400000 }),
+    ]);
+    const client = createChatClient({ baseUrl: 'http://test', fetch: fn });
+    let err: unknown;
+    try {
+      for await (const _event of client.stream(history, new AbortController().signal)) {
+        continue;
+      }
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBeInstanceOf(ChatError);
+    expect((err as ChatError).code).toBe('QUOTA_EXCEEDED');
+    expect((err as ChatError).resetsAt).toBe(1795910400000);
+  });
+
   test('an error event throws UPSTREAM_ERROR after the text before it', async () => {
     const { fn } = streamFetch([
       sse({ type: 'delta', text: 'part' }),

@@ -14,11 +14,13 @@ export type ChatReplyEvent = Extract<ChatStreamEvent, { type: 'delta' | 'done' }
 
 export class ChatError extends Error {
   code: ChatErrorCode;
+  resetsAt: number | undefined;
 
-  constructor(code: ChatErrorCode) {
+  constructor(code: ChatErrorCode, resetsAt?: number) {
     super(code);
     this.name = 'ChatError';
     this.code = code;
+    this.resetsAt = resetsAt;
   }
 }
 
@@ -109,6 +111,10 @@ export function createChatClient(opts: { baseUrl: string; fetch?: typeof fetch }
           }
 
           for (const event of events) {
+            if (event.type === 'error' && event.error === 'QUOTA_EXCEEDED') {
+              throw new ChatError('QUOTA_EXCEEDED', event.resetsAt);
+            }
+
             if (event.type === 'error') {
               throw new ChatError('UPSTREAM_ERROR');
             }
