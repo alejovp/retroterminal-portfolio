@@ -45,7 +45,6 @@ _Last updated: 2026-11-19_
 
 ## Known issues and follow-ups
 
-- Home's `WHAT_NEXT?` items barely animate: each `.cta-item` uses its own `view()` timeline, so the `entry` range covers only the item's own height (about 50px of scroll) and the `--item-index` stagger is a few pixels; time them against a named view timeline on the section instead (`call-to-action-section.css`)
 - API logs tag 500s with `"error":"db"` or `"internal"`; the API reads `.env.local` only at startup (restart `bun run dev` after edits)
 - The API rate limit keys on the last `X-Forwarded-For` entry, so it must run behind a proxy that appends it (Render does); do not expose the container directly
 - `wakeApi` (`services/content.ts`) has no timeout: if the health request hangs, Home stays on its loading lines until the browser gives up

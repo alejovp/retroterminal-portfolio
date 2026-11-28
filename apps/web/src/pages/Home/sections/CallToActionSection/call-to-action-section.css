@@ -20,10 +20,15 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-scroll-effects="off"]) .cta-section {
+      view-timeline-name: --cta;
+    }
+
     :root:not([data-scroll-effects="off"]) .cta-item {
       animation: rise-in linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--item-index) * 10%) entry calc(60% + var(--item-index) * 10%);
+      animation-timeline: --cta;
+      animation-range: entry calc(35% + var(--item-index) * 11%) entry
+        calc(55% + var(--item-index) * 11%);
     }
   }
 }

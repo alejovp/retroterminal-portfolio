@@ -12,7 +12,7 @@ export const CallToActionSection: React.FC = () => {
   return (
     <section
       data-section="cta"
-      className="home-section flex flex-col items-center text-center"
+      className="cta-section home-section flex flex-col items-center text-center"
     >
       <div className="my-auto flex flex-col items-center gap-6 md:gap-10">
         <p
