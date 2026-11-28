@@ -13,7 +13,7 @@ export const HeroSection: React.FC = () => {
             HELLO_WORLD
           </h1>
           <p className="font-prime text-base md:text-2xl opacity-90">
-            My portfolio, built as a working retro computer.
+            My homepage, built as a working retro computer.
           </p>
           <p className="mt-auto font-mono font-bold text-xs md:text-sm opacity-70 motion-safe:animate-pulse">
             SCROLL ↓

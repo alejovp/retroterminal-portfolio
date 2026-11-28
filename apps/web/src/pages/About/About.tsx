@@ -30,7 +30,7 @@ export const About: React.FC = () => {
 
   return (
     <Panel
-      title="> ABOUT_ME"
+      title="> README"
       className="max-w-3xl mx-auto z-10"
     >
       <div className="font-prime space-y-4 md:space-y-6 text-sm md:text-lg leading-relaxed">
