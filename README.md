@@ -1,8 +1,10 @@
 # 🖥️ retroterminal-portfolio
 
-Retro CRT-styled personal portfolio: a React app with a canvas-drawn CRT grid background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
+[![CI](https://github.com/alejovp/retroterminal-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alejovp/retroterminal-portfolio/actions/workflows/ci.yml)
+[![Storybook](https://img.shields.io/website?url=https%3A%2F%2Fstorybook.alejovp.dev&label=Storybook&logo=storybook&logoColor=white&up_message=up&down_message=down)](https://storybook.alejovp.dev)
+[![Site](https://img.shields.io/website?url=https%3A%2F%2Falejovp.dev&label=Site&logo=cloudflarepages&logoColor=white&up_message=up&down_message=down)](https://alejovp.dev)
 
-Browse the web components in the live [Storybook](https://storybook.alejovp.dev).
+Retro CRT-styled personal portfolio: a React app with a canvas-drawn CRT grid background, a Postgres-backed CMS with password admin login and a terminal chatbot (SYSTEM_99) served by a small Bun + Hono API.
 
 ## 📑 Contents
 
